@@ -130,7 +130,7 @@ func TestOutsideVerdicts(t *testing.T) {
 		{"bash ~/root.sh", Allow},
 		// What the lists name still holds.
 		{"ssh db01 ls", Ask},
-		{"aws s3 ls --profile prod", Ask},
+		{"aws s3 rm s3://b/k --profile prod", Ask},
 		{"AWS_PROFILE=prod make deploy", Ask},
 		{"git -C ~/repos/mine com_mit -m x", Allow},
 		{"git -C ~/repos/ask com_mit -m x", Ask},

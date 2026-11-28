@@ -108,7 +108,7 @@ func TestReviewBypasses(t *testing.T) {
 		"scp f scp://db01/tmp/":          Ask,
 		"sftp sftp://db01":               Ask,
 		// AWS profile given as a variable
-		`aws s3 ls --profile "$PROFILE"`: Ask,
+		`aws s3 rm s3://b/k --profile "$PROFILE"`: Ask,
 		// nesting too deep asks, never allows
 		`bash -c "bash -c \"bash -c 'bash -c \\\"bash -c id\\\"'\""`: Ask,
 		// the guard's own settings

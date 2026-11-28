@@ -358,7 +358,15 @@ saber por qué se paró o se preguntó por un comando.
 
 - **Producción.** Un comando `aws` con un perfil que marcaste como producción. Mira todos
   los perfiles que puede usar el comando: `--profile`, `AWS_PROFILE`,
-  `AWS_DEFAULT_PROFILE`, o `default` si no hay ninguno. Igual con las herramientas que
+  `AWS_DEFAULT_PROFILE`, o `default` si no hay ninguno. Un comando `aws` que solo lee
+  pasa sin preguntar: `describe-*`, `list-*` y `get-*`, `wait`, `help`, `logs tail`,
+  `logs filter-log-events`, `cloudformation validate-template` y `s3 ls`. Salvo las
+  lecturas que sacan un secreto o una credencial: `secretsmanager get-secret-value`,
+  `ssm get-parameter*` con `--with-decryption`, los tokens de entrada de `ecr`, `eks` y
+  `codeartifact`, las credenciales de `sts`, `sso` y `cognito-identity`,
+  `lambda get-function*` (enseña las variables de entorno), `s3api get-object` y alguna
+  más: esas preguntan. También pregunta ante una opción o un servicio que no reconoce, o
+  que solo se sabe al ejecutar el comando. Igual con las herramientas que
   llaman a AWS por su cuenta: `cdk`, `sam`, `serverless`, `terraform`, `tofu`, `pulumi`,
   `eksctl`, `copilot`. Y cualquier otro programa con un perfil de producción puesto en el
   propio comando (`AWS_PROFILE=prod bash deploy.sh`): lo que ejecute puede llegar a AWS

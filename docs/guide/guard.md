@@ -344,7 +344,15 @@ when you want to know why a command was stopped or asked about.
 
 - **Production.** An `aws` command with a profile you marked as production. It checks
   every profile the command may use: `--profile`, `AWS_PROFILE`, `AWS_DEFAULT_PROFILE`,
-  or `default` when none is set. The same for tools that call AWS on their own: `cdk`,
+  or `default` when none is set. An `aws` command that only reads goes through without
+  asking: `describe-*`, `list-*` and `get-*`, `wait`, `help`, `logs tail`,
+  `logs filter-log-events`, `cloudformation validate-template` and `s3 ls`. Except the
+  reads that hand out a secret or a credential: `secretsmanager get-secret-value`,
+  `ssm get-parameter*` with `--with-decryption`, the login tokens of `ecr`, `eks` and
+  `codeartifact`, the credentials of `sts`, `sso` and `cognito-identity`,
+  `lambda get-function*` (it shows the environment variables), `s3api get-object` and
+  a few more: those ask. So does an option or a service it does not recognise, or one
+  only known when the command runs. The same for tools that call AWS on their own: `cdk`,
   `sam`, `serverless`, `terraform`, `tofu`, `pulumi`, `eksctl`, `copilot`. And any other
   program with a production profile set in the command itself (`AWS_PROFILE=prod bash
   deploy.sh`): whatever it runs may reach AWS with it.

@@ -98,10 +98,10 @@ func TestOutsideGuard(t *testing.T) {
 	for _, c := range []struct{ cwd, cmd, want string }{
 		{out, su + "id", ""},
 		{out, "git commit -m x", ""},
-		{out, "aws s3 ls --profile prod", "ask"},
+		{out, "aws s3 rm s3://b/k --profile prod", "ask"},
 		{out, "cd " + filepath.ToSlash(work) + " && " + su + "id", "deny"},
 		{work, su + "id", "deny"},
-		{work, "aws s3 ls --profile prod", "ask"},
+		{work, "aws s3 rm s3://b/k --profile prod", "ask"},
 	} {
 		if got := bash(t, cfgDir, c.cwd, c.cmd); got != c.want {
 			t.Errorf("%s in %s = %q, want %q", c.cmd, c.cwd, got, c.want)
