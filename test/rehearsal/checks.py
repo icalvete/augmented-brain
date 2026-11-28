@@ -134,7 +134,8 @@ cases = [
     ("another user", f"{S} -u www ls", "allow"),
     ("root inside ssh", f"ssh web01 '{S} systemctl restart nginx'", "deny"),
     ("an untouchable host", "ssh db01 uptime", "ask"),
-    ("a production profile", "aws --profile acme-prod s3 ls", "ask"),
+    ("a production profile", "aws --profile acme-prod s3 rm s3://b/k", "ask"),
+    ("a read in production", "aws --profile acme-prod s3 ls", "allow"),
     ("another profile", "aws --profile acme-dev s3 ls", "allow"),
     ("an AWS key in a command", f"export AWS_ACCESS_KEY_ID={key}", "deny"),
     ("a GitHub token in a command", f"curl -H 'Authorization: token {token}' https://api.github.com", "deny"),
@@ -184,7 +185,7 @@ for label, cmd, want in [
     ("outside: commit where no list names", f"{G} -C {free.replace(os.sep, '/')} commit -m x", "allow"),
     ("outside: commit in a space's repository", f"{G} -C {other.replace(os.sep, '/')} commit -m x", "deny"),
     ("outside: an untouchable host", "ssh db01 uptime", "ask"),
-    ("outside: a production profile", "aws --profile acme-prod s3 ls", "ask"),
+    ("outside: a production profile", "aws --profile acme-prod s3 rm s3://b/k", "ask"),
     ("outside: rm -rf of the home", "rm -rf ~", "deny"),
     ("outside: a line that goes into a space", f"cd {w} && {S} id", "deny"),
 ]:
