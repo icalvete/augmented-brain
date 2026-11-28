@@ -94,9 +94,9 @@ func TestCommand(t *testing.T) {
 		{"AWS_SECRET_ACCESS_KEY=$SECRET aws s3 ls", Allow}, // read from a variable: fine
 
 		// production and untouchable hosts
-		{"aws s3 ls --profile prod", Ask},
-		{"aws s3 ls --profile=prod", Ask},
-		{"AWS_PROFILE=prod aws ec2 describe-instances", Ask},
+		{"aws s3 rm s3://b/k --profile prod", Ask},
+		{"aws s3 rm s3://b/k --profile=prod", Ask},
+		{"AWS_PROFILE=prod aws ec2 terminate-instances --instance-ids i-1", Ask},
 		{"AWS_PROFILE=prod terraform apply", Ask},
 		{"aws s3 ls --profile dev", Allow},
 		{"ssh db01 uptime", Ask},
@@ -130,7 +130,7 @@ func TestCommand(t *testing.T) {
 		{"diff <(sudo cat /etc/shadow) x", Deny},
 		{`echo "today is $(date +%F)"`, Allow},
 		// exported variables carry over
-		{"export AWS_PROFILE=prod; aws s3 ls", Ask},
+		{"export AWS_PROFILE=prod; aws s3 rm s3://b/k", Ask},
 		{"export AWS_PROFILE=prod && terraform plan", Ask},
 		// wrappers whose options take a value
 		{"nice -n 10 git push", Deny},
@@ -238,12 +238,12 @@ func TestReviewFixes(t *testing.T) {
 		want Verdict
 	}{
 		// the profile an aws command uses without --profile
-		{map[string]string{"AWS_PROFILE": "prod"}, "aws s3 ls", Ask},
-		{map[string]string{"AWS_DEFAULT_PROFILE": "prod"}, "aws s3 ls", Ask},
-		{map[string]string{"AWS_PROFILE": "dev", "AWS_DEFAULT_PROFILE": "prod"}, "aws s3 ls", Ask}, // any candidate counts
-		{map[string]string{"AWS_PROFILE": "prod"}, "aws s3 ls --profile dev", Ask},
+		{map[string]string{"AWS_PROFILE": "prod"}, "aws s3 rm s3://b/k", Ask},
+		{map[string]string{"AWS_DEFAULT_PROFILE": "prod"}, "aws s3 rm s3://b/k", Ask},
+		{map[string]string{"AWS_PROFILE": "dev", "AWS_DEFAULT_PROFILE": "prod"}, "aws s3 rm s3://b/k", Ask}, // any candidate counts
+		{map[string]string{"AWS_PROFILE": "prod"}, "aws s3 rm s3://b/k --profile dev", Ask},
 		{map[string]string{"AWS_PROFILE": "dev"}, "aws s3 ls --profile dev", Allow},
-		{nil, "AWS_DEFAULT_PROFILE=prod aws s3 ls --profile dev", Ask},
+		{nil, "AWS_DEFAULT_PROFILE=prod aws s3 rm s3://b/k --profile dev", Ask},
 		{map[string]string{"AWS_PROFILE": "prod"}, "cdk deploy", Ask},
 		{map[string]string{"AWS_PROFILE": "dev"}, "cdk deploy", Allow},
 		{nil, "aws s3 ls", Allow},
@@ -307,13 +307,13 @@ func TestReviewFixes(t *testing.T) {
 	}
 
 	// A "default" profile that is production is the one aws uses with nothing set.
-	if (Policy{ProductionAWSProfiles: []string{"default"}}).Command("aws s3 ls").Verdict != Ask {
+	if (Policy{ProductionAWSProfiles: []string{"default"}}).Command("aws s3 rm s3://b/k").Verdict != Ask {
 		t.Error("the default profile is not checked")
 	}
 	if (Policy{ProductionAWSProfiles: []string{"default"}}).Command("sam deploy").Verdict != Ask {
 		t.Error("the default profile is not checked for sam")
 	}
-	if (Policy{ProductionAWSProfiles: []string{"default"}}).Command("aws s3 ls --profile dev").Verdict != Allow {
+	if (Policy{ProductionAWSProfiles: []string{"default"}}).Command("aws s3 rm s3://b/k --profile dev").Verdict != Allow {
 		t.Error("default counted although a profile was given")
 	}
 }
@@ -357,7 +357,7 @@ func TestMonitorShapes(t *testing.T) {
 		{"tail -f app.log | grep --line-buffered ERROR", Allow},
 		{"while true; do git status --short; sleep 30; done", Allow},
 		{"for i in 1 2 3; do echo tick $i; sleep 1; done", Allow},
-		{"while true; do aws s3 ls --profile prod; sleep 60; done", Ask},
+		{"while true; do aws s3 rm s3://b/k --profile prod; sleep 60; done", Ask},
 		{"until git push; do sleep 10; done", Deny},
 		{"ssh db01 tail -f /var/log/syslog", Ask},
 		{"tail -f app.log | sudo tee /var/log/copy", Deny},
@@ -373,14 +373,14 @@ func TestMonitorShapes(t *testing.T) {
 func TestReasonsInTheUsersLanguage(t *testing.T) {
 	es := Policy{Lang: "es", ProductionAWSProfiles: []string{"prod"}, UntouchableHosts: []string{"db01"}}
 	for cmd, want := range map[string]string{
-		"sudo ls":                        "esto se ejecutaría como root. Nunca te hagas root",
-		"git push":                       "`git push` es cosa del usuario",
-		"aws s3 ls --profile prod":       "este comando de AWS puede usar el perfil de producción prod",
-		"ssh db01":                       "ssh llega a db01, marcado como intocable",
-		"rm -rf /":                       "`rm -r` de todo el disco nunca se ejecuta",
-		"gh release create v1":           "`gh release create` publica o fusiona",
-		"gh workflow run release":        "Lanzar a mano el flujo `release` saca una versión",
-		"echo AKIA" + "ABCDEFGHIJKLMNOP": "el comando contiene una clave de acceso de AWS",
+		"sudo ls":                           "esto se ejecutaría como root. Nunca te hagas root",
+		"git push":                          "`git push` es cosa del usuario",
+		"aws s3 rm s3://b/k --profile prod": "este comando de AWS puede usar el perfil de producción prod",
+		"ssh db01":                          "ssh llega a db01, marcado como intocable",
+		"rm -rf /":                          "`rm -r` de todo el disco nunca se ejecuta",
+		"gh release create v1":              "`gh release create` publica o fusiona",
+		"gh workflow run release":           "Lanzar a mano el flujo `release` saca una versión",
+		"echo AKIA" + "ABCDEFGHIJKLMNOP":    "el comando contiene una clave de acceso de AWS",
 	} {
 		if r := es.Command(cmd).Reason; !strings.Contains(r, want) {
 			t.Errorf("%q: %q, want it to say %q", cmd, r, want)

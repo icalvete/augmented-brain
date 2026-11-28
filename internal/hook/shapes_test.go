@@ -115,14 +115,14 @@ func TestPreToolUseConfigGone(t *testing.T) {
 		t.Fatal(err)
 	}
 	o := run(t, func(in *bytes.Reader, out *bytes.Buffer) error { return PreToolUse(in, out, cfgDir) },
-		map[string]any{"cwd": work, "tool_name": "Bash", "tool_input": map[string]any{"command": "aws s3 ls --profile prod"}})
+		map[string]any{"cwd": work, "tool_name": "Bash", "tool_input": map[string]any{"command": "aws s3 rm s3://b/k --profile prod"}})
 	if o == nil || o["permissionDecision"] != "ask" {
 		t.Errorf("production profile with config.toml gone: %v", o)
 	}
 	// A folder never set up applies nothing, as before.
 	empty := t.TempDir()
 	o = run(t, func(in *bytes.Reader, out *bytes.Buffer) error { return PreToolUse(in, out, empty) },
-		map[string]any{"cwd": work, "tool_name": "Bash", "tool_input": map[string]any{"command": "aws s3 ls --profile prod"}})
+		map[string]any{"cwd": work, "tool_name": "Bash", "tool_input": map[string]any{"command": "aws s3 rm s3://b/k --profile prod"}})
 	if o != nil {
 		t.Errorf("never set up: %v", o)
 	}

@@ -122,13 +122,13 @@ func TestPreToolUse(t *testing.T) {
 		{map[string]any{"cwd": work, "tool_name": "Bash", "tool_input": map[string]any{"command": "git push"}}, "deny"},
 		// In Bash a path is written with forward slashes, which git takes on Windows too.
 		{map[string]any{"cwd": work, "tool_name": "Bash", "tool_input": map[string]any{"command": "git -C " + filepath.ToSlash(filepath.Join(work, "repo")) + " push"}}, ""},
-		{map[string]any{"cwd": work, "tool_name": "Bash", "tool_input": map[string]any{"command": "aws s3 ls --profile prod"}}, "ask"},
+		{map[string]any{"cwd": work, "tool_name": "Bash", "tool_input": map[string]any{"command": "aws s3 rm s3://b/k --profile prod"}}, "ask"},
 		// The repositories of a space are allowed from a session anywhere, like the profiles.
 		{map[string]any{"cwd": "/", "tool_name": "Bash", "tool_input": map[string]any{"command": "git -C " + filepath.ToSlash(filepath.Join(work, "repo")) + " push"}}, ""},
 		{map[string]any{"cwd": work, "tool_name": "PowerShell", "tool_input": map[string]any{"command": "git push origin main"}}, "deny"},
 		{map[string]any{"cwd": work, "tool_name": "PowerShell", "tool_input": map[string]any{"command": "Get-ChildItem"}}, "deny"},
-		{map[string]any{"cwd": "/", "tool_name": "Bash", "tool_input": map[string]any{"command": "aws s3 ls --profile prod"}}, "ask"}, // machine-wide, outside the space too
-		{map[string]any{"cwd": "/", "tool_name": "Bash", "tool_input": map[string]any{"command": "sudo id"}}, "deny"},                 // general rule
+		{map[string]any{"cwd": "/", "tool_name": "Bash", "tool_input": map[string]any{"command": "aws s3 rm s3://b/k --profile prod"}}, "ask"}, // machine-wide, outside the space too
+		{map[string]any{"cwd": "/", "tool_name": "Bash", "tool_input": map[string]any{"command": "sudo id"}}, "deny"},                          // general rule
 		{map[string]any{"cwd": work, "tool_name": "Write", "tool_input": map[string]any{"file_path": "/x", "content": key}}, "deny"},
 		{map[string]any{"cwd": work, "tool_name": "Edit", "tool_input": map[string]any{"file_path": "/x", "old_string": key, "new_string": "removed"}}, ""},
 		{map[string]any{"cwd": work, "tool_name": "MultiEdit", "tool_input": map[string]any{"file_path": "/x", "edits": []any{map[string]any{"old_string": "a", "new_string": key}}}}, "deny"},
@@ -136,7 +136,7 @@ func TestPreToolUse(t *testing.T) {
 		// Monitor runs a command in the background: checked exactly like Bash.
 		{map[string]any{"cwd": work, "tool_name": "Monitor", "tool_input": map[string]any{"description": "watch", "timeout_ms": 20000, "command": "tail -f app.log | grep ERROR"}}, ""},
 		{map[string]any{"cwd": work, "tool_name": "Monitor", "tool_input": map[string]any{"command": "while true; do git push; sleep 30; done"}}, "deny"},
-		{map[string]any{"cwd": work, "tool_name": "Monitor", "tool_input": map[string]any{"command": "aws logs tail app --follow --profile prod"}}, "ask"},
+		{map[string]any{"cwd": work, "tool_name": "Monitor", "tool_input": map[string]any{"command": "aws ecs update-service --cluster c --service s --profile prod"}}, "ask"},
 		{map[string]any{"cwd": "/", "tool_name": "Monitor", "tool_input": map[string]any{"command": "sudo journalctl -f"}}, "deny"},
 		// A release workflow asks the user; where Claude Code may skip the dialog
 		// (bypassPermissions) it is refused, and other modes still ask.
@@ -146,10 +146,10 @@ func TestPreToolUse(t *testing.T) {
 		{map[string]any{"cwd": work, "permission_mode": "bypassPermissions", "tool_name": "Bash", "tool_input": map[string]any{"command": "gh workflow run deploy-site"}}, ""},
 		// Whatever else the guard asks about is refused there too: the docs do not
 		// promise the dialog. Other modes still ask.
-		{map[string]any{"cwd": work, "permission_mode": "bypassPermissions", "tool_name": "Bash", "tool_input": map[string]any{"command": "aws s3 ls --profile prod"}}, "deny"},
-		{map[string]any{"cwd": work, "permission_mode": "bypassPermissions", "tool_name": "Monitor", "tool_input": map[string]any{"command": "aws logs tail app --follow --profile prod"}}, "deny"},
-		{map[string]any{"cwd": work, "permission_mode": "dontAsk", "tool_name": "Bash", "tool_input": map[string]any{"command": "aws s3 ls --profile prod"}}, "ask"},
-		{map[string]any{"cwd": work, "permission_mode": "acceptEdits", "tool_name": "Bash", "tool_input": map[string]any{"command": "aws s3 ls --profile prod"}}, "ask"},
+		{map[string]any{"cwd": work, "permission_mode": "bypassPermissions", "tool_name": "Bash", "tool_input": map[string]any{"command": "aws s3 rm s3://b/k --profile prod"}}, "deny"},
+		{map[string]any{"cwd": work, "permission_mode": "bypassPermissions", "tool_name": "Monitor", "tool_input": map[string]any{"command": "aws ecs update-service --cluster c --service s --profile prod"}}, "deny"},
+		{map[string]any{"cwd": work, "permission_mode": "dontAsk", "tool_name": "Bash", "tool_input": map[string]any{"command": "aws s3 rm s3://b/k --profile prod"}}, "ask"},
+		{map[string]any{"cwd": work, "permission_mode": "acceptEdits", "tool_name": "Bash", "tool_input": map[string]any{"command": "aws s3 rm s3://b/k --profile prod"}}, "ask"},
 		{map[string]any{"cwd": work, "permission_mode": "bypassPermissions", "tool_name": "Bash", "tool_input": map[string]any{"command": "ls"}}, ""},
 		// A WebSocket watch runs no program.
 		{map[string]any{"cwd": work, "tool_name": "Monitor", "tool_input": map[string]any{"ws": map[string]any{"url": "wss://example.invalid/feed"}}}, ""},
@@ -169,7 +169,7 @@ func TestPreToolUse(t *testing.T) {
 	}
 
 	// The refusal in bypassPermissions says why, and keeps what the guard would have asked.
-	o := run(t, pre, map[string]any{"cwd": work, "permission_mode": "bypassPermissions", "tool_name": "Bash", "tool_input": map[string]any{"command": "aws s3 ls --profile prod"}})
+	o := run(t, pre, map[string]any{"cwd": work, "permission_mode": "bypassPermissions", "tool_name": "Bash", "tool_input": map[string]any{"command": "aws s3 rm s3://b/k --profile prod"}})
 	if r, _ := o["permissionDecisionReason"].(string); !strings.Contains(r, "bypassPermissions") || !strings.Contains(r, "prod") {
 		t.Errorf("bypassPermissions reason: %v", o)
 	}
@@ -358,7 +358,7 @@ func TestPreToolUseMachineWide(t *testing.T) {
 		return o["permissionDecision"].(string)
 	}
 	for _, cwd := range []string{work, other, "/"} {
-		if got := decide(cwd, "aws s3 ls --profile prod"); got != "ask" { // saved in the work space
+		if got := decide(cwd, "aws s3 rm s3://b/k --profile prod"); got != "ask" { // saved in the work space
 			t.Errorf("%s: production profile: %q", cwd, got)
 		}
 		if got := decide(cwd, "ssh DB01 uptime"); got != "ask" {
@@ -368,7 +368,7 @@ func TestPreToolUseMachineWide(t *testing.T) {
 	old := Getenv
 	t.Cleanup(func() { Getenv = old })
 	Getenv = func(k string) string { return map[string]string{"AWS_PROFILE": "prod"}[k] }
-	if got := decide(other, "aws s3 ls"); got != "ask" {
+	if got := decide(other, "aws s3 rm s3://b/k"); got != "ask" {
 		t.Errorf("inherited AWS_PROFILE=prod: %q", got)
 	}
 	// Merging a pull request in a repository the assistant may push to, unless what the
@@ -507,9 +507,9 @@ func TestPreToolUseLanguage(t *testing.T) {
 	setLanguage("es")
 	t.Setenv("AB_LANGUAGE", "en")
 	for cmd, want := range map[string]string{
-		"sudo id":                  "esto se ejecutaría como root",
-		"aws s3 ls --profile prod": "puede usar el perfil de producción prod",
-		"git push":                 "`git push` es cosa del usuario",
+		"sudo id":                           "esto se ejecutaría como root",
+		"aws s3 rm s3://b/k --profile prod": "puede usar el perfil de producción prod",
+		"git push":                          "`git push` es cosa del usuario",
 	} {
 		if r := reason(cfgDir, cmd); !strings.Contains(r, want) {
 			t.Errorf("configuration in Spanish, %q: %q", cmd, r)

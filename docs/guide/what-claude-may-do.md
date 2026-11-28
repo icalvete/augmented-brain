@@ -50,7 +50,8 @@ The first three are yours to change, with the lists; the last three are always s
   Claude may push. Always, by design.
 - **A push to somewhere else**: an address that is not one of the repository's remotes.
 - **Merging with `--admin`**, which skips the branch's protection.
-- **Production:** an `aws` command with a profile you marked as production.
+- **Production:** an `aws` command with a profile you marked as production, unless it
+  only reads.
 - **Untouchable machines:** `ssh` and the like to a machine you marked as untouchable.
 - **Starting a release** (`gh workflow run release`): it publishes a version.
 - **Root on a machine with an exception**, each command, until the exception's date.

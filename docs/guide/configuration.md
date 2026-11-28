@@ -76,7 +76,8 @@ These go at the top, before any `[spaces.…]` heading.
   the desktop app opens a new session in. Its backup carries your profile and the shared
   notes. Optional; with two spaces or more, `init` and `space add` set it.
 - `production_aws_profiles`: AWS profiles that reach production. The guard asks you
-  before any command that uses one, in every space. See [The guard](guard.md).
+  before any command that uses one, in every space, except an `aws` command that only
+  reads. See [The guard](guard.md).
 - `untouchable_hosts`: machines not to touch without asking. The guard asks before
   `ssh`, `scp`, `rsync`, `sftp`, `mosh`, `sshfs` and `autossh` to them, in every space.
   Names match ignoring case, and a short name matches the full one (`db01` and

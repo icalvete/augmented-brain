@@ -56,7 +56,7 @@ func TestPreToolUseCodex(t *testing.T) {
 			{"git -C " + slash(filepath.Join(work, "repo")) + " push", "", ""},
 			// What Claude Code asks about outside bypassPermissions.
 			{"git -C " + slash(asked) + " push", "deny", "ask"},
-			{"aws s3 ls --profile prod", "deny", "ask"},
+			{"aws s3 rm s3://b/k --profile prod", "deny", "ask"},
 			{"gh workflow run release", "deny", "ask"},
 		} {
 			want := c.claude
@@ -73,7 +73,7 @@ func TestPreToolUseCodex(t *testing.T) {
 	}
 
 	// The refusal says it is Codex that cannot ask, and keeps what would have been asked.
-	_, r := decision(run(t, codex, codexCall(work, "Bash", bash("aws s3 ls --profile prod"), "default")))
+	_, r := decision(run(t, codex, codexCall(work, "Bash", bash("aws s3 rm s3://b/k --profile prod"), "default")))
 	if !strings.HasPrefix(r, "augmented brain: ") || !strings.Contains(r, "Codex cannot") || !strings.Contains(r, "prod") {
 		t.Errorf("reason: %q", r)
 	}

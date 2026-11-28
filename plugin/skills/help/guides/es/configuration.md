@@ -80,7 +80,8 @@ Van arriba, antes de cualquier encabezado `[spaces.…]`.
   seguridad lleva tu perfil y las notas compartidas. Es opcional; con dos espacios o más,
   lo ponen `init` y `space add`.
 - `production_aws_profiles`: los perfiles de AWS que llegan a producción. El guardia te
-  pregunta antes de cualquier comando que use uno, en todos los espacios. Lo tienes en
+  pregunta antes de cualquier comando que use uno, en todos los espacios, salvo un
+  comando `aws` que solo lee. Lo tienes en
   [El guardia](guard.md).
 - `untouchable_hosts`: máquinas que no se tocan sin preguntar. El guardia pregunta antes
   de un `ssh`, `scp`, `rsync`, `sftp`, `mosh`, `sshfs` o `autossh` a ellas, en todos los

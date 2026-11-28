@@ -542,8 +542,12 @@ func xargsFills(name string, args []string, token string) bool {
 
 // everyProgram is what holds whatever the program: one set to a production profile in
 // the command itself (AWS_PROFILE=prod bash deploy.sh) asks, since whatever it runs may
-// reach AWS with it.
+// reach AWS with it. aws itself is left to its rule, which knows what it does: a read
+// with the profile needs no confirmation.
 func (p Policy) everyProgram(c call) Decision {
+	if c.name == "aws" {
+		return allow
+	}
 	for _, k := range []string{"AWS_PROFILE", "AWS_DEFAULT_PROFILE"} {
 		if prof, ok := c.env[k]; ok && slices.Contains(p.ProductionAWSProfiles, prof) {
 			return Decision{Ask, i18n.T(p.Lang, "guard.aws.env", prof)}
@@ -1456,13 +1460,17 @@ func (p Policy) unknownProfile(prof string) (Decision, bool) {
 	return Decision{}, false
 }
 
-// aws asks before a command that may use a production profile. Which one it uses
-// depends on the AWS CLI's version and on what is set, so every candidate counts: the
-// one given with --profile, AWS_PROFILE and AWS_DEFAULT_PROFILE (set in the command or
-// inherited), and "default" when nothing is set.
+// aws asks before a command that may use a production profile, unless it only reads
+// (awsReadOnly). Which profile it uses depends on the AWS CLI's version and on what is
+// set, so every candidate counts: the one given with --profile, AWS_PROFILE and
+// AWS_DEFAULT_PROFILE (set in the command or inherited), and "default" when nothing is
+// set.
 func (p Policy) aws(env map[string]string, args []string) Decision {
 	if d, unknown := p.listsUnknown(i18n.T(p.Lang, "guard.config.aws")); unknown {
 		return d
+	}
+	if awsReadOnly(args) {
+		return allow
 	}
 	if d, unknown := p.unknownProfile(profileFlag(args, "--profile")); unknown {
 		return d

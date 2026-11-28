@@ -199,7 +199,8 @@ func TestPinnedVerdicts(t *testing.T) {
 
 		// AWS profiles.
 		{"aws s3 ls", Allow},
-		{"aws s3 ls --profile $P", Ask},
+		{"aws s3 rm s3://b/k --profile $P", Ask},
+		{"aws s3 ls --profile $P", Allow}, // a read, whatever the profile
 		{"terraform --profile $P plan", Ask},
 		{"terraform plan", Allow},
 		{"cdk deploy --profile prod", Ask},
@@ -646,8 +647,9 @@ func TestPinnedVerdictsSettings(t *testing.T) {
 	inherited := base // the session's environment has a production profile
 	inherited.Env = map[string]string{"AWS_PROFILE": "prod"}
 	checkPinned(t, inherited, []pinned{
-		{"aws s3 ls", Ask},
-		{"aws s3 ls --profile dev", Ask}, // either may be the one used
+		{"aws s3 rm s3://b/k", Ask},
+		{"aws s3 rm s3://b/k --profile dev", Ask}, // either may be the one used
+		{"aws s3 ls", Allow},                      // a read
 		{"terraform plan", Ask},
 		{"make deploy", Allow}, // only a profile set in the command counts here
 	})

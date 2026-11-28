@@ -51,7 +51,8 @@ Las tres primeras las cambias tú, con las listas; las tres últimas se paran si
   donde Claude puede hacer push. Siempre, a propósito.
 - **Un push a otro sitio**: una dirección que no es uno de los remotos del repositorio.
 - **Fusionar con `--admin`**, que se salta la protección de la rama.
-- **Producción:** un comando `aws` con un perfil que marcaste como producción.
+- **Producción:** un comando `aws` con un perfil que marcaste como producción, salvo si
+  solo lee.
 - **Máquinas intocables:** `ssh` y similares a una máquina que marcaste como intocable.
 - **Lanzar una publicación** (`gh workflow run release`): saca una versión.
 - **Root en una máquina con excepción**, cada comando, hasta la fecha de la excepción.
