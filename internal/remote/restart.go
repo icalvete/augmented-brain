@@ -42,7 +42,13 @@ import (
 // `session restart --old` (and update) restarts none of them: it only stops the old
 // servers of every idle session, as for Claude Desktop (ServersOnly). A respawn brought
 // back a task's session the user had archived in Claude Desktop (21-nov), and a service
-// restart opens new sessions in it. Naming one session restarts it as above.
+// restart opens new sessions in it. A background session is not touched at all: Claude
+// does not start a stopped server again in the background, so stopping it leaves the
+// session with augmented brain disconnected until it is restarted (29-nov, after 1.3.0's
+// update). Its old server keeps working, and it is named with the command that brings
+// it to the program of now (LeftOld). Naming one session restarts it as above, whatever
+// its state: Claude marks done a background session that only finished its answer and is
+// still in use, so done is no sign it was put away.
 //
 // Each session is looked at again just before its restart, and only an idle one is
 // restarted (busy also means waiting for a permission): never one in the middle of an
@@ -150,7 +156,7 @@ const (
 	Unsupported             // Claude Desktop or a terminal whose server cannot be found
 	Gone                    // it no longer runs: it starts with the new program when opened
 	RestartFailed
-	Ended // archived, ended or not a task's (--old): not brought back, only its old servers stopped
+	LeftOld // a background session, for --old: left with its old server, which keeps working
 )
 
 // RestartResult is what happened to one session.
@@ -321,6 +327,15 @@ func (s System) Restart(claude string, targets []Session) []RestartResult {
 
 func (s System) restartOne(claude string, t Session) RestartResult {
 	r := RestartResult{Session: t}
+	if t.Kind == KindBackground && t.ServersOnly {
+		// Stopping its server would leave it without one: Claude does not start it again
+		// in the background. Its old one keeps working until it is restarted by name.
+		r.Outcome = LeftOld
+		if s.isSelf(Session{PID: t.PID}, nil) {
+			r.Outcome = Self
+		}
+		return r
+	}
 	var servers []int
 	if t.Kind == KindOther || t.ServersOnly {
 		if servers = s.serversOf(t); len(servers) == 0 {
@@ -353,18 +368,6 @@ func (s System) restartOne(claude string, t Session) RestartResult {
 	}
 	if !ok {
 		r.Outcome = Gone
-		return r
-	}
-	if cur.Ended() || t.Unlaunched {
-		// Put away by the user, or may have been: only the servers of an earlier
-		// program go, which Claude Code starts again, of now, if it is ever used.
-		for _, pid := range s.serversOf(t) {
-			if err := s.StopServer(pid); err != nil {
-				r.Outcome, r.Err = RestartFailed, err
-				return r
-			}
-		}
-		r.Outcome = Ended
 		return r
 	}
 	if cur.Status != "idle" {

@@ -156,7 +156,8 @@ augmented-brain session restart --old
 
 El primero reinicia una sesión, con la misma conversación; `--old` pone al día todas las
 que están quietas y siguen con una versión anterior sin reiniciarlas (solo arranca otra
-vez su augmented brain), y `update` lo lanza solo. Una
+vez su augmented brain), y `update` lo lanza solo. La sesión de una tarea sigue con su
+augmented brain anterior, que funciona, y sale nombrada con el comando que la reinicia. Una
 sesión que está respondiendo nunca se corta. Funciona en Linux y macOS; en Windows,
 cierra la sesión y ábrela otra vez tú. Los detalles, en
 [`session restart`](commands.es.md#augmented-brain-session-restart).

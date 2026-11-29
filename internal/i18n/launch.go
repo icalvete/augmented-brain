@@ -251,9 +251,9 @@ var launchMessages = map[string]msg{
 		en: "\"%s\" shares its remote service (%s) with a session that is answering: left as it is. Try again when it finishes.",
 		es: "«%s» comparte su servicio remoto (%s) con una sesión que está respondiendo: se queda como está. Prueba otra vez cuando acabe.",
 	},
-	"restart.ended": {
-		en: "✓ Updated \"%s\" without bringing it back (it is archived or ended): only its earlier augmented brain stops, and the one of now starts if it is used again.",
-		es: "✓ Puesta al día «%s» sin relanzarla (está archivada o terminada): solo se para su augmented brain anterior, y arranca el de ahora si vuelve a usarse.",
+	"restart.background": {
+		en: "\"%s\" is a background session: it keeps its earlier augmented brain, which still works. Stopping it would leave the session without one, because Claude does not start it again in the background. To move it to the program of now, with the same conversation: augmented-brain session restart %s --when-idle",
+		es: "«%s» es una sesión de fondo: sigue con su augmented brain anterior, que funciona. Pararlo la dejaría sin él, porque Claude no lo vuelve a arrancar en segundo plano. Para pasarla al programa de ahora, con la misma conversación: augmented-brain session restart %s --when-idle",
 	},
 	"restart.server": {
 		en: "✓ Updated \"%s\" without closing or restarting it: its augmented brain starts again, with the program of now, the next time it uses it.",
