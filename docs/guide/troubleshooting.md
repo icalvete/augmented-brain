@@ -107,8 +107,10 @@ the Mac's usual shell).
 
 A session that was open keeps the old program. `augmented-brain session restart --old`
 updates the idle ones: each stays open and only its augmented brain restarts (on
-Windows, close and open it). `augmented-brain
-doctor` says how many sessions still run the old version.
+Windows, close and open it). A task's session keeps the old one, which still works:
+restart it by name with `augmented-brain session restart <task> --when-idle`. If one
+already says augmented brain is disconnected, that command brings it back too.
+`augmented-brain doctor` says how many sessions still run the old version.
 
 ### The installer or the update cannot download
 

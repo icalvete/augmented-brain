@@ -703,7 +703,10 @@ augmented-brain session restart --old
   them: it only stops their old augmented brain server, and Claude Code starts the new
   version the next time the session uses it. A session you archived in Claude Desktop
   looks like any other to Claude, so a restart would bring it back; and restarting a
-  remote access service opens new sessions in it.
+  remote access service opens new sessions in it. A task's session (`claude --bg`) is
+  left with its old server, which still works: Claude does not start a stopped one
+  again in the background, so stopping it would leave the session without augmented
+  brain. It is named with the command that restarts it by name.
 - `--when-idle`: wait until the session has finished its answer, then restart it. This
   is how a session restarts itself after parking its task: the command returns at once,
   and a process in the background waits, up to 30 minutes. What it did goes to
@@ -712,8 +715,8 @@ augmented-brain session restart --old
 Named by itself, each kind of session restarts its own way:
 
 - **A task's session** (`claude --bg`): Claude gives it a new process with the same
-  conversation. One you archived, or that ended, is never brought back: only its
-  augmented brain server stops, and the new version starts if you ever open it.
+  conversation, whatever state Claude shows for it: Claude marks "done" a session that
+  only finished its answer and is still in use.
 - **A session of the remote access** (`remote install`): its service restarts, and the
   same session comes back in claude.ai and Claude Desktop in about ten seconds. The
   service holds every session it serves, so it restarts only when all of them are idle.

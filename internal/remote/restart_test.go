@@ -385,17 +385,16 @@ func TestRestartOldDesktopServer(t *testing.T) {
 	}
 }
 
-// A background session the user archived (or that ended) keeps its process, idle, with
-// state done or stopped: restart --old never brings it back with respawn (0.19.1's
-// update did, on 12-nov), it only stops its old server. One waiting for the user
-// (blocked) is still restarted.
-func TestRestartLeavesArchived(t *testing.T) {
+// Naming a background session restarts it whatever its state: Claude marks done (or
+// stopped) one that only finished its answer and is still in use, and stopping only its
+// server left it with augmented brain disconnected (29-nov). Nothing stops its server.
+func TestRestartNamedBackgroundWhateverState(t *testing.T) {
 	r := newRestartFake(t)
 	stopped := r.withServers()
 	list := r.agentList
 	r.agentList = func() []map[string]any {
 		return append(list(),
-			map[string]any{"pid": 900, "id": "arch0001", "kind": "background", "name": "archivada", "sessionId": "arch0001-ffff", "status": "idle", "state": "done"},
+			map[string]any{"pid": 900, "id": "done0001", "kind": "background", "name": "acabada", "sessionId": "done0001-ffff", "status": "idle", "state": "done"},
 			map[string]any{"pid": 910, "id": "stop0001", "kind": "background", "name": "parada", "sessionId": "stop0001-gggg", "status": "idle", "state": "stopped"},
 			map[string]any{"pid": 920, "id": "wait0001", "kind": "background", "name": "esperando", "sessionId": "wait0001-hhhh", "status": "idle", "state": "blocked"})
 	}
@@ -407,22 +406,23 @@ func TestRestartLeavesArchived(t *testing.T) {
 	}
 	r.calls = nil
 	got := outcomes(r.sys.Restart(r.claude(), targets))
-	if got["archivada"] != Ended || got["parada"] != Ended || got["esperando"] != Restarted {
+	if got["acabada"] != Restarted || got["parada"] != Restarted || got["esperando"] != Restarted {
 		t.Errorf("outcomes: %v", got)
 	}
-	if acts := r.acts(); !slices.Equal(acts, []string{"respawn wait0001"}) {
-		t.Errorf("acts: %v, want only the blocked one respawned", acts)
+	if acts := r.acts(); !slices.Equal(acts, []string{"respawn done0001", "respawn stop0001", "respawn wait0001"}) {
+		t.Errorf("acts: %v, want the three respawned", acts)
 	}
-	if !slices.Equal(*stopped, []int{901, 911}) {
-		t.Errorf("stopped servers: %v", *stopped)
+	if len(*stopped) > 0 {
+		t.Errorf("stopped servers: %v, want none", *stopped)
 	}
 }
 
 // With --old (ServersOnly) nothing is respawned and no service restarted, not even a
 // task's own session: archived in Claude Desktop it stays blocked, and on 21-nov --old
-// brought one back. Only the old servers of the idle sessions stop, those of a
-// background or remote session too (OldSessions finds them for every kind); one that
-// is answering is left. Running inside a remote service does not stop the others of it.
+// brought one back. Only the old servers of the idle sessions stop, those of a remote
+// session too; one that is answering is left. A background session keeps its server
+// (LeftOld): Claude does not start it again in the background (29-nov). Running inside
+// a remote service does not stop the others of it.
 func TestRestartOldOnlyStopsServers(t *testing.T) {
 	r := newRestartFake(t)
 	stopped := r.withServers()
@@ -457,12 +457,12 @@ func TestRestartOldOnlyStopsServers(t *testing.T) {
 	r.calls = nil
 	got := outcomes(r.sys.Restart(r.claude(), targets))
 	want := map[string]Outcome{
-		"box · Una tarea": ServerRestarted, // a task's own session, blocked
-		"a mano":          ServerRestarted,
+		"box · Una tarea": LeftOld, // a task's own session, blocked
+		"a mano":          LeftOld,
 		"me-74":           ServerRestarted, // in the service this process runs in
 		"work-b7":         Busy,
 		"Augmented Brain": ServerRestarted,
-		"archivada":       Ended,
+		"archivada":       LeftOld,
 	}
 	for k, v := range want {
 		if got[k] != v {
@@ -473,7 +473,7 @@ func TestRestartOldOnlyStopsServers(t *testing.T) {
 		t.Errorf("acts: %v, want no respawn and no service restart", acts)
 	}
 	slices.Sort(*stopped)
-	if !slices.Equal(*stopped, []int{501, 601, 801, 921, 931}) {
+	if !slices.Equal(*stopped, []int{601, 801}) {
 		t.Errorf("stopped servers: %v", *stopped)
 	}
 }

@@ -108,8 +108,11 @@ como `source ~/.bashrc` (`source ~/.zshrc` con zsh, la shell normal del Mac).
 
 Una sesión que estaba abierta sigue con el programa antiguo. `augmented-brain session
 restart --old` pone al día las que están quietas: cada una sigue abierta y solo se
-reinicia su augmented brain (en Windows, ciérrala y vuelve a abrirla). `augmented-brain doctor` dice cuántas sesiones siguen con la versión
-antigua.
+reinicia su augmented brain (en Windows, ciérrala y vuelve a abrirla). La sesión de una
+tarea sigue con el antiguo, que funciona: reiníciala por su nombre con `augmented-brain
+session restart <tarea> --when-idle`. Si alguna ya dice que augmented brain está
+desconectado, esa orden también la recupera. `augmented-brain doctor` dice cuántas
+sesiones siguen con la versión antigua.
 
 ### El instalador o la actualización no pueden descargar
 

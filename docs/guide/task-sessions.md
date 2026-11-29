@@ -150,7 +150,8 @@ augmented-brain session restart --old
 
 The first restarts one session, with the same conversation; `--old` updates every idle
 one still running an earlier version without restarting it (only its augmented brain
-starts again), and `update` runs it by itself. A session that is
+starts again), and `update` runs it by itself. A task's session keeps its old augmented
+brain, which still works, and is named with the command that restarts it. A session that is
 answering is never cut off. It works on Linux and macOS; on Windows, close the session
 and open it again yourself. Details in
 [`session restart`](commands.md#augmented-brain-session-restart).
