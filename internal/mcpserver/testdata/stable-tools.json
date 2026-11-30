@@ -183,6 +183,12 @@
     "limit: integer",
     "query: string"
   ],
+  "telegram_photo": [
+    "chat: string",
+    "message: integer",
+    "required chat",
+    "required message"
+  ],
   "telegram_read": [
     "chat: string",
     "limit: integer",
