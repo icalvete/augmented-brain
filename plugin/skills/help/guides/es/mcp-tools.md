@@ -597,7 +597,12 @@ pasa tus propias palabras, no. Un mensaje que parece fallar puede haber llegado:
 asistente lee el chat antes de mandarlo otra vez.
 
 - `chat`: el chat, como en `telegram_read`.
-- `text`: el mensaje, en texto normal, 4096 caracteres como mucho.
+- `text`: el mensaje, en texto normal, 4096 caracteres como mucho. Con `photo`, el pie
+  bajo la imagen: 1024 caracteres como mucho, y puede ir vacío.
+- `photo` (opcional): una imagen para mandar como foto, por ejemplo una captura: la ruta
+  absoluta de un fichero JPEG, PNG o WebP de 10 MB como mucho, comprobado por su
+  contenido, no por su nombre. El asistente te enseña qué imagen junto con el texto, y
+  solo manda imágenes que le has dado o pedido.
 - `wait_task` (opcional): cuando el mensaje pide respuesta, la tarea que la espera. La
   tarea pasa a esperar a esa persona, su diario lo dice, y la respuesta llega sola a su
   diario, tarde lo que tarde (mira

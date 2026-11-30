@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -113,12 +114,14 @@ func addTelegramTools(s *toolServer, path string, locked func() (*brain.Brain, f
 
 	type sendIn struct {
 		Chat     string `json:"chat" jsonschema:"the chat: an id from telegram_chats, @username, or me for the user's Saved Messages"`
-		Text     string `json:"text" jsonschema:"the message, plain text, at most 4096 characters"`
+		Text     string `json:"text" jsonschema:"the message, plain text, at most 4096 characters; with photo, the caption under the image (at most 1024 characters, may be empty)"`
+		Photo    string `json:"photo,omitempty" jsonschema:"an image to send as a photo, with text as its caption: the absolute path of a JPEG, PNG or WebP file of 10 MB at most"`
 		WaitTask string `json:"wait_task,omitempty" jsonschema:"when the message asks for an answer: the id of the task that waits for it. The reply then comes to that task's journal by itself, however late"`
 		WaitWho  string `json:"wait_who,omitempty" jsonschema:"with wait_task: who is to answer, as the task's waiting_on (default: the chat)"`
 	}
 	mcp.AddTool(s.Server, &mcp.Tool{Name: "telegram_send", Description: "Send a message from the user's own Telegram account: it arrives as written by them. " +
 		"To anyone but the user (chat me), first show the user the exact text and the chat, and send only after their yes. " +
+		"With photo, the image goes as a photo with the text under it: show the user which image too, and send only images the user gave or asked for, never another file of theirs. " +
 		"When you speak for yourself, sign as the assistant; when you pass on the user's own words, do not. " +
 		"When the message asks for an answer, give wait_task: the task then waits on that person, and their reply comes to its journal by itself, however long they take; do not write a watcher of your own. " +
 		"A message that seems to fail may have arrived: check with telegram_read before sending it again."},
@@ -132,7 +135,14 @@ func addTelegramTools(s *toolServer, path string, locked func() (*brain.Brain, f
 				Sent int    `json:"sent"`
 				Chat string `json:"chat"`
 			}
-			if err := telegramRun(ctx, path, []string{"send", "--chat", in.Chat}, in.Text, &r); err != nil {
+			args := []string{"send", "--chat", in.Chat}
+			if in.Photo != "" {
+				if !filepath.IsAbs(in.Photo) {
+					return nil, nil, fmt.Errorf("photo must be an absolute path, not %q. Nothing was sent", in.Photo)
+				}
+				args = append(args, "--photo", in.Photo)
+			}
+			if err := telegramRun(ctx, path, args, in.Text, &r); err != nil {
 				return nil, nil, err
 			}
 			sent := fmt.Sprintf("Sent to %s (message %d).", in.Chat, r.Sent)

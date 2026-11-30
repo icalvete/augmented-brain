@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -76,6 +77,15 @@ func TestTelegramTools(t *testing.T) {
 		!strings.Contains(out, "Sent to me (message 9)") {
 		t.Errorf("send: %v %s", isErr, out)
 	}
+	photo := filepath.Join(t.TempDir(), "ficha.png")
+	if out, isErr := call(t, cs, "telegram_send", map[string]any{"chat": "user:7", "text": "mira", "photo": photo}); isErr ||
+		!strings.Contains(out, "Sent to") {
+		t.Errorf("send photo: %v %s", isErr, out)
+	}
+	if out, isErr := call(t, cs, "telegram_send", map[string]any{"chat": "user:7", "text": "mira", "photo": "ficha.png"}); !isErr ||
+		!strings.Contains(out, "absolute path") {
+		t.Errorf("relative photo: %v %s", isErr, out)
+	}
 	if out, isErr := call(t, cs, "telegram_read", map[string]any{"chat": "user:404"}); !isErr || !strings.Contains(out, "not connected") {
 		t.Errorf("not connected: %v %s", isErr, out)
 	}
@@ -83,6 +93,10 @@ func TestTelegramTools(t *testing.T) {
 		{[]string{"chats", "--query", "lucía"}, ""},
 		{[]string{"read", "--chat", "user:7", "--limit", "5"}, ""},
 		{[]string{"send", "--chat", "me"}, "hola\nqué tal"},
+		{[]string{"send", "--chat", "user:7", "--photo", photo}, "mira"},
+	}
+	if len(calls) != len(want)+1 { // and the read of user:404; the relative photo never ran
+		t.Errorf("%d calls, want %d", len(calls), len(want)+1)
 	}
 	for i, w := range want {
 		if i >= len(calls) || !slices.Equal(calls[i].args, w.args) || calls[i].stdin != w.stdin {

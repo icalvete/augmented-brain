@@ -3,6 +3,9 @@ package telegram
 import (
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/gotd/td/session"
@@ -224,5 +227,50 @@ func TestErrorsSpeakSpanish(t *testing.T) {
 		if en == es || es == "" || i18n.Message("en", err) != en {
 			t.Errorf("%q in Spanish: %q", en, es)
 		}
+	}
+}
+
+// A photo is a file of Telegram's size whose content is an image it shows as a photo,
+// and it is checked before connecting.
+func TestReadPhoto(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name string, data []byte) string {
+		p := filepath.Join(dir, name)
+		if err := os.WriteFile(p, data, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	png := append([]byte("\x89PNG\r\n\x1a\n"), make([]byte, 64)...)
+	if _, err := ReadPhoto(write("a.png", png)); err != nil {
+		t.Errorf("png: %v", err)
+	}
+	if _, err := ReadPhoto(write("notes.png", []byte("not an image at all"))); err == nil {
+		t.Error("text named .png was taken")
+	}
+	if _, err := ReadPhoto(dir); err == nil {
+		t.Error("a folder was taken")
+	}
+	if _, err := ReadPhoto(filepath.Join(dir, "missing.png")); err == nil {
+		t.Error("a missing file was taken")
+	}
+	big := write("big.png", png)
+	if err := os.Truncate(big, MaxPhoto+1); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ReadPhoto(big); err == nil {
+		t.Error("an image too big was taken")
+	}
+
+	s := memSecrets{}
+	long := strings.Repeat("a", MaxCaption+1)
+	if _, err := SendPhoto(context.Background(), s, Saved, write("b.png", png), long); err == nil {
+		t.Error("a caption too long was taken")
+	}
+	if _, err := SaveApp(s, "42", "0123456789abcdef0123456789abcdef"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := SendPhoto(context.Background(), s, Saved, write("c.png", png), ""); !errors.Is(err, ErrNotConnected) {
+		t.Errorf("no session: %v", err)
 	}
 }
