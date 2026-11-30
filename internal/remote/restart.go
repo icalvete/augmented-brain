@@ -45,8 +45,11 @@ import (
 // restart opens new sessions in it. A background session is not touched at all: Claude
 // does not start a stopped server again in the background, so stopping it leaves the
 // session with augmented brain disconnected until it is restarted (29-nov, after 1.3.0's
-// update). Its old server keeps working, and it is named with the command that brings
-// it to the program of now (LeftOld). Naming one session restarts it as above, whatever
+// update). Nor is a remote service's session, for the same reason: `claude
+// remote-control` does not start a stopped server again either (30-nov, after the
+// updates of 27 to 29-nov both remote sessions had been without one for days). Its old
+// server keeps working, and it is named with the command that brings it to the program
+// of now (LeftOld). Naming one session restarts it as above, whatever
 // its state: Claude marks done a background session that only finished its answer and is
 // still in use, so done is no sign it was put away.
 //
@@ -156,7 +159,7 @@ const (
 	Unsupported             // Claude Desktop or a terminal whose server cannot be found
 	Gone                    // it no longer runs: it starts with the new program when opened
 	RestartFailed
-	LeftOld // a background session, for --old: left with its old server, which keeps working
+	LeftOld // a background or remote session, for --old: left with its old server, which keeps working
 )
 
 // RestartResult is what happened to one session.
@@ -327,9 +330,11 @@ func (s System) Restart(claude string, targets []Session) []RestartResult {
 
 func (s System) restartOne(claude string, t Session) RestartResult {
 	r := RestartResult{Session: t}
-	if t.Kind == KindBackground && t.ServersOnly {
+	if (t.Kind == KindBackground || t.Kind == KindRemote) && t.ServersOnly {
 		// Stopping its server would leave it without one: Claude does not start it again
-		// in the background. Its old one keeps working until it is restarted by name.
+		// in a background session, nor in a remote service's (30-nov: the remote sessions
+		// of both spaces had no augmented brain for days after the updates of 27 to 29-nov).
+		// Its old one keeps working until it is restarted by name.
 		r.Outcome = LeftOld
 		if s.isSelf(Session{PID: t.PID}, nil) {
 			r.Outcome = Self

@@ -722,9 +722,10 @@ augmented-brain session restart --old
   versión nueva la próxima vez que la sesión lo use. Una sesión que archivaste en Claude
   Desktop parece una más para Claude, así que reiniciarla la traería de vuelta; y
   reiniciar un servicio del acceso remoto abre sesiones nuevas en él. La sesión de una
-  tarea (`claude --bg`) se queda con su servidor anterior, que funciona: Claude no vuelve
-  a arrancar en segundo plano uno parado, así que pararlo dejaría la sesión sin augmented
-  brain. Sale nombrada con el comando que la reinicia por su nombre.
+  tarea (`claude --bg`) y la del acceso remoto se quedan con su servidor anterior, que
+  funciona: Claude no vuelve a arrancar uno parado en ninguna de las dos, así que pararlo
+  dejaría la sesión sin augmented brain. Cada una sale nombrada con el comando que la
+  reinicia por su nombre.
 - `--when-idle`: espera a que la sesión termine su respuesta y después la reinicia. Así
   se reinicia una sesión a sí misma después de aparcar su tarea: la orden vuelve en el
   acto, y un proceso en segundo plano espera, hasta 30 minutos. Lo que hizo queda en
