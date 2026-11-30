@@ -2,6 +2,15 @@
 
 ## Sin publicar
 
+## 1.3.3
+
+Publicada el 2026-11-30.
+
+- **El asistente puede mandar una imagen por Telegram.** `telegram_send` acepta `photo`,
+  la ruta de un JPEG, PNG o WebP de 10 MB como mucho, y la manda como foto con el texto
+  debajo: una captura ya no hay que reenviarla a mano. Como cualquier mensaje, te enseña
+  la imagen y el texto antes de mandarlos a alguien que no seas tú.
+
 ## 1.3.2
 
 Publicada el 2026-11-30.
