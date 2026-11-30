@@ -581,7 +581,12 @@ passes on your own words, it does not. A message that seems to fail may have arr
 assistant reads the chat before sending it again.
 
 - `chat`: the chat, as in `telegram_read`.
-- `text`: the message, plain text, 4096 characters at most.
+- `text`: the message, plain text, 4096 characters at most. With `photo`, the caption
+  under the image: 1024 characters at most, and it may be empty.
+- `photo` (optional): an image to send as a photo, such as a screenshot: the absolute
+  path of a JPEG, PNG or WebP file of 10 MB at most, checked by its content, not its
+  name. The assistant shows you which image along with the text, and sends only images
+  you gave it or asked for.
 - `wait_task` (optional): when the message asks for an answer, the task that waits for
   it. The task then waits on that person, its journal says so, and the reply comes to
   its journal by itself, however late (see

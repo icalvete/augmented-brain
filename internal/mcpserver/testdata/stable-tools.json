@@ -190,6 +190,7 @@
   ],
   "telegram_send": [
     "chat: string",
+    "photo: string",
     "required chat",
     "required text",
     "text: string",

@@ -16,7 +16,9 @@
 //	status --json           {"account": …} or {"connected": false}
 //	chats --json [--query Q] [--limit N]
 //	read --json --chat ID [--limit N] [--after MSG]
-//	send --json --chat ID   the text on standard input; {"sent": id}
+//	send --json --chat ID [--photo PATH]
+//	                        the text on standard input (with --photo, the caption
+//	                        under the image, which may be empty); {"sent": id}
 package main
 
 import (
@@ -65,6 +67,7 @@ func main() {
 type opts struct {
 	json, forget bool
 	query, chat  string
+	photo        string
 	limit, after int
 }
 
@@ -76,6 +79,7 @@ func parse(name string, args []string, errOut io.Writer) (*opts, []string, error
 	fs.BoolVar(&o.forget, "forget", false, "also take the application (api_id, api_hash) out of the keychain")
 	fs.StringVar(&o.query, "query", "", "words of the chat's name or username")
 	fs.StringVar(&o.chat, "chat", "", "the chat: an id from chats, @username or me")
+	fs.StringVar(&o.photo, "photo", "", "send this image (JPEG, PNG or WebP) as a photo, the text as its caption")
 	fs.IntVar(&o.limit, "limit", 20, "how many")
 	fs.IntVar(&o.after, "after", 0, "read only the messages after the one with this id")
 	var rest []string
@@ -244,7 +248,13 @@ func run(args []string, in io.Reader, out, errOut io.Writer) int {
 		}
 		ctx, cancel := context.WithTimeout(ctx, callWait)
 		defer cancel()
-		id, err := telegram.Send(ctx, s, o.chat, strings.TrimRight(string(text), "\n"))
+		msg := strings.TrimRight(string(text), "\n")
+		var id int
+		if o.photo != "" {
+			id, err = telegram.SendPhoto(ctx, s, o.chat, o.photo, msg)
+		} else {
+			id, err = telegram.Send(ctx, s, o.chat, msg)
+		}
 		if err != nil {
 			return fail(err)
 		}

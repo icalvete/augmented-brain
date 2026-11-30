@@ -4,6 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -11,6 +14,7 @@ import (
 	tgclient "github.com/gotd/td/telegram"
 	"github.com/gotd/td/telegram/message"
 	"github.com/gotd/td/telegram/message/peer"
+	"github.com/gotd/td/telegram/message/styling"
 	"github.com/gotd/td/telegram/query/dialogs"
 	"github.com/gotd/td/tg"
 )
@@ -317,6 +321,71 @@ func Send(ctx context.Context, s Secrets, chat, text string) (int, error) {
 			return err
 		}
 		u, err := message.NewSender(api).To(p).Text(ctx, text)
+		if err != nil {
+			return err
+		}
+		id = sentID(u)
+		return nil
+	})
+	return id, err
+}
+
+// MaxCaption is the longest caption Telegram takes under a photo.
+const MaxCaption = 1024
+
+// MaxPhoto is the largest image Telegram takes as a photo.
+const MaxPhoto = 10 << 20
+
+// photoTypes are the images Telegram shows as photos, by their content.
+var photoTypes = map[string]bool{"image/jpeg": true, "image/png": true, "image/webp": true}
+
+// ReadPhoto reads an image to send as a photo: a file of MaxPhoto at most whose
+// content is a JPEG, PNG or WebP image, whatever its name says.
+func ReadPhoto(path string) ([]byte, error) {
+	fi, err := os.Stat(path)
+	if err != nil {
+		return nil, err
+	}
+	if !fi.Mode().IsRegular() {
+		return nil, fmt.Errorf("%s is not a file", path)
+	}
+	if fi.Size() > MaxPhoto {
+		return nil, fmt.Errorf("%s is bigger than Telegram takes as a photo (%d MB)", path, MaxPhoto>>20)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	if len(data) > MaxPhoto {
+		return nil, fmt.Errorf("%s is bigger than Telegram takes as a photo (%d MB)", path, MaxPhoto>>20)
+	}
+	if kind := http.DetectContentType(data); !photoTypes[kind] {
+		return nil, fmt.Errorf("%s is not a JPEG, PNG or WebP image (it looks like %s)", path, kind)
+	}
+	return data, nil
+}
+
+// SendPhoto sends the image at path to a chat as a photo, with caption under it (it
+// may be empty), and returns the message's id.
+func SendPhoto(ctx context.Context, s Secrets, chat, path, caption string) (int, error) {
+	if len([]rune(caption)) > MaxCaption {
+		return 0, fmt.Errorf("the caption is longer than Telegram takes under a photo (%d characters)", MaxCaption)
+	}
+	data, err := ReadPhoto(path)
+	if err != nil {
+		return 0, err
+	}
+	var text []styling.StyledTextOption
+	if strings.TrimSpace(caption) != "" {
+		text = append(text, styling.Plain(caption))
+	}
+	var id int
+	err = with(ctx, s, func(ctx context.Context, c *tgclient.Client, api *tg.Client) error {
+		p, err := resolve(ctx, api, chat)
+		if err != nil {
+			return err
+		}
+		u, err := message.NewSender(api).To(p).Upload(message.FromBytes(filepath.Base(path), data)).Photo(ctx, text...)
 		if err != nil {
 			return err
 		}
