@@ -110,9 +110,10 @@ Pídelo con palabras normales:
 - «Apunta en mis Mensajes guardados: comprar pan mañana.»
 - «Dile a Lucía que llego diez minutos tarde.»
 
-Detrás de tus palabras, el asistente usa tres herramientas: encuentra el chat
+Detrás de tus palabras, el asistente usa cuatro herramientas: encuentra el chat
 ([`telegram_chats`](mcp-tools.es.md#telegram_chats)), lo lee
-([`telegram_read`](mcp-tools.es.md#telegram_read)) y escribe en él
+([`telegram_read`](mcp-tools.es.md#telegram_read)), mira una foto que hay en él
+([`telegram_photo`](mcp-tools.es.md#telegram_photo)) y escribe en él
 ([`telegram_send`](mcp-tools.es.md#telegram_send)).
 
 Límites, para que cada llamada sea pequeña:
@@ -124,7 +125,8 @@ Límites, para que cada llamada sea pequeña:
   debajo (entonces, 1024 caracteres como mucho): un JPEG, PNG o WebP de 10 MB como mucho.
 
 Las fotos, las notas de voz y los ficheros aparecen solo como su tipo, por ejemplo
-`[Photo]`: el asistente no los abre.
+`[Photo]`. El asistente puede mirar una foto cuando la tarea lo necesita (5 MB como
+mucho), de una en una; las notas de voz, los vídeos y los ficheros no los abre.
 
 Las herramientas solo están en Claude, no en [Codex](codex.es.md).
 

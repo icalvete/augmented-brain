@@ -108,9 +108,10 @@ Ask in plain words:
 - "Write in my Saved Messages: buy bread tomorrow."
 - "Tell Lucía I will be ten minutes late."
 
-Behind your words, the assistant uses three tools: it finds the chat
+Behind your words, the assistant uses four tools: it finds the chat
 ([`telegram_chats`](mcp-tools.md#telegram_chats)), reads it
-([`telegram_read`](mcp-tools.md#telegram_read)) and writes in it
+([`telegram_read`](mcp-tools.md#telegram_read)), looks at a photo in it
+([`telegram_photo`](mcp-tools.md#telegram_photo)) and writes in it
 ([`telegram_send`](mcp-tools.md#telegram_send)).
 
 Limits, to keep every call small:
@@ -121,8 +122,9 @@ Limits, to keep every call small:
 - It can send an image as a photo, such as a screenshot you gave it, with the text under
   it (1024 characters at most then): a JPEG, PNG or WebP of 10 MB at most.
 
-Photos, voice notes and files show only as their kind, such as `[Photo]`: the assistant
-does not open them.
+Photos, voice notes and files show only as their kind, such as `[Photo]`. The assistant
+can look at a photo when the task needs it (5 MB at most), one at a time; it does not
+open voice notes, videos or files.
 
 The tools are there only in Claude, not in [Codex](codex.md).
 

@@ -274,3 +274,26 @@ func TestReadPhoto(t *testing.T) {
 		t.Errorf("no session: %v", err)
 	}
 }
+
+// The photo brought is the biggest that fits, and a message number is checked before
+// connecting.
+func TestBiggestSize(t *testing.T) {
+	sizes := []tg.PhotoSizeClass{
+		&tg.PhotoStrippedSize{Type: "i"},
+		&tg.PhotoSize{Type: "m", W: 320, H: 240, Size: 20_000},
+		&tg.PhotoSizeProgressive{Type: "y", W: 1280, H: 960, Sizes: []int{10_000, 90_000, 200_000}},
+		&tg.PhotoSize{Type: "w", W: 2560, H: 1920, Size: 9 << 20},
+	}
+	if got := biggestSize(sizes, MaxPhotoRead); got != "y" {
+		t.Errorf("biggest that fits = %q, want y", got)
+	}
+	if got := biggestSize(sizes, 10<<20); got != "w" {
+		t.Errorf("biggest = %q, want w", got)
+	}
+	if got := biggestSize(sizes[:1], MaxPhotoRead); got != "" {
+		t.Errorf("only stripped = %q", got)
+	}
+	if _, err := ReadPhotoOf(context.Background(), memSecrets{}, Saved, 0); err == nil {
+		t.Error("message 0 was taken")
+	}
+}

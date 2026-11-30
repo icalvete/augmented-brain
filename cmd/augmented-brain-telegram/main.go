@@ -19,6 +19,8 @@
 //	send --json --chat ID [--photo PATH]
 //	                        the text on standard input (with --photo, the caption
 //	                        under the image, which may be empty); {"sent": id}
+//	photo --json --chat ID --message N
+//	                        the photo of that message: {"mime": …, "data": base64}
 package main
 
 import (
@@ -69,6 +71,7 @@ type opts struct {
 	query, chat  string
 	photo        string
 	limit, after int
+	message      int
 }
 
 func parse(name string, args []string, errOut io.Writer) (*opts, []string, error) {
@@ -81,6 +84,7 @@ func parse(name string, args []string, errOut io.Writer) (*opts, []string, error
 	fs.StringVar(&o.chat, "chat", "", "the chat: an id from chats, @username or me")
 	fs.StringVar(&o.photo, "photo", "", "send this image (JPEG, PNG or WebP) as a photo, the text as its caption")
 	fs.IntVar(&o.limit, "limit", 20, "how many")
+	fs.IntVar(&o.message, "message", 0, "the message whose photo to bring, by its id")
 	fs.IntVar(&o.after, "after", 0, "read only the messages after the one with this id")
 	var rest []string
 	for {
@@ -240,6 +244,15 @@ func run(args []string, in io.Reader, out, errOut io.Writer) int {
 			msgs = []telegram.Message{}
 		}
 		emit(out, map[string]any{"chat": o.chat, "messages": msgs})
+		return 0
+	case "photo":
+		ctx, cancel := context.WithTimeout(ctx, callWait)
+		defer cancel()
+		ph, err := telegram.ReadPhotoOf(ctx, s, o.chat, o.message)
+		if err != nil {
+			return fail(err)
+		}
+		emit(out, ph)
 		return 0
 	case "send":
 		text, err := io.ReadAll(io.LimitReader(in, 4*telegram.MaxText+1))
