@@ -118,7 +118,7 @@ func restartOld(c *config.Config, sys remote.System, claude string, out, errOut 
 	}
 	// None is brought back or restarted: any of them may have been archived in Claude
 	// Desktop, which Claude is not told. Only their old servers stop, and a background
-	// session's not even that (remote.LeftOld).
+	// or remote session's not even that (remote.LeftOld).
 	for i := range list {
 		list[i].ServersOnly = true
 	}
@@ -148,7 +148,11 @@ func restartSaid(l string, rs []remote.RestartResult, prefix string, out, errOut
 		case remote.ServerRestarted:
 			fmt.Fprintln(out, prefix+i18n.T(l, "restart.server", se.Label()))
 		case remote.LeftOld:
-			fmt.Fprintln(out, prefix+i18n.T(l, "restart.background", se.Label(), se.Key()))
+			key := "restart.background"
+			if se.Kind == remote.KindRemote {
+				key = "restart.remote"
+			}
+			fmt.Fprintln(out, prefix+i18n.T(l, key, se.Label(), se.Key()))
 			code = 1
 		case remote.Gone:
 			fmt.Fprintln(out, prefix+i18n.T(l, "restart.gone", se.Label()))

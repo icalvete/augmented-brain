@@ -419,10 +419,10 @@ func TestRestartNamedBackgroundWhateverState(t *testing.T) {
 
 // With --old (ServersOnly) nothing is respawned and no service restarted, not even a
 // task's own session: archived in Claude Desktop it stays blocked, and on 21-nov --old
-// brought one back. Only the old servers of the idle sessions stop, those of a remote
-// session too; one that is answering is left. A background session keeps its server
-// (LeftOld): Claude does not start it again in the background (29-nov). Running inside
-// a remote service does not stop the others of it.
+// brought one back. Only the old servers of the idle sessions stop; one that is
+// answering is left. A background session keeps its server (LeftOld): Claude does not
+// start it again in the background (29-nov), and neither does a remote service's
+// (30-nov), so a remote session keeps it too, also in the service this process runs in.
 func TestRestartOldOnlyStopsServers(t *testing.T) {
 	r := newRestartFake(t)
 	stopped := r.withServers()
@@ -459,8 +459,8 @@ func TestRestartOldOnlyStopsServers(t *testing.T) {
 	want := map[string]Outcome{
 		"box · Una tarea": LeftOld, // a task's own session, blocked
 		"a mano":          LeftOld,
-		"me-74":           ServerRestarted, // in the service this process runs in
-		"work-b7":         Busy,
+		"me-74":           LeftOld, // remote, in the service this process runs in
+		"work-b7":         LeftOld, // remote: left before it is looked at
 		"Augmented Brain": ServerRestarted,
 		"archivada":       LeftOld,
 	}
@@ -473,7 +473,7 @@ func TestRestartOldOnlyStopsServers(t *testing.T) {
 		t.Errorf("acts: %v, want no respawn and no service restart", acts)
 	}
 	slices.Sort(*stopped)
-	if !slices.Equal(*stopped, []int{601, 801}) {
+	if !slices.Equal(*stopped, []int{801}) {
 		t.Errorf("stopped servers: %v", *stopped)
 	}
 }
