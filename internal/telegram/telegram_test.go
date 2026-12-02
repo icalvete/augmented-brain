@@ -1,9 +1,15 @@
 package telegram
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"image"
+	"image/color"
+	"image/gif"
+	"image/png"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -295,5 +301,110 @@ func TestBiggestSize(t *testing.T) {
 	}
 	if _, err := ReadPhotoOf(context.Background(), memSecrets{}, Saved, 0); err == nil {
 		t.Error("message 0 was taken")
+	}
+}
+
+// A document is an image Read brings only when it is a gif, an animation or a still
+// image Telegram shows; any other file or video is not.
+func TestDocKind(t *testing.T) {
+	cases := []struct {
+		doc  *tg.Document
+		want string
+	}{
+		{&tg.Document{MimeType: "image/gif"}, "gif"},
+		{&tg.Document{MimeType: "video/mp4", Attributes: []tg.DocumentAttributeClass{&tg.DocumentAttributeAnimated{}, &tg.DocumentAttributeVideo{}}}, "animation"},
+		{&tg.Document{MimeType: "video/mp4", Attributes: []tg.DocumentAttributeClass{&tg.DocumentAttributeVideo{}}}, ""},
+		{&tg.Document{MimeType: "image/png"}, "image"},
+		{&tg.Document{MimeType: "application/pdf"}, ""},
+	}
+	for _, c := range cases {
+		if got := docKind(c.doc); got != c.want {
+			t.Errorf("docKind(%s) = %q, want %q", c.doc.MimeType, got, c.want)
+		}
+	}
+}
+
+// The frames are spread from the first to the last, and a short gif gives all.
+func TestSpreadAndFrameTimes(t *testing.T) {
+	if got := spread(10, 4); len(got) != 4 || !got[0] || !got[3] || !got[6] || !got[9] {
+		t.Errorf("spread(10, 4) = %v", got)
+	}
+	if got := spread(2, 4); len(got) != 2 {
+		t.Errorf("spread(2, 4) = %v", got)
+	}
+	if got := frameTimes(8, 4); got[0] != 1 || got[3] != 7 {
+		t.Errorf("frameTimes(8, 4) = %v", got)
+	}
+	if got := frameTimes(0, 4); got[0] != 0.5 {
+		t.Errorf("frameTimes(0, 4) = %v", got)
+	}
+}
+
+// testGif is a gif of n frames of 4x4: frame i paints only pixel (i, 0), so each frame
+// shows the pixels of those before it.
+func testGif(t *testing.T, n int) []byte {
+	t.Helper()
+	pal := color.Palette{color.Transparent, color.RGBA{255, 0, 0, 255}}
+	g := &gif.GIF{Config: image.Config{Width: 4, Height: 4, ColorModel: pal}}
+	for i := range n {
+		img := image.NewPaletted(image.Rect(i, 0, i+1, 1), pal)
+		img.SetColorIndex(i, 0, 1)
+		g.Image = append(g.Image, img)
+		g.Delay = append(g.Delay, 10)
+		g.Disposal = append(g.Disposal, gif.DisposalNone)
+	}
+	var buf bytes.Buffer
+	if err := gif.EncodeAll(&buf, g); err != nil {
+		t.Fatal(err)
+	}
+	return buf.Bytes()
+}
+
+// The frames of a gif come as PNG, drawn one over another.
+func TestGifFrames(t *testing.T) {
+	frames, err := gifFrames(testGif(t, 4), 4)
+	if err != nil || len(frames) != 4 {
+		t.Fatalf("gifFrames = %d frames, %v", len(frames), err)
+	}
+	last, err := png.Decode(bytes.NewReader(frames[3].Data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for x := range 4 {
+		if _, _, _, a := last.At(x, 0).RGBA(); a == 0 {
+			t.Errorf("the last frame lost pixel (%d, 0) of an earlier one", x)
+		}
+	}
+	if _, err := gifFrames([]byte("not a gif"), 4); err == nil {
+		t.Error("a file that is not a gif gave frames")
+	}
+}
+
+// With ffmpeg, an animation gives its frames as PNG no wider than frameWidth.
+func TestAnimationFrames(t *testing.T) {
+	if _, err := exec.LookPath("ffmpeg"); err != nil {
+		t.Skip("ffmpeg is not installed")
+	}
+	dir := t.TempDir()
+	video := filepath.Join(dir, "a.mp4")
+	gen := exec.Command("ffmpeg", "-nostdin", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=size=1280x720:rate=10:duration=2",
+		"-pix_fmt", "yuv420p", "-an", video)
+	if out, err := gen.CombinedOutput(); err != nil {
+		t.Skipf("ffmpeg could not make a test video: %v %s", err, out)
+	}
+	data, err := os.ReadFile(video)
+	if err != nil {
+		t.Fatal(err)
+	}
+	frames, err := animationFrames(context.Background(), data, 2, 4)
+	if err != nil || len(frames) != 4 {
+		t.Fatalf("animationFrames = %d frames, %v", len(frames), err)
+	}
+	img, err := png.Decode(bytes.NewReader(frames[0].Data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w := img.Bounds().Dx(); w != frameWidth {
+		t.Errorf("frame width %d, want %d", w, frameWidth)
 	}
 }

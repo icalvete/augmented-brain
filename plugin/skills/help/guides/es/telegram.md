@@ -124,8 +124,11 @@ Límites, para que cada llamada sea pequeña:
   debajo (entonces, 1024 caracteres como mucho): un JPEG, PNG o WebP de 10 MB como mucho.
 
 Las fotos, las notas de voz y los ficheros aparecen solo como su tipo, por ejemplo
-`[Photo]`. El asistente puede mirar una foto cuando la tarea lo necesita (5 MB como
-mucho), de una en una; las notas de voz, los vídeos y los ficheros no los abre.
+`[Photo]` o `[Document]`. El asistente puede mirar una foto, un gif o una imagen mandada
+como fichero cuando la tarea lo necesita (5 MB como mucho), de una en una: un gif llega
+como cuatro fotogramas repartidos por él, sacados con ffmpeg cuando Telegram lo guarda
+como vídeo sin sonido (sin ffmpeg, solo su miniatura). Las notas de voz, los vídeos y
+los demás ficheros no los abre.
 
 Las herramientas solo están en Claude, no en [Codex](codex.md).
 

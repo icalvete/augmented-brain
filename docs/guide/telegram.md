@@ -122,9 +122,11 @@ Limits, to keep every call small:
 - It can send an image as a photo, such as a screenshot you gave it, with the text under
   it (1024 characters at most then): a JPEG, PNG or WebP of 10 MB at most.
 
-Photos, voice notes and files show only as their kind, such as `[Photo]`. The assistant
-can look at a photo when the task needs it (5 MB at most), one at a time; it does not
-open voice notes, videos or files.
+Photos, voice notes and files show only as their kind, such as `[Photo]` or
+`[Document]`. The assistant can look at a photo, a gif or an image sent as a file when
+the task needs it (5 MB at most), one at a time: a gif comes as four frames spread over
+it, taken with ffmpeg when Telegram keeps it as a silent video (without ffmpeg, only its
+thumbnail). It does not open voice notes, videos or other files.
 
 The tools are there only in Claude, not in [Codex](codex.md).
 
