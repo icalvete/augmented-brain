@@ -149,7 +149,7 @@ func with(ctx context.Context, s Secrets, f func(ctx context.Context, c *tgclien
 		return err
 	}
 	c := newClient(app, s, nil)
-	return c.Run(ctx, func(ctx context.Context) error {
+	return unwrapped(c.Run(ctx, func(ctx context.Context) error {
 		st, err := c.Auth().Status(ctx)
 		if err != nil {
 			return explain(err)
@@ -158,7 +158,17 @@ func with(ctx context.Context, s Secrets, f func(ctx context.Context, c *tgclien
 			return ErrNotConnected
 		}
 		return explain(f(ctx, c, c.API()))
-	})
+	}))
+}
+
+// unwrapped takes off what the client wraps around an error already written for a
+// person ("callback: …"), so it reads as written, in both languages.
+func unwrapped(err error) error {
+	var e *i18n.Error
+	if errors.As(err, &e) {
+		return e
+	}
+	return err
 }
 
 // Status says who the session is logged in as, or ErrNotConnected.
@@ -219,6 +229,16 @@ func explain(err error) error {
 		return i18n.Errorf("telegram.err.badapp")
 	case tgerr.Is(err, "PASSWORD_HASH_INVALID"):
 		return i18n.Errorf("telegram.err.password")
+	case tgerr.Is(err, "MESSAGE_AUTHOR_REQUIRED"):
+		return i18n.Errorf("telegram.err.notyours")
+	case tgerr.Is(err, "MESSAGE_EDIT_TIME_EXPIRED"):
+		return i18n.Errorf("telegram.err.edittime")
+	case tgerr.Is(err, "MESSAGE_NOT_MODIFIED"):
+		return i18n.Errorf("telegram.err.notmodified")
+	case tgerr.Is(err, "MESSAGE_ID_INVALID"):
+		return i18n.Errorf("telegram.err.nomessage")
+	case tgerr.Is(err, "MEDIA_CAPTION_TOO_LONG"):
+		return i18n.Errorf("telegram.err.captionlong", MaxCaption)
 	}
 	return err
 }

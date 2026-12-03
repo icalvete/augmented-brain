@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"image"
 	"image/color"
 	"image/gif"
@@ -131,6 +132,22 @@ func TestSendRefusesBeforeConnecting(t *testing.T) {
 	}
 }
 
+func TestEditRefusesBeforeConnecting(t *testing.T) {
+	s := memSecrets{}
+	if err := Edit(context.Background(), s, Saved, 0, "hola"); err == nil {
+		t.Fatal("no message number was taken")
+	}
+	if err := Edit(context.Background(), s, Saved, 3, " \n "); err == nil {
+		t.Fatal("an empty text was taken")
+	}
+	if err := Edit(context.Background(), s, Saved, 3, strings.Repeat("a", MaxText+1)); err == nil {
+		t.Fatal("a text too long was taken")
+	}
+	if err := Edit(context.Background(), s, Saved, 3, "hola"); !errors.Is(err, ErrNotConnected) {
+		t.Fatalf("not connected: %v", err)
+	}
+}
+
 func TestChatOfAndMatch(t *testing.T) {
 	ent := peer.NewEntities(
 		map[int64]*tg.User{
@@ -197,6 +214,21 @@ func TestExplain(t *testing.T) {
 	if err := explain(tgerr.New(420, "FLOOD_WAIT_30")); err == nil || err.Error() != "too many requests: Telegram asks to wait 30s before trying again" {
 		t.Errorf("flood: %v", err)
 	}
+	if err := explain(tgerr.New(403, "MESSAGE_AUTHOR_REQUIRED")); err == nil || !strings.Contains(err.Error(), "only your own messages") {
+		t.Errorf("someone else's message: %v", err)
+	}
+}
+
+// The client's wrapping comes off an error already written for a person.
+func TestUnwrapped(t *testing.T) {
+	inner := explain(tgerr.New(400, "MESSAGE_NOT_MODIFIED"))
+	if got := unwrapped(fmt.Errorf("callback: %w", inner)); got.Error() != inner.Error() {
+		t.Errorf("wrapped: %q", got)
+	}
+	plain := errors.New("callback: something else")
+	if got := unwrapped(plain); got != plain {
+		t.Errorf("plain: %q", got)
+	}
 }
 
 func TestMessageOfReplyTo(t *testing.T) {
@@ -228,7 +260,10 @@ func TestErrorsSpeakSpanish(t *testing.T) {
 	_, idErr := ParseApp("abc", "0123456789abcdef0123456789abcdef")
 	_, hashErr := ParseApp("123", "short")
 	for _, err := range []error{ErrBusy, ErrNotConnected, ErrNoKeychain, idErr, hashErr,
-		explain(tgerr.New(400, "PASSWORD_HASH_INVALID")), explain(tgerr.New(400, "API_ID_INVALID"))} {
+		explain(tgerr.New(400, "PASSWORD_HASH_INVALID")), explain(tgerr.New(400, "API_ID_INVALID")),
+		explain(tgerr.New(403, "MESSAGE_AUTHOR_REQUIRED")), explain(tgerr.New(400, "MESSAGE_EDIT_TIME_EXPIRED")),
+		explain(tgerr.New(400, "MESSAGE_NOT_MODIFIED")), explain(tgerr.New(400, "MESSAGE_ID_INVALID")),
+		explain(tgerr.New(400, "MEDIA_CAPTION_TOO_LONG"))} {
 		en, es := err.Error(), i18n.Message("es", err)
 		if en == es || es == "" || i18n.Message("en", err) != en {
 			t.Errorf("%q in Spanish: %q", en, es)

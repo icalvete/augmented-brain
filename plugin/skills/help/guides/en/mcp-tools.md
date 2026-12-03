@@ -45,7 +45,7 @@ A few things hold for every tool:
   [`backup_setup`](#backup_setup), [`session_recover`](#session_recover).
 - **Telegram**, only once you connect your account: [`telegram_chats`](#telegram_chats),
   [`telegram_read`](#telegram_read), [`telegram_photo`](#telegram_photo),
-  [`telegram_send`](#telegram_send).
+  [`telegram_send`](#telegram_send), [`telegram_edit`](#telegram_edit).
 
 ## `where_am_i`
 
@@ -550,7 +550,7 @@ they answer how to connect it.
 **You say:** "what did Lucía say in the family group?" (first, to find the group).
 
 Finds chats of your Telegram account by name, the most recent first, with the id that
-`telegram_read` and `telegram_send` take. Each line gives the id, the name, its kind
+`telegram_read`, `telegram_send` and `telegram_edit` take. Each line gives the id, the name, its kind
 (`user`, `group`, `channel`, `bot` or `saved`), the `@username` and the unread messages.
 It looks at your 500 most recent chats.
 
@@ -595,7 +595,8 @@ Sends a message from your Telegram account: it arrives as written by you. To any
 you (the chat `me`), the assistant first shows you the exact text and the chat, and sends
 only after your yes. When it speaks for itself, it signs as your assistant; when it
 passes on your own words, it does not. A message that seems to fail may have arrived: the
-assistant reads the chat before sending it again.
+assistant reads the chat before sending it again. It answers with the number of the
+message sent, which [`telegram_edit`](#telegram_edit) takes to correct it.
 
 - `chat`: the chat, as in `telegram_read`.
 - `text`: the message, plain text, 4096 characters at most. With `photo`, the caption
@@ -611,3 +612,25 @@ assistant reads the chat before sending it again.
   closed, or the chat `me`, is refused before anything is sent.
 - `wait_who` (optional): with `wait_task`, who is to answer, as the task's waiting on;
   the chat if not given.
+
+## `telegram_edit`
+
+**You say:** "correct the message you sent Lucía: it is twenty minutes, not ten."
+
+Corrects a message your Telegram account sent, instead of deleting it and sending
+another: its text is replaced by the new one, or its caption if it is a photo or a file.
+Telegram shows it as edited. In a chat with anyone but you (the chat `me`), the assistant
+first shows you the new text, the chat and which message, and edits only after your yes.
+An edit that seems to fail may have been done: the assistant reads the chat before trying
+again.
+
+Telegram allows it only for your own messages, and only for a while after sending: 48
+hours, usually. It cannot change the photo or file
+itself. A message of someone else, one too old, or a new text equal to the old one each
+get an error that says so.
+
+- `chat`: the chat, as in `telegram_read`.
+- `message`: the number of the message, as `telegram_send` or `telegram_read` gives it
+  (`#n`).
+- `text`: the whole new text, plain text, 4096 characters at most. For a photo, its new
+  caption: 1024 characters at most.

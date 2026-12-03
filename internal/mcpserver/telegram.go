@@ -18,7 +18,7 @@ import (
 )
 
 // TelegramTools are the tools WithTelegram adds.
-var TelegramTools = []string{"telegram_chats", "telegram_photo", "telegram_read", "telegram_send"}
+var TelegramTools = []string{"telegram_chats", "telegram_edit", "telegram_photo", "telegram_read", "telegram_send"}
 
 // WithTelegram adds the Telegram tools, which run augmented brain's Telegram program
 // (augmented-brain-telegram, at path) for every call. They need no notes, so they take
@@ -46,7 +46,7 @@ func addTelegramTools(s *toolServer, path string, locked func() (*brain.Brain, f
 		Limit int    `json:"limit,omitempty" jsonschema:"how many chats, at most (default 20)"`
 	}
 	mcp.AddTool(s.Server, &mcp.Tool{Name: "telegram_chats", Description: "Find chats of the user's own Telegram account by name, most recent first, " +
-		"with the id telegram_read and telegram_send take. Use it before reading or writing a chat named by the user."},
+		"with the id telegram_read, telegram_send and telegram_edit take. Use it before reading or writing a chat named by the user."},
 		func(ctx context.Context, _ *mcp.CallToolRequest, in chatsIn) (*mcp.CallToolResult, any, error) {
 			args := []string{"chats", "--query", in.Query}
 			if in.Limit > 0 {
@@ -166,7 +166,7 @@ func addTelegramTools(s *toolServer, path string, locked func() (*brain.Brain, f
 		"With photo, the image goes as a photo with the text under it: show the user which image too, and send only images the user gave or asked for, never another file of theirs. " +
 		"When you speak for yourself, sign as the assistant; when you pass on the user's own words, do not. " +
 		"When the message asks for an answer, give wait_task: the task then waits on that person, and their reply comes to its journal by itself, however long they take; do not write a watcher of your own. " +
-		"A message that seems to fail may have arrived: check with telegram_read before sending it again."},
+		"A message that seems to fail may have arrived: check with telegram_read before sending it again. To correct a message already sent, use telegram_edit rather than sending another."},
 		func(ctx context.Context, _ *mcp.CallToolRequest, in sendIn) (*mcp.CallToolResult, any, error) {
 			if in.WaitTask != "" {
 				if err := waitable(locked, in.WaitTask, in.Chat); err != nil {
@@ -195,6 +195,30 @@ func addTelegramTools(s *toolServer, path string, locked func() (*brain.Brain, f
 				return text(sent + " But the wait for its reply could not be kept: " + err.Error() + ". Tell the user; nothing will bring the reply by itself."), nil, nil
 			}
 			return text(sent + fmt.Sprintf(" Task %s now waits for the reply: it will come to its journal by itself.", in.WaitTask)), nil, nil
+		})
+
+	type editIn struct {
+		Chat    string `json:"chat" jsonschema:"the chat: an id from telegram_chats, @username, or me for the user's Saved Messages"`
+		Message int    `json:"message" jsonschema:"the number of the message to correct, as telegram_send or telegram_read gives it (#n); one the user's account sent"`
+		Text    string `json:"text" jsonschema:"the whole new text, plain text, at most 4096 characters; for a photo, its new caption (at most 1024 characters)"`
+	}
+	mcp.AddTool(s.Server, &mcp.Tool{Name: "telegram_edit", Description: "Correct a message the user's own Telegram account sent, instead of deleting it and sending another: " +
+		"its text is replaced by the new one, or its caption if it is a photo or a file. People see it marked as edited. " +
+		"Only the account's own messages, and only for a while after sending (48 hours, usually). Not the photo or file itself. " +
+		"In a chat with anyone but the user (chat me), first show the user the exact new text, the chat and which message, and edit only after their yes. " +
+		"An edit that seems to fail may have been done: check with telegram_read before trying again."},
+		func(ctx context.Context, _ *mcp.CallToolRequest, in editIn) (*mcp.CallToolResult, any, error) {
+			if in.Message <= 0 {
+				return nil, nil, errors.New("message is the number of the message, as telegram_send or telegram_read gives it (#n). Nothing was edited")
+			}
+			var r struct {
+				Edited int    `json:"edited"`
+				Chat   string `json:"chat"`
+			}
+			if err := telegramRun(ctx, path, []string{"edit", "--chat", in.Chat, "--message", fmt.Sprint(in.Message)}, in.Text, &r); err != nil {
+				return nil, nil, err
+			}
+			return text(fmt.Sprintf("Edited message %d in %s.", in.Message, in.Chat)), nil, nil
 		})
 }
 

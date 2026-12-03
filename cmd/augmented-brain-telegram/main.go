@@ -19,6 +19,9 @@
 //	send --json --chat ID [--photo PATH]
 //	                        the text on standard input (with --photo, the caption
 //	                        under the image, which may be empty); {"sent": id}
+//	edit --json --chat ID --message N
+//	                        the new text on standard input, for a message the
+//	                        account sent (its text, or a photo's caption); {"edited": id}
 //	photo --json --chat ID --message N
 //	                        the photo of that message: {"mime": …, "data": base64}
 package main
@@ -84,7 +87,7 @@ func parse(name string, args []string, errOut io.Writer) (*opts, []string, error
 	fs.StringVar(&o.chat, "chat", "", "the chat: an id from chats, @username or me")
 	fs.StringVar(&o.photo, "photo", "", "send this image (JPEG, PNG or WebP) as a photo, the text as its caption")
 	fs.IntVar(&o.limit, "limit", 20, "how many")
-	fs.IntVar(&o.message, "message", 0, "the message whose photo to bring, by its id")
+	fs.IntVar(&o.message, "message", 0, "the message to bring the photo of, or to edit, by its id")
 	fs.IntVar(&o.after, "after", 0, "read only the messages after the one with this id")
 	var rest []string
 	for {
@@ -253,6 +256,18 @@ func run(args []string, in io.Reader, out, errOut io.Writer) int {
 			return fail(err)
 		}
 		emit(out, ph)
+		return 0
+	case "edit":
+		text, err := io.ReadAll(io.LimitReader(in, 4*telegram.MaxText+1))
+		if err != nil {
+			return fail(err)
+		}
+		ctx, cancel := context.WithTimeout(ctx, callWait)
+		defer cancel()
+		if err := telegram.Edit(ctx, s, o.chat, o.message, strings.TrimRight(string(text), "\n")); err != nil {
+			return fail(err)
+		}
+		emit(out, map[string]any{"edited": o.message, "chat": o.chat})
 		return 0
 	case "send":
 		text, err := io.ReadAll(io.LimitReader(in, 4*telegram.MaxText+1))
