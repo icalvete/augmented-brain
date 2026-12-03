@@ -48,7 +48,7 @@ Hay cosas que valen para todas:
   [`backup_setup`](#backup_setup), [`session_recover`](#session_recover).
 - **Telegram**, solo cuando conectas tu cuenta: [`telegram_chats`](#telegram_chats),
   [`telegram_read`](#telegram_read), [`telegram_photo`](#telegram_photo),
-  [`telegram_send`](#telegram_send).
+  [`telegram_send`](#telegram_send), [`telegram_edit`](#telegram_edit).
 
 ## `where_am_i`
 
@@ -566,7 +566,7 @@ responden cómo conectarla.
 grupo).
 
 Encuentra chats de tu cuenta de Telegram por su nombre, los más recientes primero, con
-el id que toman `telegram_read` y `telegram_send`. Cada línea da el id, el nombre, su
+el id que toman `telegram_read`, `telegram_send` y `telegram_edit`. Cada línea da el id, el nombre, su
 tipo (`user`, `group`, `channel`, `bot` o `saved`), el `@usuario` y los mensajes sin
 leer. Mira tus 500 chats más recientes.
 
@@ -610,7 +610,8 @@ Manda un mensaje desde tu cuenta de Telegram: llega como escrito por ti. A cualq
 no seas tú (el chat `me`), el asistente te enseña antes el texto exacto y el chat, y solo
 lo manda después de tu sí. Cuando habla por sí mismo, firma como tu asistente; cuando
 pasa tus propias palabras, no. Un mensaje que parece fallar puede haber llegado: el
-asistente lee el chat antes de mandarlo otra vez.
+asistente lee el chat antes de mandarlo otra vez. Contesta con el número del mensaje
+mandado, que [`telegram_edit`](#telegram_edit) toma para corregirlo.
 
 - `chat`: el chat, como en `telegram_read`.
 - `text`: el mensaje, en texto normal, 4096 caracteres como mucho. Con `photo`, el pie
@@ -626,3 +627,24 @@ asistente lee el chat antes de mandarlo otra vez.
   o está cerrada, o el chat `me`, se rechaza antes de mandar nada.
 - `wait_who` (opcional): con `wait_task`, quién tiene que contestar, como a quién espera la
   tarea; si no se da, el chat.
+
+## `telegram_edit`
+
+**Dices:** "corrige el mensaje que le mandaste a Lucía: son veinte minutos, no diez".
+
+Corrige un mensaje que mandó tu cuenta de Telegram, en vez de borrarlo y mandar otro: su
+texto se cambia por el nuevo, o su pie si es una foto o un fichero. Telegram lo enseña
+como editado. En un chat con cualquiera que no seas tú (el chat `me`), el asistente te
+enseña antes el texto nuevo, el chat y qué mensaje, y solo lo edita después de tu sí. Una
+edición que parece fallar puede haberse hecho: el asistente lee el chat antes de
+intentarlo otra vez.
+
+Telegram solo lo deja con tus propios mensajes, y solo durante un tiempo tras mandarlos:
+48 horas, normalmente. No puede cambiar la foto o
+el fichero en sí. Un mensaje de otra persona, uno demasiado antiguo o un texto nuevo igual
+al viejo dan cada uno un error que lo dice.
+
+- `chat`: el chat, como en `telegram_read`.
+- `message`: el número del mensaje, como lo da `telegram_send` o `telegram_read` (`#n`).
+- `text`: el texto nuevo entero, en texto normal, 4096 caracteres como mucho. Para una
+  foto, su pie nuevo: 1024 caracteres como mucho.

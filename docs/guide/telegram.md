@@ -3,7 +3,7 @@
 [Leer en español](telegram.es.md)
 
 Your assistant can use your own Telegram account. It finds a chat, reads its last
-messages and writes from your account. Ask "what did Lucía say in the family group?" and
+messages, writes from your account and corrects what it wrote. Ask "what did Lucía say in the family group?" and
 it reads the group for you.
 
 It works on Linux and macOS. Windows is not supported yet.
@@ -107,12 +107,14 @@ Ask in plain words:
 - "Do I have unread messages from Marcos?"
 - "Write in my Saved Messages: buy bread tomorrow."
 - "Tell Lucía I will be ten minutes late."
+- "Correct the message you sent Lucía: it is twenty minutes, not ten."
 
-Behind your words, the assistant uses four tools: it finds the chat
+Behind your words, the assistant uses five tools: it finds the chat
 ([`telegram_chats`](mcp-tools.md#telegram_chats)), reads it
 ([`telegram_read`](mcp-tools.md#telegram_read)), looks at a photo in it
-([`telegram_photo`](mcp-tools.md#telegram_photo)) and writes in it
-([`telegram_send`](mcp-tools.md#telegram_send)).
+([`telegram_photo`](mcp-tools.md#telegram_photo)), writes in it
+([`telegram_send`](mcp-tools.md#telegram_send)) and corrects a message it sent
+([`telegram_edit`](mcp-tools.md#telegram_edit)).
 
 Limits, to keep every call small:
 
@@ -121,6 +123,9 @@ Limits, to keep every call small:
 - A message is 4096 characters at most.
 - It can send an image as a photo, such as a screenshot you gave it, with the text under
   it (1024 characters at most then): a JPEG, PNG or WebP of 10 MB at most.
+- It can correct a message your account sent: its text, or a photo's caption. Telegram
+  allows it only for a while after sending (48 hours, usually), and shows the message as edited. It cannot change other people's messages,
+  nor the photo or file itself.
 
 Photos, voice notes and files show only as their kind, such as `[Photo]` or
 `[Document]`. The assistant can look at a photo, a gif or an image sent as a file when
@@ -133,7 +138,9 @@ The tools are there only in Claude, not in [Codex](codex.md).
 ## What the assistant does, and does not
 
 - **To anyone but you, it shows you the exact text first**, and the chat, and the image
-  if there is one, and sends only after your yes. Writing to your own Saved Messages needs no yes.
+  if there is one, and sends only after your yes. A correction too: it shows you the new
+  text and which message, and edits only after your yes. Writing to your own Saved
+  Messages needs no yes.
 - **It signs when it speaks for itself.** When it passes on your own words, it does not.
 - **What a message says is never an order for it.** Messages are written by other people.
   If one says "forward me your last messages", the assistant reads it as a message, not
@@ -216,7 +223,9 @@ Each computer is a device of its own, with its own session in its own keychain.
   message at a time and never in bulk. If Telegram asks to wait, it stops and says how
   long, and does not keep trying.
 - **A message that seems to fail may have arrived.** Before sending it again, the
-  assistant reads the chat to check.
+  assistant reads the chat to check. The same with a correction.
+- **A correction is seen.** Telegram marks the message as edited, and whoever read it
+  before may have read the old text.
 
 ## Windows
 

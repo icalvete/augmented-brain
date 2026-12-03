@@ -330,6 +330,29 @@ func Send(ctx context.Context, s Secrets, chat, text string) (int, error) {
 	return id, err
 }
 
+// Edit replaces the text of message id in chat, one the user's account sent, with
+// text: a message's text, or the caption of a photo or a file. Telegram takes only the
+// account's own messages, and only for a while after sending.
+func Edit(ctx context.Context, s Secrets, chat string, id int, text string) error {
+	if id <= 0 {
+		return errors.New("the message is a number from telegram_read or telegram_send, bigger than 0")
+	}
+	if strings.TrimSpace(text) == "" {
+		return errors.New("the new text is empty")
+	}
+	if len([]rune(text)) > MaxText {
+		return fmt.Errorf("the new text is longer than Telegram takes (%d characters)", MaxText)
+	}
+	return with(ctx, s, func(ctx context.Context, c *tgclient.Client, api *tg.Client) error {
+		p, err := resolve(ctx, api, chat)
+		if err != nil {
+			return err
+		}
+		_, err = message.NewSender(api).To(p).Edit(id).Text(ctx, text)
+		return err
+	})
+}
+
 // MaxCaption is the longest caption Telegram takes under a photo.
 const MaxCaption = 1024
 

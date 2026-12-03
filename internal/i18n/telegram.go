@@ -101,6 +101,26 @@ var telegramMessages = map[string]msg{
 		en: "wrong two-step verification password",
 		es: "la contraseña de la verificación en dos pasos no es correcta",
 	},
+	"telegram.err.notyours": {
+		en: "that message was not sent by your account: Telegram lets you edit only your own messages",
+		es: "ese mensaje no lo mandó tu cuenta: Telegram solo deja editar tus propios mensajes",
+	},
+	"telegram.err.edittime": {
+		en: "that message is too old to edit: Telegram allows it only for a while after sending (48 hours, usually)",
+		es: "ese mensaje es demasiado antiguo para editarlo: Telegram solo lo deja durante un tiempo tras enviarlo (48 horas, normalmente)",
+	},
+	"telegram.err.notmodified": {
+		en: "the new text is the same as the message's: nothing changed",
+		es: "el texto nuevo es igual que el del mensaje: no ha cambiado nada",
+	},
+	"telegram.err.nomessage": {
+		en: "there is no such message in that chat, or it cannot be edited",
+		es: "ese mensaje no está en ese chat, o no se puede editar",
+	},
+	"telegram.err.captionlong": {
+		en: "the caption is longer than Telegram takes under a photo (%d characters)",
+		es: "el pie es más largo de lo que Telegram admite bajo una foto (%d caracteres)",
+	},
 	"telegram.err.nopassword": {
 		en: "no password came",
 		es: "no ha llegado ninguna contraseña",
