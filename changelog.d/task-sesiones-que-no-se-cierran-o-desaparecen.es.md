@@ -9,3 +9,7 @@
 - **`session start` sobre una tarea aparcada la retoma.** La tarea vuelve a la fase que
   tenía antes de aparcarla, así que aparcarla otra vez cierra su sesión. Antes la tarea
   seguía aparcada con una sesión abierta que nada cerraba.
+- **Una sesión de tarea que Claude perdió vuelve con su conversación.** Si Claude ya no
+  tiene la última sesión de la tarea pero su conversación sigue en el ordenador,
+  `session start` la vuelve a abrir con esa conversación, en vez de una sesión nueva que
+  no sabe nada de lo hecho.
