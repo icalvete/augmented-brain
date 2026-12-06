@@ -126,6 +126,42 @@ var doctorMessages = map[string]msg{
 		en: "a note retired, renamed or with its id cut short: correct the link in the note (in %s), or ask Claude to",
 		es: "una nota retirada, renombrada o con su id cortado: corrige el enlace en la nota (en %s), o pídeselo a Claude",
 	},
+	"doctor.shared.unreadable": {
+		en: "shared.toml cannot be read, so the shared notes are not kept in step with your other computers: %v",
+		es: "no se puede leer shared.toml, así que las notas compartidas no se mantienen al día con tus otros ordenadores: %v",
+	},
+	"doctor.shared.unreadable.fix": {
+		en: "correct the file in the configuration folder, or connect the repository again: augmented-brain backup setup --shared <address>",
+		es: "corrige el fichero en la carpeta de configuración, o vuelve a conectar el repositorio: augmented-brain backup setup --shared <dirección>",
+	},
+	"doctor.shared.norepo": {
+		en: "the shared notes have a repository of their own, but %s is not a git repository",
+		es: "las notas compartidas tienen repositorio propio, pero %s no es un repositorio git",
+	},
+	"doctor.shared.norepo.fix": {
+		en: "connect it again: augmented-brain backup setup --shared <address>",
+		es: "vuelve a conectarlo: augmented-brain backup setup --shared <dirección>",
+	},
+	"doctor.shared.cut": {
+		en: "a sync of the shared notes began at %s and never ended (the computer went off or it was stopped half way)",
+		es: "una sincronización de las notas compartidas empezó el %s y no terminó (se apagó el ordenador o se paró a medias)",
+	},
+	"doctor.shared.never": {
+		en: "the shared notes are connected to %s, but have not been kept in step yet",
+		es: "las notas compartidas están conectadas a %s, pero aún no se han sincronizado",
+	},
+	"doctor.shared.failed": {
+		en: "the last sync of the shared notes, at %s, failed: %s",
+		es: "la última sincronización de las notas compartidas, el %s, falló: %s",
+	},
+	"doctor.shared.fix": {
+		en: "run augmented-brain backup: it shows the problem, and what to do",
+		es: "lanza augmented-brain backup: enseña el problema y qué hacer",
+	},
+	"doctor.shared.ok": {
+		en: "shared notes kept in step with %s; last time %s",
+		es: "notas compartidas al día con %s; la última vez, el %s",
+	},
 	"doctor.links.shared": {
 		en: "shared notes",
 		es: "notas compartidas",

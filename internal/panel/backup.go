@@ -45,6 +45,7 @@ type backupSpace struct {
 
 type backupData struct {
 	Spaces []backupSpace
+	Shared *backupSpace // the shared notes, when they have a repository of their own
 	Remote bool
 	None   int // spaces with no backup at all
 }
@@ -69,6 +70,15 @@ func (s *Server) backupPage(v *view, r *http.Request) (string, page, error) {
 	d := backupData{Remote: s.viaRemote(r)}
 	started := r.URL.Query().Get("started")
 	profile := backup.ProfileSpace(v.c)
+	if url := backup.SharedBackup(v.c.Dir); url != "" {
+		profile = "" // the profile travels with the shared notes, not with a space
+		sh := &backupSpace{Name: backup.SharedStatus, URL: backup.WithoutPassword(url)}
+		if st, ok := backup.LastStatus(v.c.Dir, backup.SharedStatus); ok {
+			sh.Known, sh.OK, sh.Error, sh.Warning = true, st.OK, st.Error, st.Warning
+			sh.Time = st.Time.Local().Format(stamp)
+		}
+		d.Shared = sh
+	}
 	type where struct{ name, memory string }
 	var spaces []where
 	for _, name := range v.c.SpaceNames() {

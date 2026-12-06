@@ -193,6 +193,7 @@ func Run(e Env) []Check {
 		out = append(out, space(c, c.Spaces[name])...)
 	}
 	out = append(out, brokenLinks(c)...)
+	out = append(out, sharedSync(c)...)
 	out = append(out, asking(e, "doctor.part.remote", func() []Check { return remoteChecks(e, c) })...)
 	out = append(out, asking(e, "doctor.part.codex", func() []Check { return codexChecks(e, c) })...)
 	out = append(out, asking(e, "doctor.part.worktrees", func() []Check { return worktreeChecks(e, c) })...)
@@ -809,6 +810,35 @@ func remotePanelRunning(cfgDir string) bool {
 		Remote *struct{ Host string } `json:"remote"`
 	}
 	return json.Unmarshal(data, &i) == nil && i.Remote != nil && i.Remote.Host != ""
+}
+
+// sharedSync says how the shared notes are kept in step with their own repository,
+// when they have one: shared.toml unreadable, the folder not a repository of its own,
+// the last sync failed or never ended.
+func sharedSync(c *config.Config) []Check {
+	l := c.Language
+	sh, err := config.LoadShared(c.Dir)
+	if err != nil {
+		return []Check{{Failed, i18n.T(l, "doctor.shared.unreadable", err), i18n.T(l, "doctor.shared.unreadable.fix")}}
+	}
+	if sh.Backup == "" {
+		return nil
+	}
+	fix := i18n.T(l, "doctor.shared.fix")
+	if _, err := os.Stat(filepath.Join(c.SharedDir(), ".git")); err != nil {
+		return []Check{{Failed, i18n.T(l, "doctor.shared.norepo", paths.Tilde(c.SharedDir())), i18n.T(l, "doctor.shared.norepo.fix")}}
+	}
+	if began, cut := backup.CutShort(c.Dir, backup.SharedStatus, time.Now()); cut {
+		return []Check{{Warning, i18n.T(l, "doctor.shared.cut", began.Format("2006-01-02 15:04")), fix}}
+	}
+	st, ok := backup.LastStatus(c.Dir, backup.SharedStatus)
+	switch {
+	case !ok:
+		return []Check{{Info, i18n.T(l, "doctor.shared.never", backup.WithoutPassword(sh.Backup)), fix}}
+	case !st.OK:
+		return []Check{{Warning, i18n.T(l, "doctor.shared.failed", st.Time.Format("2006-01-02 15:04"), st.Error), fix}}
+	}
+	return []Check{{OK, i18n.T(l, "doctor.shared.ok", backup.WithoutPassword(sh.Backup), st.Time.Format("2006-01-02 15:04")), ""}}
 }
 
 // brokenLinks names the [[id]] in the notes of each space, and in the shared notes,
