@@ -193,11 +193,11 @@ func (t *tree) settleShared(host string) error {
 	if _, err := m.WriteIndex(t.lang); err != nil {
 		return err
 	}
-	if out, _ := git(t.dir, "status", "--porcelain"); strings.TrimSpace(out) == "" {
-		return nil
-	}
 	if _, err := git(t.dir, "add", "-A"); err != nil {
 		return err
+	}
+	if !staged(t.dir) {
+		return nil
 	}
 	msg := fmt.Sprintf("backup %s %s", host, time.Now().Format("2006-01-02 15:04"))
 	_, err = git(t.dir, append(ident, "commit", "-q", "-m", msg)...)

@@ -393,7 +393,7 @@ func (t *tree) commit(host string, res *Result) error {
 			res.LeftOut = append(res.LeftOut, m)
 		}
 	}
-	if out, _ := git(t.dir, "status", "--porcelain"); strings.TrimSpace(out) != "" {
+	if staged(t.dir) {
 		msg := fmt.Sprintf("backup %s %s", host, time.Now().Format("2006-01-02 15:04"))
 		if _, err := git(t.dir, append(ident, "commit", "-q", "-m", msg)...); err != nil {
 			return err
@@ -401,6 +401,14 @@ func (t *tree) commit(host string, res *Result) error {
 		res.Committed = true
 	}
 	return nil
+}
+
+// staged reports whether the index of dir holds changes to commit. Not `git status`: on
+// Windows, with core.autocrlf, a file written with LF over one checked out with CRLF
+// shows as changed, yet adds nothing, and the commit would fail with nothing to commit.
+func staged(dir string) bool {
+	_, err := git(dir, "diff", "--cached", "--quiet")
+	return err != nil
 }
 
 var ident = []string{"-c", "user.name=augmented brain", "-c", "user.email=backup@augmented-brain.invalid"}
