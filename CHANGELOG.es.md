@@ -2,6 +2,29 @@
 
 ## Sin publicar
 
+## 1.4.0
+
+Publicada el 2026-12-06.
+
+- **Cada página del panel dice de qué ordenador es.** El nombre de la máquina está bajo
+  el logo (en un móvil, bajo la barra de arriba) y al principio del título de la pestaña,
+  así que un panel abierto por un túnel SSH o desde el móvil no se confunde con otro.
+- **Claude y el panel ponen la importancia y el plazo de una tarea.** Di "esta es
+  importante" o "esto tiene que estar el 27" y la tarea sube en la lista; el diario lo
+  apunta. `task_new` y `task_update` aceptan `importance` y `due`, y el formulario de la
+  tarea en el panel tiene los dos. Puede haber más de 3 tareas importantes, pero Claude
+  te avisa, y la revisión semanal te pide elegir cuáles siguen siéndolo.
+- **Tus notas compartidas, iguales en todos tus ordenadores.** `augmented-brain backup
+  setup --shared <dirección>` da a las notas compartidas, tu perfil y los nombres de tus
+  secretos un repositorio privado propio. Cada ordenador conserva sus espacios, y cada
+  copia y cada sesión mantienen al día lo que comparten, nota a nota. La misma nota
+  cambiada en dos ordenadores para la copia y se nombra, en lugar de pisar una a la otra.
+  Mira Varios ordenadores en Copia de seguridad y restauración.
+- **Por SSH, `augmented-brain panel` escribe también el comando del túnel.** Cuando el
+  navegador no se abre (`--no-browser`, un ordenador sin pantalla) y estás conectado por
+  SSH, escribe el comando `ssh -N -L …` que hay que lanzar en tu ordenador, con la
+  dirección pública de la máquina si la tiene, para que la dirección que da se abra allí.
+
 ## 1.3.6
 
 Publicada el 2026-12-03.
