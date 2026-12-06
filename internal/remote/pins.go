@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/icalvete/augmented-brain/internal/paths"
@@ -124,4 +125,31 @@ func (s System) lockPins(lock string) (func(), error) {
 			return nil, errors.New("pins.json is locked")
 		}
 	}
+}
+
+// pruneDeadPins takes out of pins.json the ids Claude no longer has at all: a session
+// whose process vanished, or one removed by hand, kept its pin (24-nov), and a pin
+// names nothing once Claude forgets the session. Only Claude's whole list counts
+// (`agents --all`, retired ones included): a claude that does not know --all lists
+// only the running ones, and nothing is taken out then.
+func (s System) pruneDeadPins(claude string) {
+	out, err := s.Run(claude, "agents", "--json", "--all")
+	if err != nil {
+		return
+	}
+	var list []claudeAgent
+	if json.Unmarshal([]byte(strings.TrimSpace(out)), &list) != nil {
+		return
+	}
+	known := map[string]bool{}
+	for _, a := range list {
+		known[a.ID] = true
+	}
+	_ = s.editPins(func(ids []string) []string {
+		kept := slices.DeleteFunc(slices.Clone(ids), func(id string) bool { return !known[id] })
+		if len(kept) == len(ids) {
+			return nil
+		}
+		return kept
+	})
 }

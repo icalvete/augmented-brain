@@ -44,6 +44,9 @@ func TestSessionPinned(t *testing.T) {
 	f, repo := launchFake(t)
 	c, set := f.load()
 	f.trust(repo)
+	// The user's own pin, of a session Claude still has (retired).
+	f.named = map[string][2]string{"mine0001": {"mine", repo}}
+	f.retired["mine0001"] = true
 	writePins(t, f, `["mine0001"]`)
 	l := Launch{Task: "task-site", Name: "x", Folder: repo}
 	if err := f.sys.Start(c, set, l, "go"); err != nil {
@@ -129,6 +132,35 @@ func TestPinsLock(t *testing.T) {
 		t.Fatalf("a stale lock: %v", err)
 	}
 	if got := readPins(t, f); !slices.Equal(got, []string{"ab12cd34"}) {
+		t.Errorf("pins: %v", got)
+	}
+}
+
+// A pin of a session Claude no longer has at all (its process vanished, or removed by
+// hand) goes when a task's session starts (24-nov: a dead pin stayed); the pins of
+// sessions Claude still lists, retired or running, stay, the user's own included. A
+// claude that cannot give its whole list takes nothing out.
+func TestStartPrunesDeadPins(t *testing.T) {
+	f, repo := launchFake(t)
+	c, set := f.load()
+	f.trust(repo)
+	f.named = map[string][2]string{"mine0001": {"mine", repo}}
+	f.retired["mine0001"] = true
+	writePins(t, f, `["mine0001","dead0001"]`)
+	f.oldAgents = true
+	l := Launch{Task: "task-site", Name: "x", Folder: repo}
+	if err := f.sys.Start(c, set, l, "go"); err != nil {
+		t.Fatal(err)
+	}
+	if got := readPins(t, f); !slices.Contains(got, "dead0001") {
+		t.Fatalf("pruned without Claude's whole list: %v", got)
+	}
+	f.oldAgents = false
+	delete(f.live, "ab12cd34")
+	if err := f.sys.Start(c, set, l, "go"); err != nil {
+		t.Fatal(err)
+	}
+	if got := readPins(t, f); !slices.Equal(got, []string{"mine0001", "ab12cd34"}) {
 		t.Errorf("pins: %v", got)
 	}
 }

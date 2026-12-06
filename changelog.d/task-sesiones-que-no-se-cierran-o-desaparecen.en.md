@@ -13,3 +13,5 @@
   no longer has the task's last session but its conversation is still on the computer,
   `session start` opens it again with that conversation, instead of a new session that
   knows nothing of what was done.
+- **Pins of sessions Claude no longer has go.** A task's session whose process vanished
+  used to leave its pin behind; now opening a session takes such pins out.
