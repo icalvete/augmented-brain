@@ -308,7 +308,7 @@ func goBack(c *config.Config, s *config.Space, rev, host string) (*Result, error
 		return nil, err
 	}
 	res := &Result{}
-	if err := commit(c, s, host, res); err != nil {
+	if err := spaceTree(c, s).commit(host, res); err != nil {
 		return res, err
 	}
 	unlockNotes, err := lockNotes(c.Dir)

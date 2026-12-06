@@ -301,10 +301,11 @@ func run(c *config.Config, s *config.Space, host string) (*Result, error) {
 		return nil, err
 	}
 	res := &Result{}
-	if err := commit(c, s, host, res); err != nil {
+	t := spaceTree(c, s)
+	if err := t.commit(host, res); err != nil {
 		return nil, err
 	}
-	if err := catchUp(c, s); err != nil {
+	if err := t.catchUp(); err != nil {
 		return res, err
 	}
 	if _, err := git(s.Memory, "push", "-q", "-u", "origin", "HEAD:main"); err != nil {
@@ -313,39 +314,66 @@ func run(c *config.Config, s *config.Space, host string) (*Result, error) {
 	return res, nil
 }
 
+// tree is a folder of notes that is a git repository backed up to url: a space's
+// memory, or the shared notes. What differs between them is what travels beside the
+// notes, how the notes are read, and which files are generated.
+type tree struct {
+	cfgDir string // the configuration folder, for the notes lock
+	dir    string // the folder of notes, the top of the repository
+	url    string // where it is backed up, for messages
+	lang   string
+	// writeMeta writes into dir, before a commit, what travels beside the notes.
+	writeMeta func() error
+	// load reads the notes, to check them and to rebuild their index.
+	load func() (*memory.Memory, []memory.Problem, error)
+	// generated reports whether the file rel (forward slashes) is rebuilt by writeMeta
+	// or by the index, so a collision on it is never the person's to solve.
+	generated func(rel string) bool
+}
+
+// spaceTree is the tree of a space: its copy of the configuration travels in MetaDir.
+func spaceTree(c *config.Config, s *config.Space) *tree {
+	return &tree{
+		cfgDir: c.Dir, dir: s.Memory, url: s.Backup, lang: c.Language,
+		writeMeta: func() error { return writeMeta(c, s) },
+		load:      func() (*memory.Memory, []memory.Problem, error) { return memory.LoadSpace(s.Memory, c.SharedDir()) },
+		generated: func(rel string) bool { return rel == memory.IndexFile || strings.HasPrefix(rel, MetaDir+"/") },
+	}
+}
+
 // commit records what changed in the notes. The slow scan (sizes and secrets of every
 // file) runs first, without the notes lock; under it, only the copy of the settings, the
 // staging and a check of what was staged, so the assistant never waits long.
-func commit(c *config.Config, s *config.Space, host string, res *Result) error {
-	if err := ensureRepoFiles(s.Memory); err != nil {
+func (t *tree) commit(host string, res *Result) error {
+	if err := ensureRepoFiles(t.dir); err != nil {
 		return err
 	}
-	sc, err := scanMemory(s.Memory)
+	sc, err := scanMemory(t.dir)
 	if err != nil {
 		return err
 	}
-	if res.LeftOut, err = leaveOutLarge(s.Memory, sc.big); err != nil {
+	if res.LeftOut, err = leaveOutLarge(t.dir, sc.big); err != nil {
 		return err
 	}
 	if err := sc.refusal(); err != nil {
 		return err
 	}
-	unlock, err := lockNotes(c.Dir)
+	unlock, err := lockNotes(t.cfgDir)
 	if err != nil {
 		return err
 	}
 	defer unlock()
-	if err := writeMeta(c, s); err != nil {
+	if err := t.writeMeta(); err != nil {
 		return err
 	}
-	if _, err := git(s.Memory, "add", "-A"); err != nil {
+	if _, err := git(t.dir, "add", "-A"); err != nil {
 		return err
 	}
 	// A file may have changed since the scans: check what was staged, whatever the
 	// patterns in .git/info/exclude matched.
-	more, err := checkStaged(s.Memory)
+	more, err := checkStaged(t.dir)
 	if err != nil {
-		_, _ = git(s.Memory, "reset", "-q")
+		_, _ = git(t.dir, "reset", "-q")
 		return err
 	}
 	for _, m := range more {
@@ -353,9 +381,9 @@ func commit(c *config.Config, s *config.Space, host string, res *Result) error {
 			res.LeftOut = append(res.LeftOut, m)
 		}
 	}
-	if out, _ := git(s.Memory, "status", "--porcelain"); strings.TrimSpace(out) != "" {
+	if out, _ := git(t.dir, "status", "--porcelain"); strings.TrimSpace(out) != "" {
 		msg := fmt.Sprintf("backup %s %s", host, time.Now().Format("2006-01-02 15:04"))
-		if _, err := git(s.Memory, append(ident, "commit", "-q", "-m", msg)...); err != nil {
+		if _, err := git(t.dir, append(ident, "commit", "-q", "-m", msg)...); err != nil {
 			return err
 		}
 		res.Committed = true
@@ -369,51 +397,51 @@ var ident = []string{"-c", "user.name=augmented brain", "-c", "user.email=backup
 // so the push that follows is accepted. The generated files (the index and the copy of
 // the configuration) are rebuilt when they are all that collides; a real collision on
 // a note stops the backup without touching anything.
-func catchUp(c *config.Config, s *config.Space) error {
-	if _, err := git(s.Memory, "fetch", "-q", "origin"); err != nil {
+func (t *tree) catchUp() error {
+	if _, err := git(t.dir, "fetch", "-q", "origin"); err != nil {
 		return nil // nothing there yet, or offline: the push will say
 	}
-	if _, err := git(s.Memory, "rev-parse", "-q", "--verify", "origin/main"); err != nil {
+	if _, err := git(t.dir, "rev-parse", "-q", "--verify", "origin/main"); err != nil {
 		return nil
 	}
-	if _, err := git(s.Memory, "merge-base", "--is-ancestor", "origin/main", "HEAD"); err == nil {
+	if _, err := git(t.dir, "merge-base", "--is-ancestor", "origin/main", "HEAD"); err == nil {
 		return nil // nothing new over there
 	}
-	if found, err := links(s.Memory, "origin/main"); err != nil {
+	if found, err := links(t.dir, "origin/main"); err != nil {
 		return err
 	} else if len(found) > 0 {
-		return fmt.Errorf("nothing was backed up: the backup in %s holds symbolic links (%s), which augmented brain never writes. Someone changed it by hand: look at it before going on", s.Backup, strings.Join(found, ", "))
+		return fmt.Errorf("nothing was backed up: the backup in %s holds symbolic links (%s), which augmented brain never writes. Someone changed it by hand: look at it before going on", t.url, strings.Join(found, ", "))
 	}
 	// The merge writes notes: not while the assistant writes them too.
-	unlock, err := lockNotes(c.Dir)
+	unlock, err := lockNotes(t.cfgDir)
 	if err != nil {
 		return err
 	}
 	defer unlock()
 	// Notes that were already not valid do not stop the merge; only new ones do.
 	before := map[string]bool{}
-	if _, problems, err := memory.LoadSpace(s.Memory, c.SharedDir()); err == nil {
+	if _, problems, err := t.load(); err == nil {
 		for _, p := range problems {
 			before[p.Error()] = true
 		}
 	}
-	if _, err := git(s.Memory, append(ident, "merge", "-q", "--no-edit", "origin/main")...); err == nil {
+	if _, err := git(t.dir, append(ident, "merge", "-q", "--no-edit", "origin/main")...); err == nil {
 		return nil
 	}
-	out, _ := git(s.Memory, "diff", "--name-only", "--diff-filter=U")
+	out, _ := git(t.dir, "diff", "--name-only", "--diff-filter=U")
 	var notes []string
 	for _, f := range strings.Fields(out) {
 		// A note each machine only added to (a journal entry each) joins by itself.
-		if f != memory.IndexFile && !strings.HasPrefix(f, MetaDir+"/") && !joinAdditions(s.Memory, f) {
+		if !t.generated(f) && !joinAdditions(t.dir, f) {
 			notes = append(notes, f)
 		}
 	}
 	if len(notes) > 0 {
-		_, _ = git(s.Memory, "merge", "--abort")
-		return &ConflictError{Notes: notes, Dir: s.Memory}
+		_, _ = git(t.dir, "merge", "--abort")
+		return &ConflictError{Notes: notes, Dir: t.dir}
 	}
 	// Only generated files collide: rebuild them and finish the merge.
-	m, problems, err := memory.LoadSpace(s.Memory, c.SharedDir())
+	m, problems, err := t.load()
 	var added []string
 	for _, p := range problems {
 		if !before[p.Error()] {
@@ -421,19 +449,19 @@ func catchUp(c *config.Config, s *config.Space) error {
 		}
 	}
 	if err != nil || len(added) > 0 {
-		_, _ = git(s.Memory, "merge", "--abort")
+		_, _ = git(t.dir, "merge", "--abort")
 		return fmt.Errorf("merging the backup of another machine left notes that are not valid (%s); nothing was backed up", strings.Join(added, "; "))
 	}
-	if _, err := m.WriteIndex(c.Language); err != nil {
+	if _, err := m.WriteIndex(t.lang); err != nil {
 		return err
 	}
-	if err := writeMeta(c, s); err != nil {
+	if err := t.writeMeta(); err != nil {
 		return err
 	}
-	if _, err := git(s.Memory, "add", "-A"); err != nil {
+	if _, err := git(t.dir, "add", "-A"); err != nil {
 		return err
 	}
-	_, err = git(s.Memory, append(ident, "commit", "-q", "--no-edit")...)
+	_, err = git(t.dir, append(ident, "commit", "-q", "--no-edit")...)
 	return err
 }
 
