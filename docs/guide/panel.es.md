@@ -33,6 +33,11 @@ y **Ocultarla en todas las páginas**, en todas. El panel lo recuerda en este or
 
 ## Espacios y páginas
 
+Cada página dice de qué ordenador es: **Máquina** y su nombre, bajo el logo (en un
+móvil, en una franja bajo la barra de arriba), y el mismo nombre al principio del título
+de la pestaña. Un panel abierto por un túnel SSH o desde el móvil se ve igual que el de
+este ordenador; el nombre los distingue.
+
 A un lado, bajo **Perfil**, la lista **Espacio** elige el espacio que estás mirando. Unas
 páginas enseñan solo ese espacio; otras, todos, o este ordenador entero. El menú tiene
 tres bloques: **Día a día**, **Notas** y **Mantenimiento**. Cuando la ventana se queda
