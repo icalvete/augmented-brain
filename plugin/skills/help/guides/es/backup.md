@@ -192,6 +192,42 @@ Algunas cosas se quedan fuera a propósito:
   de guardar una regla (`session.toml`), y el acceso remoto (`remote.toml`). Vuelve a
   elegirlos en la máquina nueva.
 
+## Varios ordenadores
+
+Cada ordenador tuyo puede tener su propio augmented brain, con sus espacios y sus copias:
+un servidor de trabajo con tus espacios de trabajo y personal, un ordenador de casa solo
+con el personal. Lo que comparten todos los espacios (las notas compartidas, tu perfil y
+los nombres de tus secretos) puede seguir siendo lo mismo en todos.
+
+Dale un repositorio git privado propio, y conéctalo en cada ordenador:
+
+```bash
+augmented-brain backup setup --shared git@github.com:lucia/brain-compartido.git
+augmented-brain backup
+```
+
+En el primer ordenador, la copia sube lo que tiene al repositorio. En los siguientes, se
+une a lo que ya hay: un perfil vacío o una lista de secretos vacía nunca borra los de los
+demás.
+
+Desde entonces:
+
+- **Cada copia los mantiene al día**, antes que los espacios: la del final de cada
+  sesión, la del panel y `augmented-brain backup`.
+- **Cada sesión trae lo nuevo** antes de cargar las reglas compartidas. Espera 4
+  segundos como mucho, y mira una vez cada 5 minutos; sin red, la sesión empieza con lo
+  que tiene este ordenador.
+- **Cada nota se mezcla por su cuenta.** Una regla guardada aquí y una lección guardada
+  allí se quedan las dos. Dos líneas añadidas a la lista de secretos se quedan las dos.
+- **La misma nota cambiada en dos ordenadores para la copia**, que la nombra. No se
+  pisa nada: abre la carpeta de las notas compartidas, mézclala como dice el mensaje y
+  vuelve a copiar.
+- **La copia del espacio por defecto deja de llevarlos**: se guardan en un solo sitio.
+
+Lo que se queda en cada ordenador: sus espacios, su configuración, las listas del guardia
+y los valores de tus secretos. La página Copia de seguridad del panel y `doctor` dicen
+cómo fue la última sincronización.
+
 ## Cuando falla
 
 Claude te lo dice al empezar la siguiente sesión, con el motivo. Si lanzas

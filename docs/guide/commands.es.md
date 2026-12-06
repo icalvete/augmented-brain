@@ -275,10 +275,21 @@ nota de otra forma, y dice cuál. Lo tienes en
 Conecta el espacio de esta carpeta a un repositorio git privado. Todavía no copia nada:
 lanza después `augmented-brain backup` para hacer la primera copia (te lo dice).
 
-Sintaxis: `augmented-brain backup setup <dirección>`
+Con `--shared`, conecta en cambio lo que comparten todos los espacios (las notas
+compartidas, tu perfil y los nombres de tus secretos) a un repositorio propio, para
+mantenerlo al día con tus otros ordenadores. Mira
+[Varios ordenadores](backup.es.md#varios-ordenadores).
+
+Sintaxis: `augmented-brain backup setup [--shared] <dirección>`
+
+Opciones:
+
+- `--shared`: conecta las notas compartidas, tu perfil y los nombres de tus secretos, no
+  el espacio de esta carpeta.
 
 ```bash
 augmented-brain backup setup git@gitlab.com:lucia/brain-trabajo.git
+augmented-brain backup setup --shared git@gitlab.com:lucia/brain-compartido.git
 ```
 
 Para que te cree el repositorio en tu cuenta de GitHub, pídeselo a Claude: "configura la

@@ -112,12 +112,16 @@ var cmdHelpMessages = map[string]msg{
 		es: "Conecta el espacio de esta carpeta a un repositorio git privado. Todavía no copia nada: lanza después augmented-brain backup para hacer la primera copia (te lo dice).",
 	},
 	"cmdhelp.backup setup.syntax": {
-		en: "augmented-brain backup setup <address>",
-		es: "augmented-brain backup setup <dirección>",
+		en: "augmented-brain backup setup [--shared] <address>",
+		es: "augmented-brain backup setup [--shared] <dirección>",
+	},
+	"cmdhelp.backup setup.options": {
+		en: "--shared\tconnect the shared notes, your profile and the names of your secrets, not this folder's space.",
+		es: "--shared\tconecta las notas compartidas, tu perfil y los nombres de tus secretos, no el espacio de esta carpeta.",
 	},
 	"cmdhelp.backup setup.example": {
-		en: "augmented-brain backup setup git@gitlab.com:lucia/brain-work.git",
-		es: "augmented-brain backup setup git@gitlab.com:lucia/brain-trabajo.git",
+		en: "augmented-brain backup setup git@gitlab.com:lucia/brain-work.git\naugmented-brain backup setup --shared git@gitlab.com:lucia/brain-shared.git",
+		es: "augmented-brain backup setup git@gitlab.com:lucia/brain-trabajo.git\naugmented-brain backup setup --shared git@gitlab.com:lucia/brain-compartido.git",
 	},
 	"cmdhelp.restore.what": {
 		en: "Brings a space back from its backup, on a new machine.",

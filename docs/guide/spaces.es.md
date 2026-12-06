@@ -186,7 +186,8 @@ quieres ver allí (mira Personas en Notas).
 No mueves ficheros a mano. Dile a Claude "esto vale para todo" y guarda la nota como
 compartida. Cada sesión carga las reglas compartidas, y lista las referencias y lecciones
 compartidas para que Claude abra la que necesite. Viajan en la copia de seguridad del
-espacio por defecto, con tu perfil.
+espacio por defecto, con tu perfil, o en un repositorio propio que las mantiene iguales en
+todos tus ordenadores ([Varios ordenadores](backup.es.md#varios-ordenadores)).
 
 ## Por dónde seguir
 

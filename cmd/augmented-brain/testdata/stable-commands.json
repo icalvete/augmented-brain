@@ -4,7 +4,9 @@
     "auto",
     "space"
   ],
-  "backup setup": [],
+  "backup setup": [
+    "shared"
+  ],
   "check": [],
   "clean": [
     "yes"
