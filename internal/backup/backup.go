@@ -62,7 +62,13 @@ var notesSettings = []string{
 
 // runGitAs runs git; notes adds notesSettings and leaves out every askpass program.
 func runGitAs(notes bool, env []string, args ...string) (string, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), GitTimeout)
+	return runGitFor(GitTimeout, notes, env, args...)
+}
+
+// runGitFor is runGitAs with its own time limit, for a call that someone waits for (the
+// start of a session).
+func runGitFor(limit time.Duration, notes bool, env []string, args ...string) (string, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), limit)
 	defer cancel()
 	pre := []string{"-c", "http.lowSpeedLimit=1000", "-c", "http.lowSpeedTime=60"}
 	if notes {
@@ -82,7 +88,7 @@ func runGitAs(notes bool, env []string, args ...string) (string, error) {
 	cmd.Env = append(cmd.Env, env...)
 	out, err := cmd.CombinedOutput()
 	if ctx.Err() == context.DeadlineExceeded {
-		err = &NoAnswerError{After: GitTimeout, Err: err}
+		err = &NoAnswerError{After: limit, Err: err}
 	}
 	return string(out), err
 }
@@ -329,6 +335,12 @@ type tree struct {
 	// generated reports whether the file rel (forward slashes) is rebuilt by writeMeta
 	// or by the index, so a collision on it is never the person's to solve.
 	generated func(rel string) bool
+	// fetchLimit, when set, is the longest the fetch of catchUp may take, instead of
+	// GitTimeout.
+	fetchLimit time.Duration
+	// join lets catchUp merge a backup that shares no history with this folder: the
+	// shared notes of a machine that joins the ones another already keeps.
+	join bool
 }
 
 // spaceTree is the tree of a space: its copy of the configuration travels in MetaDir.
@@ -398,7 +410,7 @@ var ident = []string{"-c", "user.name=augmented brain", "-c", "user.email=backup
 // the configuration) are rebuilt when they are all that collides; a real collision on
 // a note stops the backup without touching anything.
 func (t *tree) catchUp() error {
-	if _, err := git(t.dir, "fetch", "-q", "origin"); err != nil {
+	if _, err := t.fetch(); err != nil {
 		return nil // nothing there yet, or offline: the push will say
 	}
 	if _, err := git(t.dir, "rev-parse", "-q", "--verify", "origin/main"); err != nil {
@@ -425,7 +437,11 @@ func (t *tree) catchUp() error {
 			before[p.Error()] = true
 		}
 	}
-	if _, err := git(t.dir, append(ident, "merge", "-q", "--no-edit", "origin/main")...); err == nil {
+	merge := append(ident, "merge", "-q", "--no-edit")
+	if t.join {
+		merge = append(merge, "--allow-unrelated-histories")
+	}
+	if _, err := git(t.dir, append(merge, "origin/main")...); err == nil {
 		return nil
 	}
 	out, _ := git(t.dir, "diff", "--name-only", "--diff-filter=U")
@@ -463,6 +479,19 @@ func (t *tree) catchUp() error {
 	}
 	_, err = git(t.dir, append(ident, "commit", "-q", "--no-edit")...)
 	return err
+}
+
+// fetch brings what the backup holds, within fetchLimit when it is set.
+func (t *tree) fetch() (string, error) {
+	if t.fetchLimit <= 0 {
+		return git(t.dir, "fetch", "-q", "origin")
+	}
+	args := []string{"-C", t.dir, "fetch", "-q", "origin"}
+	out, err := runGitFor(t.fetchLimit, true, []string{ceiling(t.dir)}, args...)
+	if err != nil {
+		return out, fmt.Errorf("git fetch: %w: %s", err, strings.TrimSpace(out))
+	}
+	return out, nil
 }
 
 // ProfileSpace is the space whose backup carries the profile: the default space, or
@@ -507,7 +536,9 @@ func writeMeta(c *config.Config, s *config.Space) error {
 	if err := os.RemoveAll(shared); err != nil {
 		return err
 	}
-	if !carries {
+	// With a repository of their own (shared.toml), the shared notes, the profile and
+	// the names of the secrets travel there, and only there: two copies would drift.
+	if !carries || SharedBackup(c.Dir) != "" {
 		for _, f := range []string{profile, secrets} {
 			if err := os.Remove(f); err != nil && !errors.Is(err, os.ErrNotExist) {
 				return err
