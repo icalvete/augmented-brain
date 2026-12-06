@@ -86,6 +86,9 @@ sudo loginctl enable-linger tu-usuario
 
 macOS y Windows no tienen linger: ahí el servicio arranca cuando entras en tu sesión.
 
+En un servidor gestionado con Puppet, el módulo activa el linger por ti: mira
+[En un servidor gestionado con Puppet](puppet.es.md).
+
 ## Mantenlo seguro
 
 **Es una puerta permanente a tu ordenador.** Quien entre en tu cuenta de Claude puede
