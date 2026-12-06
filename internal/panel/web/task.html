@@ -9,6 +9,8 @@
   {{if .H.Next}}<dt>{{t "next"}}</dt><dd>{{inline .H.Next}}</dd>{{end}}
   {{if .H.Summary}}<dt>{{t "f.summary"}}</dt><dd>{{inline .H.Summary}}</dd>{{end}}
   {{if .AreaTitle}}<dt>{{t "f.area"}}</dt><dd>{{.AreaTitle}}</dd>{{end}}
+  {{if .High}}<dt>{{t "f.importance"}}</dt><dd><span class="badge">{{t "high"}}</span></dd>{{end}}
+  {{if .Due}}<dt>{{t "deadline"}}</dt><dd><time datetime="{{.Due}}" title="{{.Due}}">{{day .Due}}</time></dd>{{end}}
   <dt>{{t "f.dates"}}</dt><dd>{{tf "dates" (day .H.Created) (day .H.Updated)}}</dd>
   <dt>{{t "f.id"}}</dt><dd><code>{{.H.ID}}</code></dd>
 </dl>
@@ -86,13 +88,15 @@
 <details class="box"{{if $.Open "/task/update"}} open{{end}}>
   <summary>{{t "task.edit"}}</summary>
   <form method="post" action="{{$.Base}}/task/update" class="stack">
-    {{template "fields" (fields $ "id" .H.ID "orig_title" .H.Title "orig_status" .H.Status "orig_waiting_on" .H.WaitingOn "orig_next" .H.Next "orig_summary" .H.Summary "orig_area" .H.Area)}}
+    {{template "fields" (fields $ "id" .H.ID "orig_title" .H.Title "orig_status" .H.Status "orig_waiting_on" .H.WaitingOn "orig_next" .H.Next "orig_summary" .H.Summary "orig_area" .H.Area "orig_importance" (or (and .High "high") "") "orig_due" .Due)}}
     <label>{{t "f.title"}} <input name="title" value="{{$.Val "/task/update" "title" .H.Title}}" required maxlength="300"></label>
     <label>{{t "f.status"}} <select name="status">{{range .Phases}}<option value="{{.Value}}"{{if $.On "/task/update" "status" .Value .Selected}} selected{{end}}>{{.Label}}</option>{{end}}</select></label>
     <label>{{t "waits"}} <input name="waiting_on" value="{{$.Val "/task/update" "waiting_on" .H.WaitingOn}}" maxlength="200"></label>
     <label>{{t "next"}} <input name="next" value="{{$.Val "/task/update" "next" .H.Next}}" maxlength="500"></label>
     <label>{{t "f.summary"}} <input name="summary" value="{{$.Val "/task/update" "summary" .H.Summary}}" maxlength="500"></label>
     <label>{{t "f.area"}} <select name="area">{{range .Areas}}<option value="{{.Value}}"{{if $.On "/task/update" "area" .Value .Selected}} selected{{end}}>{{.Label}}</option>{{end}}</select></label>
+    <label>{{t "f.importance"}} <select name="importance">{{range .Importance}}<option value="{{.Value}}"{{if $.On "/task/update" "importance" .Value .Selected}} selected{{end}}>{{.Label}}</option>{{end}}</select></label>
+    <label>{{t "deadline"}} <input type="date" name="due" value="{{$.Val "/task/update" "due" .Due}}"></label>
     <p class="hint">{{t "task.edit.hint"}}</p>
     {{template "ferr" ($.FormErr "/task/update")}}
     <button type="submit">{{t "save"}}</button>

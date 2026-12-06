@@ -101,9 +101,13 @@ waiting on you; then the rest. Inside each group, the one untouched for longest 
 first. A deadline in the next 7 days, or already past, comes up at the start of the
 session, like a watch date.
 
-For now these two fields are read but not yet written: you can add them by hand to a
-task's header (`due: 2026-11-27`, `importance: high`), and Claude will set them in a
-coming release. See [the format](memory-format.md#priority).
+Say "this one is important" or "this must be done by the 27th", and Claude sets them; the
+journal says so. In the panel, the task's **Edit** form has both. "It is no longer
+important" or "take the deadline out" takes them away.
+
+More than 3 important tasks is allowed, but Claude tells you, and the
+[weekly review](weekly-review.md) asks you to choose which stay important. See
+[the format](memory-format.md#priority).
 
 ## Park and resume
 

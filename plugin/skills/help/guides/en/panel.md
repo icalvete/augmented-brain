@@ -85,7 +85,7 @@ A task nobody has changed for 14 days is marked "untouched N days". At the end, 
 the tasks left for **Someday** and the **Closed** ones.
 
 Open one. Its essentials come first, then its steps and what you can do with it: write in
-its journal, change its title, status or next step, tick its steps, park it or close it.
+its journal, change its title, status, next step, importance or deadline, tick its steps, park it or close it.
 Under **Correct, move or remove steps**, fix a step's text, move it up or down, or take it
 out of the plan. Each watch date can move to another day or go. The journal says what
 changed: an old title, a step taken out, a date moved. Below,
@@ -134,7 +134,8 @@ its date stays, and so does the space it came from.
 
 The [weekly review](weekly-review.md), on a page. Each capture becomes a task, a
 reference or a lesson, or is dropped. Each task untouched for two weeks goes on as it
-is, or goes to some day (or you open it to close it). What you decide is noted as you go,
+is, or goes to some day (or you open it to close it). With more than 3 important
+tasks, each can lose its mark. What you decide is noted as you go,
 and kept in the review's record when you finish.
 
 ## Areas, knowledge, rules and people

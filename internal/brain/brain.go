@@ -246,6 +246,9 @@ type NewTaskInput struct {
 	Parent  string // optional: the id of the task this one is a part of (a subtask)
 	// Goal and DoneWhen go into the Definition, when given.
 	Goal, DoneWhen string
+	// Importance is "high" or "normal" (the default); Due is the task's deadline, a
+	// date (YYYY-MM-DD). Both optional.
+	Importance, Due string
 }
 
 // NewTask opens a task in the definition phase, waiting on the user.
@@ -271,6 +274,19 @@ func (b *Brain) NewTask(in NewTaskInput) (*memory.Note, error) {
 	} else if _, err := b.get(area, "area"); err != nil {
 		return nil, err
 	}
+	imp := ""
+	if in.Importance != "" {
+		var err error
+		if imp, err = checkImportance(in.Importance); err != nil {
+			return nil, err
+		}
+	}
+	due := strings.TrimSpace(in.Due)
+	if due != "" {
+		if err := checkDate(due); err != nil {
+			return nil, err
+		}
+	}
 	id := b.newID("task", Slug(in.Title))
 	tmpl, err := templates.FS.ReadFile(b.lang() + "/task.md")
 	if err != nil {
@@ -289,6 +305,7 @@ func (b *Brain) NewTask(in NewTaskInput) (*memory.Note, error) {
 		Header: memory.Header{
 			ID: id, Type: "task", Title: in.Title, Summary: in.Summary, Area: area,
 			Created: b.today(), Parent: in.Parent, Status: "definition", WaitingOn: "me", Next: next,
+			Importance: imp, Due: due,
 		},
 		Body: body,
 	}
@@ -382,7 +399,11 @@ type UpdateInput struct {
 	Next      string
 	Summary   string
 	Area      string
-	// Clear empties fields by name: "waiting_on", "next", "summary", "area", "parent". The MCP
+	// Importance is "high", or "normal" to take the mark away; Due is a deadline
+	// (YYYY-MM-DD), or NoDue to take it away. Each change goes into the journal.
+	Importance, Due string
+	// Clear empties fields by name: "waiting_on", "next", "summary", "area", "parent",
+	// "importance", "due". The MCP
 	// tool never sets it (a blank there keeps the field); the panel does, when the
 	// user empties a field. A live task still needs waiting_on and next.
 	Clear []string
@@ -460,6 +481,10 @@ func (b *Brain) Update(in UpdateInput) (*memory.Note, error) {
 			h.Area = ""
 		case "parent":
 			in.Parent = NoParent
+		case "importance":
+			in.Importance = NormalImportance
+		case "due":
+			in.Due = NoDue
 		default:
 			return nil, i18n.Errorf("err.task.clear", f)
 		}
@@ -471,6 +496,11 @@ func (b *Brain) Update(in UpdateInput) (*memory.Note, error) {
 		}
 		lines = append(lines, l...)
 	}
+	l, err := b.setPriority(h, in.Importance, in.Due)
+	if err != nil {
+		return nil, err
+	}
+	lines = append(lines, l...)
 	var dropped []memory.Watch
 	if in.WatchDrop != "" {
 		if err := checkDate(in.WatchDrop); err != nil {

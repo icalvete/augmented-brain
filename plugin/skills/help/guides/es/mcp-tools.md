@@ -87,6 +87,10 @@ es una subtarea.
 - `goal` (opcional): una línea sobre para qué es la tarea. Va a la Definición.
 - `done_when` (opcional): una línea sobre cómo sabremos que ha salido bien. Va a la
   Definición.
+- `importance` (opcional): `high` para una tarea importante. Claude solo lo pone cuando
+  tú lo dices. Con más de 3 tareas importantes se guarda, y Claude te avisa.
+- `due` (opcional): su plazo, una fecha (`2026-11-27`) en la que tiene que estar hecha.
+  No es una fecha para revisar. Mira [Qué va primero](tasks.md#qué-va-primero).
 
 ## `task_get`
 
@@ -147,6 +151,12 @@ falla la tarea vuelve a ejecución en la misma conversación.
   por qué, en pocas palabras. Va al diario. Claude te lo pregunta antes.
 - `result` (opcional): con `status` `closed`, lo que logró la tarea, como en
   `task_close`. Con cualquier otro estado se rechaza.
+- `importance` (opcional): `high` para marcar la tarea como importante, `normal` para
+  quitar la marca. Claude solo lo pone cuando tú lo dices. Con más de 3 tareas
+  importantes se guarda, y Claude te dice cuáles son, para que elijas. El diario apunta
+  el cambio.
+- `due` (opcional): su plazo, una fecha (`2026-11-27`); `none` lo quita. El diario
+  apunta el cambio.
 - `space` (opcional): otro de tus espacios, del que es la tarea. Claude solo lo usa
   cuando le pides trabajar desde aquí en una tarea de ese espacio. Cerrarla se deja a una
   sesión de ese espacio. Mira
@@ -316,7 +326,8 @@ sale al empezar cada sesión.
 **Dices:** "hagamos la revisión semanal".
 
 Lista lo que repasa la revisión semanal: el buzón, las tareas vivas que nadie ha tocado
-en 14 días o más, y las fechas que llegan en los próximos 7 días. Termina con las
+en 14 días o más, las fechas y los plazos que llegan en los próximos 7 días o ya han
+pasado, y las tareas importantes cuando hay más de 3. Termina con las
 sesiones de tareas que ya no siguen (aparcadas, para algún día, cerradas), si queda
 alguna, y Claude propone `augmented-brain clean`. Después Claude lo repasa contigo, una
 cosa cada vez. No tiene parámetros.

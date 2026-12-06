@@ -83,6 +83,10 @@ subtask.
 - `goal` (optional): one line on what the task is for. It goes into the Definition.
 - `done_when` (optional): one line on how we will know it worked. It goes into the
   Definition.
+- `importance` (optional): `high` for an important task. Claude sets it only when you
+  say so. With more than 3 important tasks it is saved, and Claude tells you.
+- `due` (optional): its deadline, a date (`2026-11-27`) by which it must be done. Not a
+  watch date. See [What goes first](tasks.md#what-goes-first).
 
 ## `task_get`
 
@@ -142,6 +146,11 @@ and a failed one goes back to execution in the same conversation.
   few words. It goes to the journal. Claude asks you first.
 - `result` (optional): with `status` `closed`, what the task achieved, as in
   `task_close`. With any other status it is refused.
+- `importance` (optional): `high` to mark the task as important, `normal` to take the
+  mark away. Claude sets it only when you say so. With more than 3 important tasks it is
+  saved, and Claude tells you which they are, to choose. The journal says what changed.
+- `due` (optional): its deadline, a date (`2026-11-27`); `none` takes it away. The
+  journal says what changed.
 - `space` (optional): another of your spaces, whose task this is. Claude uses it only
   when you ask to work on a task of that space from here. Closing it is left to a
   session of that space. See
@@ -309,7 +318,8 @@ otherwise comes up at every session start.
 **You say:** "let's do the weekly review."
 
 Lists what the weekly review goes through: the inbox, live tasks untouched for 14 days
-or more, and the dates due in the next 7 days. It ends with the sessions of tasks that
+or more, the dates and deadlines due in the next 7 days or already past, and the
+important tasks when there are more than 3. It ends with the sessions of tasks that
 no longer go on (parked, put off, closed), if any are left, and Claude offers
 `augmented-brain clean`. Claude then goes through it with you, one item at a time. It
 takes no parameters.

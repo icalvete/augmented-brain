@@ -250,21 +250,27 @@ func New(open Resolver, lockFile string, opts ...Option) *mcp.Server {
 		})
 
 	type newTaskIn struct {
-		Title    string `json:"title" jsonschema:"short name of the task"`
-		Summary  string `json:"summary,omitempty" jsonschema:"one line: what it is"`
-		Area     string `json:"area,omitempty" jsonschema:"id of its area; default the parent's area, or area-general"`
-		Parent   string `json:"parent,omitempty" jsonschema:"id of the task this one is a part of, making it a subtask; one level only"`
-		Goal     string `json:"goal,omitempty" jsonschema:"one line: what the task is for; goes into its Definition"`
-		DoneWhen string `json:"done_when,omitempty" jsonschema:"one line: how we will know it worked; goes into its Definition"`
+		Title      string `json:"title" jsonschema:"short name of the task"`
+		Summary    string `json:"summary,omitempty" jsonschema:"one line: what it is"`
+		Area       string `json:"area,omitempty" jsonschema:"id of its area; default the parent's area, or area-general"`
+		Parent     string `json:"parent,omitempty" jsonschema:"id of the task this one is a part of, making it a subtask; one level only"`
+		Goal       string `json:"goal,omitempty" jsonschema:"one line: what the task is for; goes into its Definition"`
+		DoneWhen   string `json:"done_when,omitempty" jsonschema:"one line: how we will know it worked; goes into its Definition"`
+		Importance string `json:"importance,omitempty" jsonschema:"high to mark it as important; only when the user says so. More than 3 important tasks is allowed, and said"`
+		Due        string `json:"due,omitempty" jsonschema:"its deadline (YYYY-MM-DD): a date by which it must be done, not a date to look at it again (that is watch_date)"`
 	}
-	tool(s, locked, "task_new", "Open a new task, in the definition phase and waiting on the user. Returns the new task. With parent it is a subtask: a part with its own status and next step, for a part that waits on someone else or goes at its own pace; the parent cannot close while it is open.",
+	tool(s, locked, "task_new", "Open a new task, in the definition phase and waiting on the user, optionally important or with a deadline. Returns the new task. With parent it is a subtask: a part with its own status and next step, for a part that waits on someone else or goes at its own pace; the parent cannot close while it is open.",
 		func(b *brain.Brain, in newTaskIn) (string, error) {
 			n, err := b.NewTask(brain.NewTaskInput{Title: in.Title, Summary: in.Summary, Area: in.Area, Parent: in.Parent,
-				Goal: in.Goal, DoneWhen: in.DoneWhen})
+				Goal: in.Goal, DoneWhen: in.DoneWhen, Importance: in.Importance, Due: in.Due})
 			if err == nil {
 				b.Touched(n.Header.ID, true)
 			}
-			return render(n, err)
+			out, err := render(n, err)
+			if err != nil {
+				return out, err
+			}
+			return out + tooManyHigh(b, n), nil
 		})
 
 	type idIn struct {
@@ -369,28 +375,31 @@ func New(open Resolver, lockFile string, opts ...Option) *mcp.Server {
 		})
 
 	type updateIn struct {
-		ID        string `json:"id" jsonschema:"task id, e.g. task-backup"`
-		Status    string `json:"status,omitempty" jsonschema:"definition, analysis, plan, execution, validation, closed, parked or someday"`
-		WaitingOn string `json:"waiting_on,omitempty" jsonschema:"me, nobody, a person, or another task id"`
-		Next      string `json:"next,omitempty" jsonschema:"the single next action, one line"`
-		Summary   string `json:"summary,omitempty" jsonschema:"one line: what it is"`
-		Area      string `json:"area,omitempty" jsonschema:"id of the area"`
-		WatchDate string `json:"watch_date,omitempty" jsonschema:"add a date (YYYY-MM-DD) to look at something again; needs watch_what"`
-		WatchWhat string `json:"watch_what,omitempty" jsonschema:"what to look at on watch_date, one line"`
-		WatchDone string `json:"watch_done,omitempty" jsonschema:"mark the watch date on this day (YYYY-MM-DD) as done"`
-		WatchDrop string `json:"watch_drop,omitempty" jsonschema:"take out the watch dates on this day (YYYY-MM-DD), done or not; with watch_date and watch_what, it moves one"`
-		Title     string `json:"title,omitempty" jsonschema:"a new title; the id stays, so links to the task still work"`
-		Reopen    string `json:"reopen,omitempty" jsonschema:"only to open a closed task again, with a new status: why, in a few words; it goes to the journal. Ask the user first"`
-		Result    string `json:"result,omitempty" jsonschema:"with status closed: what was achieved, as in task_close"`
-		Parent    string `json:"parent,omitempty" jsonschema:"id of the task to make this one a subtask of, or move it to (one level only: the parent is no subtask, this task has none; without area it takes the parent's area); none to make it a task of its own"`
-		Space     string `json:"space,omitempty" jsonschema:"another space whose task this is (its name, as in where_am_i); only when the user asks to work on a task of that space from here. Leave it out for this space"`
+		ID         string `json:"id" jsonschema:"task id, e.g. task-backup"`
+		Status     string `json:"status,omitempty" jsonschema:"definition, analysis, plan, execution, validation, closed, parked or someday"`
+		WaitingOn  string `json:"waiting_on,omitempty" jsonschema:"me, nobody, a person, or another task id"`
+		Next       string `json:"next,omitempty" jsonschema:"the single next action, one line"`
+		Summary    string `json:"summary,omitempty" jsonschema:"one line: what it is"`
+		Area       string `json:"area,omitempty" jsonschema:"id of the area"`
+		WatchDate  string `json:"watch_date,omitempty" jsonschema:"add a date (YYYY-MM-DD) to look at something again; needs watch_what"`
+		WatchWhat  string `json:"watch_what,omitempty" jsonschema:"what to look at on watch_date, one line"`
+		WatchDone  string `json:"watch_done,omitempty" jsonschema:"mark the watch date on this day (YYYY-MM-DD) as done"`
+		WatchDrop  string `json:"watch_drop,omitempty" jsonschema:"take out the watch dates on this day (YYYY-MM-DD), done or not; with watch_date and watch_what, it moves one"`
+		Title      string `json:"title,omitempty" jsonschema:"a new title; the id stays, so links to the task still work"`
+		Reopen     string `json:"reopen,omitempty" jsonschema:"only to open a closed task again, with a new status: why, in a few words; it goes to the journal. Ask the user first"`
+		Result     string `json:"result,omitempty" jsonschema:"with status closed: what was achieved, as in task_close"`
+		Parent     string `json:"parent,omitempty" jsonschema:"id of the task to make this one a subtask of, or move it to (one level only: the parent is no subtask, this task has none; without area it takes the parent's area); none to make it a task of its own"`
+		Importance string `json:"importance,omitempty" jsonschema:"high to mark it as important, normal to take the mark away; only when the user says so. More than 3 important tasks is allowed, and said"`
+		Due        string `json:"due,omitempty" jsonschema:"its deadline (YYYY-MM-DD): a date by which it must be done, not a date to look at it again (that is watch_date); none to take it away"`
+		Space      string `json:"space,omitempty" jsonschema:"another space whose task this is (its name, as in where_am_i); only when the user asks to work on a task of that space from here. Leave it out for this space"`
 	}
-	toolThen(s, locked, "task_update", "Change a task's title, status, who it waits on, its next step, summary, area or parent, or add, close, take out or move a watch date. Only the fields given change; a status change is written in the journal, saying which phases it skipped, if any. Status closed closes it as task_close does (give result), ending its session and removing its worktrees; parked or someday ends its session too, and keeps its worktrees; validation keeps the session, for the proof with the user. A closed task opens again only with reopen. "+otherSpace+" A task of another space is closed from a session of its own space.",
+	toolThen(s, locked, "task_update", "Change a task's title, status, who it waits on, its next step, summary, area, parent, importance or deadline, or add, close, take out or move a watch date. Only the fields given change; a status change is written in the journal, saying which phases it skipped, if any. Status closed closes it as task_close does (give result), ending its session and removing its worktrees; parked or someday ends its session too, and keeps its worktrees; validation keeps the session, for the proof with the user. A closed task opens again only with reopen. "+otherSpace+" A task of another space is closed from a session of its own space.",
 		func(b0 *brain.Brain, in updateIn) (string, then, error) {
 			u := brain.UpdateInput{ID: in.ID, Status: in.Status, WaitingOn: in.WaitingOn, Next: in.Next,
 				Summary: in.Summary, Area: in.Area, WatchDate: in.WatchDate, WatchWhat: in.WatchWhat, WatchDone: in.WatchDone,
-				WatchDrop: in.WatchDrop, Title: in.Title, Reopen: in.Reopen, Result: in.Result, Parent: in.Parent}
-			if in.Status+in.WaitingOn+in.Next+in.Summary+in.Area+in.WatchDate+in.WatchDone+in.WatchDrop+in.Title+in.Parent == "" {
+				WatchDrop: in.WatchDrop, Title: in.Title, Reopen: in.Reopen, Result: in.Result, Parent: in.Parent,
+				Importance: in.Importance, Due: in.Due}
+			if in.Status+in.WaitingOn+in.Next+in.Summary+in.Area+in.WatchDate+in.WatchDone+in.WatchDrop+in.Title+in.Parent+in.Importance+in.Due == "" {
 				return "", nil, errors.New("nothing to change: give at least one field")
 			}
 			if in.Result != "" && in.Status != "closed" {
@@ -418,6 +427,9 @@ func New(open Resolver, lockFile string, opts ...Option) *mcp.Server {
 				b.Touched(in.ID, true)
 			}
 			out, _ := header(n, nil)
+			if in.Importance != "" {
+				out += tooManyHigh(b, n)
+			}
 			var after then
 			if n.Header.Status == "closed" && !wasClosed {
 				// Closed now: the rest of what task_close does, the worktrees once the
@@ -546,7 +558,7 @@ func New(open Resolver, lockFile string, opts ...Option) *mcp.Server {
 			return "Done: taken out of the inbox.", nil
 		})
 
-	toolThen(s, locked, "weekly_review", "What the weekly review goes through: the inbox, live tasks untouched for two weeks or more, the dates due this week, and the sessions of tasks no longer going on.",
+	toolThen(s, locked, "weekly_review", "What the weekly review goes through: the inbox, live tasks untouched for two weeks or more, the dates and deadlines due this week, the important tasks when there are more than 3, and the sessions of tasks no longer going on.",
 		func(b *brain.Brain, _ struct{}) (string, then, error) {
 			r := b.Review()
 			var out strings.Builder
@@ -569,7 +581,17 @@ func New(open Resolver, lockFile string, opts ...Option) *mcp.Server {
 			}
 			fmt.Fprintf(&out, "\nDue within %d days (%d):\n", brain.ReviewEvery, len(r.Reminders))
 			for _, d := range r.Reminders {
-				fmt.Fprintf(&out, "- %s (%d days): %s%s\n", d.Date, d.Days, d.What, taskRef(d.TaskID))
+				what := d.What
+				if d.Deadline {
+					what = "deadline: " + what
+				}
+				fmt.Fprintf(&out, "- %s (%d days): %s%s\n", d.Date, d.Days, what, taskRef(d.TaskID))
+			}
+			if len(r.High) > 0 {
+				fmt.Fprintf(&out, "\nMore than %d important tasks (%d): ask the user which stay important, and take the mark from the rest (task_update with importance normal):\n", brain.MaxHigh, len(r.High))
+				for _, t := range r.High {
+					fmt.Fprintf(&out, "- %s (%s) · %s · waits on %s\n", t.ID, t.Title, t.Status, t.WaitingOn)
+				}
 			}
 			out.WriteString("\nGo through it with the user one item at a time, then call review_done.")
 			// Asking Claude may take seconds: once the notes are released.
@@ -1126,6 +1148,12 @@ func header(n *memory.Note, err error) (string, error) {
 	out := fmt.Sprintf("%s (%s) saved in %s", h.ID, h.Title, n.Path)
 	if h.Type == "task" {
 		out += fmt.Sprintf("\nstatus: %s · waits on: %s · next: %s", h.Status, h.WaitingOn, h.Next)
+		if h.High() {
+			out += " · importance: high"
+		}
+		if d, ok := h.DueDate(); ok {
+			out += " · due: " + d
+		}
 	}
 	return out, nil
 }
@@ -1141,4 +1169,21 @@ func fromOther(b *brain.Brain) string {
 		return ""
 	}
 	return "\n(This task is in space " + b.Space.Name + ", not in " + b.Origin() + ": do not copy it into " + b.Origin() + "'s notes.)\n"
+}
+
+// tooManyHigh is what a task's tool adds when the task is important and the space has
+// more than brain.MaxHigh important tasks: it is saved, and the user chooses.
+func tooManyHigh(b *brain.Brain, n *memory.Note) string {
+	if n == nil || !n.Header.High() {
+		return ""
+	}
+	high := b.HighTasks()
+	if len(high) <= brain.MaxHigh {
+		return ""
+	}
+	ids := make([]string, len(high))
+	for i, t := range high {
+		ids[i] = t.ID
+	}
+	return fmt.Sprintf("\nSaved, but there are now %d important tasks (%s), more than %d: a mark every task has says nothing. Tell the user, and ask which stay important (task_update with importance normal for the rest).", len(high), strings.Join(ids, ", "), brain.MaxHigh)
 }

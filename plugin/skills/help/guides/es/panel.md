@@ -87,7 +87,7 @@ paradas, o las que esperan a una persona. Una tarea que nadie ha cambiado en 14 
 marcada «parada N días». Al final, plegadas, las de **Algún día** y las **Cerradas**.
 
 Abre una. Primero lo esencial, después sus pasos y lo que puedes hacer con ella: escribir
-en su diario, cambiar su título, su estado o su siguiente paso, marcar sus pasos,
+en su diario, cambiar su título, su estado, su siguiente paso, su importancia o su plazo, marcar sus pasos,
 aparcarla o cerrarla. En **Corregir, mover o quitar pasos** cambias el texto de un paso,
 lo subes o lo bajas, o lo quitas del plan. Cada fecha para revisar se puede mover a otro
 día o quitar. El diario dice qué cambió: el título anterior, un paso quitado, una fecha
@@ -136,7 +136,8 @@ lo quita); su fecha se queda, y también el espacio del que vino.
 
 La [revisión semanal](weekly-review.md), en una página. Cada captura pasa a tarea, a
 referencia o a lección, o se descarta. Cada tarea sin tocar dos semanas sigue como está, o
-pasa a algún día (o la abres para cerrarla). Lo que decides se va apuntando, y se guarda
+pasa a algún día (o la abres para cerrarla). Con más de 3 tareas importantes, cada una
+puede perder su marca. Lo que decides se va apuntando, y se guarda
 en el registro de la revisión al terminar.
 
 ## Áreas, conocimiento, reglas y personas

@@ -102,9 +102,13 @@ que te esperan a ti; y luego el resto. Dentro de cada grupo, va antes la que lle
 tiempo sin tocarse. Un plazo en los próximos 7 días, o ya pasado, sale al empezar la
 sesión, como una fecha para volver a mirar algo.
 
-De momento estos dos campos se leen pero todavía no se escriben: puedes añadirlos a mano
-en la cabecera de una tarea (`due: 2026-11-27`, `importance: high`), y Claude los pondrá
-en una versión próxima. Mira [el formato de la memoria](../spec/memory-format.md#priority) (en inglés).
+Di "esta es importante" o "esto tiene que estar el 27", y Claude los pone; el diario lo
+apunta. En el panel, el formulario **Editar** de la tarea tiene los dos. "Ya no es
+importante" o "quita el plazo" los quita.
+
+Puede haber más de 3 tareas importantes, pero Claude te avisa, y la
+[revisión semanal](weekly-review.es.md) te pide elegir cuáles siguen siéndolo. Mira
+[el formato de la memoria](../spec/memory-format.md#priority) (en inglés).
 
 ## Aparcar y retomar
 
