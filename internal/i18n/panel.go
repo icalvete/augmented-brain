@@ -1420,6 +1420,14 @@ var panelMessages = map[string]msg{
 		en: "Only on this computer. It stops by itself after 30 minutes without use.",
 		es: "Solo en este ordenador. Se para solo tras 30 minutos sin uso.",
 	},
+	"panel.machine": {
+		en: "Machine",
+		es: "Máquina",
+	},
+	"panel.machine.hint": {
+		en: "The computer this augmented brain runs on",
+		es: "El ordenador en el que corre este augmented brain",
+	},
 	"panel.menu": {
 		en: "Menu",
 		es: "Menú",

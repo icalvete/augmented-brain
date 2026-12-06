@@ -32,6 +32,11 @@ computer; **What is this page?** brings it back.
 
 ## Spaces and pages
 
+Every page says which computer it is from: **Machine** and its name, under the logo (on
+a phone, in a strip under the top bar), and the same name at the start of the tab's
+title. A panel opened through an SSH tunnel or from your phone looks the same as the
+one of this computer; the name tells them apart.
+
 At the side, under **Profile**, the **Space** list picks the space you are looking at.
 Some pages show only that space; others show all of them, or this computer as a whole.
 The menu has three blocks: **Day to day**, **Notes** and **Upkeep**. When the window is

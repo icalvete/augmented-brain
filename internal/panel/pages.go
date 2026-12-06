@@ -132,6 +132,7 @@ type option struct {
 
 type page struct {
 	Lang, Title, Section, Space, CSRF string
+	Host                              string // the name of this computer
 	Base                              string // the start of every address: /s/<session>
 	Spaces                            []string
 	Nav                               []navGroup
@@ -269,6 +270,7 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, status int, name
 		p.Lang = "en"
 	}
 	p.CSRF, p.Base, p.Remote = s.csrfFor(r), s.base(r), s.remote.Load() != nil
+	p.Host = s.host
 	p.Hints = loadHints(s.cfgDir)
 	p.Nav, p.Where = nil, ""
 	for _, g := range menu {

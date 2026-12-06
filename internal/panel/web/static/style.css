@@ -50,6 +50,13 @@ code { color: var(--muted); overflow-wrap: anywhere; }
 }
 .brand { display: block; padding: 0 .25rem; }
 .brand img { display: block; width: 9.25rem; height: auto; }
+/* The machine this panel runs on, under the logo: a tunnel or Tailscale can open the
+   panel of another computer, and every page says whose it is. */
+.host {
+  margin: -.5rem 0 0; padding: 0 .5rem; font-size: .8rem; color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.host strong { color: var(--text); font-weight: 600; }
 .me {
   display: grid; padding: .5rem .6rem; border-radius: 6px; font-weight: 500; color: var(--text);
   border: 1px solid var(--line); background: var(--bg);
@@ -85,8 +92,8 @@ main { width: 100%; max-width: 48rem; padding: 2.5rem 2.5rem 4rem; }
 @media (max-width: 760px) {
   .app {
     position: relative; display: grid; grid-template-columns: auto 1fr auto; min-height: 100vh;
-    grid-template-areas: "brand menu spaces" "main main main" "me me me" "foot foot foot";
-    grid-template-rows: auto 1fr auto auto;
+    grid-template-areas: "brand menu spaces" "host host host" "main main main" "me me me" "foot foot foot";
+    grid-template-rows: auto auto 1fr auto auto;
   }
   .app::before {
     content: ""; grid-row: 1; grid-column: 1 / -1; background: var(--side);
@@ -96,6 +103,10 @@ main { width: 100%; max-width: 48rem; padding: 2.5rem 2.5rem 4rem; }
   .sections, .find { display: none; }
   .brand { grid-area: brand; align-self: center; padding: .5rem .25rem .5rem 1rem; z-index: 1; }
   .brand img { width: 2.6rem; }
+  .host {
+    grid-area: host; margin: 0; padding: .3rem 1rem; background: var(--side);
+    border-bottom: 1px solid var(--line);
+  }
   .spaces { grid-area: spaces; align-self: center; padding: .5rem 1rem .5rem .25rem; z-index: 1; }
   .spaces label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .spaces select { max-width: 8.5rem; padding: .45rem .5rem; }

@@ -69,6 +69,9 @@ type Server struct {
 	publish func() (*Remote, error)
 	pid     int
 	started time.Time
+	// host is the name of this computer, on every page: a panel opened through a
+	// tunnel or Tailscale says whose it is.
+	host string
 	// tickets are the one-use addresses the command opens (ticket.go).
 	tickets tickets
 
@@ -167,8 +170,20 @@ func New(cfgDir string, port int) (*Server, error) {
 	}
 	s.static = http.StripPrefix("/static/", http.FileServer(http.FS(static)))
 	s.mux = s.routes()
+	s.host = hostName()
 	s.last.Store(time.Now().UnixNano())
 	return s, nil
+}
+
+// hostName is the name of this computer, without its domain ("lucia-laptop", not
+// "lucia-laptop.local"); "" when the system does not say.
+func hostName() string {
+	h, err := os.Hostname()
+	if err != nil {
+		return ""
+	}
+	h, _, _ = strings.Cut(strings.TrimSpace(h), ".")
+	return h
 }
 
 // Token is this run's token.

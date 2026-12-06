@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="same-origin">
-<title>{{.Title}} · augmented brain</title>
+<title>{{if .Host}}{{.Host}} · {{end}}{{.Title}} · augmented brain</title>
 <link rel="icon" href="{{$.Base}}/static/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{{$.Base}}/static/style.css">
 <script src="{{$.Base}}/static/app.js" defer></script>
@@ -13,6 +13,7 @@
 <div class="app">
 <aside class="side">
   <a class="brand" href="{{$.Base}}/today?s={{.Space}}"><img src="{{$.Base}}/static/logo.svg" alt="augmented brain" width="148" height="122"></a>
+  {{if .Host}}<p class="host" title="{{t "machine.hint"}}">{{t "machine"}} <strong>{{.Host}}</strong></p>{{end}}
   <a class="me" href="{{$.Base}}/profile?s={{.Space}}"{{if eq .Section "profile"}} aria-current="page"{{end}}>{{t "profile"}}<small>{{t "profile.all"}}</small></a>
   <form class="spaces" method="get" action="{{$.Base}}/{{.Section}}">
     <label for="space">{{t "space.select"}}</label>
