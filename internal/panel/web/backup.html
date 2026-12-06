@@ -4,6 +4,18 @@
 {{if .Remote}}<p class="flash warn" role="note">{{t "backup.remote"}}</p>{{end}}
 {{if .None}}<p class="flash err" role="alert">{{tc "backup.none.count" .None}}</p>{{end}}
 
+{{with .Shared}}
+<section class="space-block">
+  <h2>{{t "backup.shared"}}</h2>
+  <ul class="health">
+    {{if .Known}}<li class="{{if .OK}}good{{else}}bad{{end}}">{{if .OK}}{{tf "space.backup.ok" (day .Time)}}{{else}}{{tf "space.backup.failed" (day .Time) .Error}}{{end}}</li>
+    {{else}}<li class="warn">{{t "space.backup.never"}}</li>{{end}}
+    <li class="sub">{{tf "space.backup.to" .URL}}</li>
+    <li class="sub">{{t "backup.shared.hint"}}</li>
+  </ul>
+</section>
+{{end}}
+
 {{range .Spaces}}{{$sp := .Name}}
 <section class="space-block">
   <h2>{{tf "today.space" .Name}}</h2>
