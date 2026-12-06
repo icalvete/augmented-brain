@@ -79,6 +79,8 @@ curl -fsSL https://github.com/icalvete/augmented-brain/releases/latest/download/
 - Para trabajar sin la app: `cd ~/augmented-brain/trabajo && claude`.
 - La primera vez que abres Claude en una carpeta, te pregunta si confías en ella: di que
   sí, o augmented brain no podrá cargar tus notas.
+- **¿Un servidor gestionado con Puppet?** Un módulo hace la parte que necesita root e
+  instala el programa: mira [En un servidor gestionado con Puppet](puppet.md).
 
 ## macOS
 

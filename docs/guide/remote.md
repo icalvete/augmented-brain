@@ -85,6 +85,9 @@ sudo loginctl enable-linger your-user-name
 
 macOS and Windows have no linger: there the service starts when you log in.
 
+On a server managed by Puppet, the module turns linger on for you: see
+[On a server managed by Puppet](puppet.md).
+
 ## Keep it safe
 
 **This is a permanent door to your computer.** Anyone who gets into your Claude account
