@@ -16,6 +16,7 @@ import (
 	"github.com/icalvete/augmented-brain/internal/fresh"
 	"github.com/icalvete/augmented-brain/internal/hostmem"
 	"github.com/icalvete/augmented-brain/internal/i18n"
+	"github.com/icalvete/augmented-brain/internal/remote"
 	"github.com/icalvete/augmented-brain/internal/session"
 	"github.com/icalvete/augmented-brain/internal/state"
 	"github.com/icalvete/augmented-brain/internal/version"
@@ -45,6 +46,7 @@ func Stop(in io.Reader, out io.Writer, cfgDir string) error {
 	if err != nil || quiet(cfgDir, c, i.Cwd) {
 		return nil
 	}
+	ownStop(c, cfgDir, i)
 	notice := userNotice(c.Language, cfgDir)
 	mem := memoryNote(c.Language, cfgDir)
 	model := modelStopNote(c.Language, cfgDir, i)
@@ -63,6 +65,19 @@ func Stop(in io.Reader, out io.Writer, cfgDir string) error {
 		return nil
 	}
 	return write(out, output{HookSpecificOutput: specific{HookEventName: "Stop", AdditionalContext: text}, SystemMessage: notice})
+}
+
+// ownStop starts again the stop of this session's own task when one is on record with
+// no process waiting on it: the stop gave up because the session kept answering (or
+// waiting for a permission) for half an hour, and the end of an answer is the moment it
+// is idle. Without a stop on record it costs one stat; ResumeStops checks the task
+// still wants its session closed.
+func ownStop(c *config.Config, cfgDir string, i input) {
+	task := launchedTask(cfgDir, i)
+	if task == "" || !remote.HasPendingStop(cfgDir, task) {
+		return
+	}
+	remote.ResumeStops(cfgDir, brain.TaskStatuses(c), StartStop)
 }
 
 // journalNote is the reminder to write in the journal of the session's active task,

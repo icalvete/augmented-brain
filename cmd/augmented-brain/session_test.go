@@ -174,6 +174,48 @@ func TestSessionStopWhenIdleDetaches(t *testing.T) {
 	}
 }
 
+// A detached stop that gives up because the session kept answering for the whole wait
+// leaves the stop on record, so the session's own Stop hook starts it again once that
+// answer ends (25-nov: a task closed from its own session kept it, and nothing tried
+// again).
+func TestSessionStopStillBusyStaysPending(t *testing.T) {
+	h, cfg := home(t)
+	useFakeSystem(t, h, "linux")
+	dir := filepath.Join(cfg, "state", "sessions")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "task-site.json"), []byte(`{"id":"abc12345","task":"task-site","folder":"/x"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	fake := remoteSystem
+	t.Cleanup(func() { remoteSystem = fake })
+	remoteSystem = func() (remote.System, error) {
+		s, err := fake()
+		run := s.Run
+		s.Run = func(name string, args ...string) (string, error) {
+			if len(args) > 0 && args[0] == "agents" {
+				return `[{"id":"abc12345","pid":4242,"status":"busy"}]`, nil
+			}
+			return run(name, args...)
+		}
+		s.Sleep = func(time.Duration) {}
+		return s, err
+	}
+	t.Setenv("AB_STOP_DETACHED", "1")
+	if err := remote.MarkStop(cfg, "task-site", false); err != nil {
+		t.Fatal(err)
+	}
+	var out, errOut bytes.Buffer
+	run([]string{"session", "stop", "task-site", "--when-idle"}, nil, &out, &errOut)
+	if !strings.Contains(errOut.String(), "se cierra cuando acabe una respuesta") {
+		t.Errorf("busy: %s%s", out.String(), errOut.String())
+	}
+	if p := remote.PendingStops(cfg); len(p) != 1 || p[0].Task != "task-site" {
+		t.Errorf("the stop left the record though the session still runs: %v", p)
+	}
+}
+
 // `session stop --when-idle --keep-worktrees`, what parking a task starts, detaches the
 // copy that keeps the worktrees, not the one closing a task uses.
 func TestSessionStopKeepWorktreesDetaches(t *testing.T) {

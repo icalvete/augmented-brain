@@ -46,6 +46,13 @@ func ClearStop(cfgDir, task string) {
 	_ = os.Remove(stopFile(cfgDir, task, ".pending"))
 }
 
+// HasPendingStop says whether a stop of task is on record, waited on or not: one stat,
+// cheap enough for the Stop hook.
+func HasPendingStop(cfgDir, task string) bool {
+	_, err := os.Stat(stopFile(cfgDir, task, ".pending"))
+	return err == nil
+}
+
 // HoldStop takes the lock of task's stop for the process that waits; ok is false when
 // another process holds it already, waiting for the same session.
 func HoldStop(cfgDir, task string) (release func(), ok bool) {

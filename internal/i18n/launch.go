@@ -189,8 +189,8 @@ var launchMessages = map[string]msg{
 		es: "%s no tiene ninguna sesión abierta: no hay nada que cerrar.",
 	},
 	"session.busy": {
-		en: "The session of %s kept answering, or waiting for a permission, for 30 minutes: it stays open. Close it with augmented-brain session stop once it is done.",
-		es: "La sesión de %s siguió respondiendo, o esperando un permiso, durante 30 minutos: se queda abierta. Ciérrala con augmented-brain session stop cuando acabe.",
+		en: "The session of %s kept answering, or waiting for a permission, for 30 minutes: it stays open for now, and closes once it ends an answer. To close it at once: augmented-brain session stop.",
+		es: "La sesión de %s siguió respondiendo, o esperando un permiso, durante 30 minutos: de momento se queda abierta, y se cierra cuando acabe una respuesta. Para cerrarla ya: augmented-brain session stop.",
 	},
 	"session.list.retired": {
 		en: "retired (Claude stopped it, after hours unused or with its background service; claude.ai shows it disconnected). To bring it back with its conversation: augmented-brain session start %s",

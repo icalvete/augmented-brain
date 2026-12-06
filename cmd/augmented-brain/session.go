@@ -107,16 +107,24 @@ func cmdSession(args []string, out, errOut io.Writer) int {
 			// The detached copy (or a task with no session on record, said at once):
 			// its output goes to a log in the configuration's state folder, each line
 			// dated.
+			var err error
 			if os.Getenv(mcpserver.StopDetached) != "" {
 				// One process waits per task: a second stop of it leaves the work to
-				// the first. The stop leaves the record once done, whatever happened.
+				// the first. The stop leaves the record once done, unless the session
+				// kept answering all the while: then it stays, and the session's own
+				// Stop hook starts it again once that answer ends (25-nov: a task
+				// closed from its session kept it, and nothing tried again).
 				release, ok := remote.HoldStop(c.Dir, task)
 				if !ok {
 					fmt.Fprintln(out, logStamp()+i18n.T(l, "wait.already", task))
 					return 0
 				}
 				defer release()
-				defer remote.ClearStop(c.Dir, task)
+				defer func() {
+					if !errors.Is(err, remote.ErrStillBusy) {
+						remote.ClearStop(c.Dir, task)
+					}
+				}()
 			}
 			fmt.Fprintln(out, logStamp()+i18n.T(l, "wait.start", task, 30))
 			sys.Waiting = func(d time.Duration) {
@@ -126,7 +134,7 @@ func cmdSession(args []string, out, errOut io.Writer) int {
 			if *keep {
 				stop = sys.StopWhenIdleKeep
 			}
-			err := stop(c.Dir, task, 30*time.Minute)
+			err = stop(c.Dir, task, 30*time.Minute)
 			stamp := logStamp()
 			code, _ := sessionStopped(l, task, err, stamp, out, errOut)
 			return code

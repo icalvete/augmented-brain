@@ -660,8 +660,9 @@ augmented-brain session stop task-new-website
 
 - `--when-idle`: wait until the session has finished its answer, then close it. The
   command returns at once, and a process in the background waits, up to 30 minutes; a
-  session waiting for a permission counts as answering, and one still answering by then
-  stays open. Closing the task runs it this way by itself, so a session can close its own
+  session waiting for a permission counts as answering. One still answering by then
+  stays open for now: the stop waits on record, and the session starts it again itself
+  when it ends an answer. Closing the task runs it this way by itself, so a session can close its own
   task without cutting its answer off. What it did goes to `state/session-stop.log` in
   the configuration folder, with a line every 5 minutes while it waits. Only one process
   waits per task. If the computer goes off while it waits, the next session start (in

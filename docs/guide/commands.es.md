@@ -677,8 +677,9 @@ augmented-brain session stop task-new-website
 
 - `--when-idle`: espera a que la sesión termine su respuesta y después la cierra. La
   orden vuelve en el acto, y un proceso en segundo plano espera, hasta 30 minutos; una
-  sesión que espera un permiso cuenta como respondiendo, y una que siga respondiendo
-  entonces se queda abierta. Cerrar la tarea lo lanza así solo, para que una sesión pueda
+  sesión que espera un permiso cuenta como respondiendo. Una que siga respondiendo
+  entonces se queda abierta de momento: la parada queda apuntada, y la propia sesión la
+  vuelve a lanzar cuando acaba una respuesta. Cerrar la tarea lo lanza así solo, para que una sesión pueda
   cerrar su propia tarea sin cortar su respuesta. Lo que hizo queda en
   `state/session-stop.log`, en la carpeta de la configuración, con una línea cada 5
   minutos mientras espera. Solo espera un proceso por tarea. Si el ordenador se apaga
