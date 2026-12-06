@@ -658,6 +658,10 @@ mismo vale para un repositorio bare dado con `--folder`. Mira
   vuelta, con toda su conversación y sin un primer mensaje nuevo. Solo si Claude se niega
   se abre una sesión nueva que la sustituye. Sin `--folder`, se abre en la carpeta de la
   última sesión de la tarea, donde está su conversación, y no en la del espacio.
+- Una sesión de la tarea lanzada fuera de augmented brain (a mano con `claude --bg`, o
+  traída de otro ordenador) no se duplica: si Claude tiene una con el nombre que le da
+  `session start`, en su carpeta, esa pasa a ser la sesión de la tarea, fijada, y no se
+  abre otra. Si Claude la había parado, vuelve como en el punto anterior.
 - En un sistema donde las sesiones de tarea aún no funcionan, lo dice antes de crear nada.
 - La sesión se cierra con `session stop` o al reiniciar el ordenador. Las sesiones no
   vuelven solas tras un reinicio: pídelas otra vez.

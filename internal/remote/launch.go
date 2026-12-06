@@ -533,6 +533,80 @@ func (s System) Start(c *config.Config, set Settings, l Launch, first string) er
 	return nil
 }
 
+// Adopt puts on record, and pins, a session of l's task that Claude has but augmented
+// brain does not: one started by hand (`claude --bg`, or brought from another computer)
+// under the name session start gives it, in l's folder. Without it, session start
+// opened a second session of the task beside the first (6-dic: two of "Migrar…" on
+// celaeno, the first started by hand during the move). A running one is preferred to
+// one Claude retired, which Wake then brings back. It adopts nothing (id "") when the
+// task has a session on record that Claude still lists: Wake and Start look after
+// that one.
+func (s System) Adopt(cfgDir string, l Launch) (id string, running bool, err error) {
+	if s.GOOS != "linux" {
+		return "", false, ErrUnsupported
+	}
+	claude, err := s.FindClaude()
+	if err != nil {
+		return "", false, errors.New("claude is not installed or not in the PATH")
+	}
+	unlock, err := filelock.Lock(startLockPath(cfgDir, l.Task))
+	if err != nil {
+		return "", false, err
+	}
+	defer unlock()
+	list, err := s.agents(claude)
+	if err != nil {
+		return "", false, err
+	}
+	old, hadOld := readLaunch(cfgDir, l.Task)
+	if hadOld {
+		if _, listed := findAgent(list, old.ID); listed {
+			return "", false, nil
+		}
+	}
+	recorded := recordedIDs(cfgDir)
+	var pick claudeAgent
+	found := false
+	for _, a := range list {
+		if !sessionID.MatchString(a.ID) || recorded[a.ID] || a.Kind == "interactive" ||
+			a.Name != l.Name || !paths.Same(a.Cwd, l.Folder) {
+			continue
+		}
+		if !found || (pick.Pid == 0 && a.Pid > 0) {
+			pick, found = a, true
+		}
+	}
+	if !found {
+		return "", false, nil
+	}
+	if err := os.MkdirAll(launchRecords(cfgDir), 0o700); err != nil {
+		return "", false, err
+	}
+	data, _ := json.MarshalIndent(launchRecord{ID: pick.ID, Task: l.Task, Name: l.Name, Folder: l.Folder, Started: s.now().UTC()}, "", "  ")
+	if err := paths.WriteAtomic(launchRecordPath(cfgDir, l.Task), append(data, '\n'), 0o600); err != nil {
+		return "", false, err
+	}
+	_ = s.pin(pick.ID) // so Claude does not retire it (pins.go)
+	if hadOld {
+		_ = s.unpin(old.ID) // gone from Claude: its pin names nothing
+	}
+	return pick.ID, pick.Pid > 0, nil
+}
+
+// recordedIDs are the sessions on record for any task.
+func recordedIDs(cfgDir string) map[string]bool {
+	ids := map[string]bool{}
+	entries, _ := os.ReadDir(launchRecords(cfgDir))
+	for _, e := range entries {
+		if task, ok := strings.CutSuffix(e.Name(), ".json"); ok {
+			if r, ok := readLaunch(cfgDir, task); ok {
+				ids[r.ID] = true
+			}
+		}
+	}
+	return ids
+}
+
 // wakeWait is how long Wake waits for a respawned session's process (a couple of
 // seconds on 12-nov).
 const wakeWait = 20 * time.Second

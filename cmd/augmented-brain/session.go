@@ -208,6 +208,13 @@ func cmdSession(args []string, out, errOut io.Writer) int {
 	name := set.NamePrefix + " · " + task.Header.Title
 	shared := len(s.WorkFolders) > 0 && *folder == "" && len(task.Header.Repos) == 0
 	launch := remote.Launch{Task: id, Name: name, Folder: dir, Shared: shared, Model: *model}
+	// A session of the task that Claude has and augmented brain does not (started by
+	// hand) becomes the task's own, rather than get a second one beside it. A retired
+	// one comes back below.
+	if adopted, running, err := sys.Adopt(c.Dir, launch); err == nil && adopted != "" && running {
+		fmt.Fprintln(out, i18n.T(l, "session.adopted", name, id, tilde(dir), id))
+		return 0
+	}
 	// A session Claude stopped comes back with its conversation; only when it cannot,
 	// a new one opens and replaces it.
 	woke, err := sys.Wake(c.Dir, launch)

@@ -2,3 +2,7 @@
   seguía respondiendo, o esperando un permiso, durante los 30 minutos que espera el
   cierre, se quedaba abierta para siempre. Ahora el cierre queda apuntado, y la sesión
   se cierra cuando acaba una respuesta.
+- **`session start` ya no duplica una sesión lanzada a mano.** Si Claude ya tiene una
+  sesión de la tarea con el mismo nombre y en la misma carpeta (lanzada con `claude
+  --bg`, o traída de otro ordenador), esa pasa a ser la sesión de la tarea y queda
+  fijada, en vez de abrirse otra al lado.

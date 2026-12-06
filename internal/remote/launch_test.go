@@ -717,3 +717,64 @@ func TestLaunchedTask(t *testing.T) {
 		t.Errorf("no records: %q", got)
 	}
 }
+
+// A session of the task that Claude has and augmented brain does not (started by hand,
+// or brought from another computer) becomes the task's own, pinned, instead of getting
+// a second session beside it (6-dic: two of "Migrar…" on celaeno). A running one is
+// preferred to a retired one; another name, another folder or a session on record for
+// another task is left alone; a session on record that Claude still lists is not
+// replaced.
+func TestAdoptSessionStartedByHand(t *testing.T) {
+	f, repo := launchFake(t)
+	c, set := f.load()
+	f.trust(repo)
+	writePins(t, f, `[]`)
+	l := Launch{Task: "task-site", Name: "box · Site", Folder: repo}
+	if id, _, err := f.sys.Adopt(c.Dir, l); id != "" || err != nil {
+		t.Fatalf("nothing to adopt: %q %v", id, err)
+	}
+	f.named = map[string][2]string{}
+	f.named["aa000001"] = [2]string{"box · Site", repo}
+	f.retired["aa000001"] = true
+	f.named["aa000002"] = [2]string{"box · Site", repo}
+	f.live["aa000002"] = true
+	f.named["aa000003"] = [2]string{"box · Other", repo}
+	f.live["aa000003"] = true
+	f.named["aa000004"] = [2]string{"box · Site", t.TempDir()}
+	f.live["aa000004"] = true
+	id, running, err := f.sys.Adopt(c.Dir, l)
+	if id != "aa000002" || !running || err != nil {
+		t.Fatalf("adopted %q running %v: %v", id, running, err)
+	}
+	if !slices.Contains(readPins(t, f), "aa000002") {
+		t.Errorf("not pinned: %v", readPins(t, f))
+	}
+	if !f.sys.LaunchRunning(c.Dir, "task-site") {
+		t.Error("the adopted session is not the task's")
+	}
+	// Now on record: session start finds it running and opens nothing.
+	if err := f.sys.Start(c, set, l, "go"); !errors.Is(err, ErrRunning) || len(f.ranIn) != 0 {
+		t.Errorf("start after adopting: %v, runs %v", err, f.ranIn)
+	}
+	// On record and listed: not replaced by the other one.
+	if id, _, _ := f.sys.Adopt(c.Dir, l); id != "" {
+		t.Errorf("adopted %q over a session on record", id)
+	}
+	// Gone from Claude: the retired one is adopted, and the dead pin goes.
+	delete(f.live, "aa000002")
+	id, running, err = f.sys.Adopt(c.Dir, l)
+	if id != "aa000001" || running || err != nil {
+		t.Fatalf("retired: %q %v %v", id, running, err)
+	}
+	if p := readPins(t, f); slices.Contains(p, "aa000002") || !slices.Contains(p, "aa000001") {
+		t.Errorf("pins: %v", p)
+	}
+	// Wake brings it back, as with any retired session of the task.
+	if woke, err := f.sys.Wake(c.Dir, l); !woke || err != nil {
+		t.Errorf("wake the adopted one: %v %v", woke, err)
+	}
+	// A session on record for another task is never adopted.
+	if id, _, _ := f.sys.Adopt(c.Dir, Launch{Task: "task-two", Name: "box · Site", Folder: repo}); id != "" {
+		t.Errorf("adopted %q, another task's session", id)
+	}
+}
