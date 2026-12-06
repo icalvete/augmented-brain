@@ -162,6 +162,11 @@ func cmdPanel(args []string, out, errOut io.Writer) int {
 		}
 		if !opened {
 			fmt.Fprintln(out, i18n.T(l, "panel.cli.nobrowser"))
+			// Over SSH the address only works on the user's own computer through a
+			// tunnel: print the command that makes it.
+			if tunnel := panelTunnelHere(info.Port); tunnel != "" {
+				fmt.Fprintln(out, i18n.T(l, "panel.cli.tunnel", tunnel))
+			}
 		}
 		fmt.Fprintln(out, i18n.T(l, "panel.cli.once"))
 	}

@@ -16,6 +16,11 @@ sees an address that opens the panel. If the browser cannot open (Claude working
 background, a computer with no screen), it prints no address either and asks you to run
 the command in a terminal of your own.
 
+If you are connected to that computer by SSH and the browser does not open there, it also
+prints the `ssh -N -L …` command that brings the panel to your own computer, with the
+computer's public address when it has one. Run it on your computer, leave it running,
+and then open the address.
+
 The panel changes your notes the same way Claude does, with the same program, and they
 wait for each other: you can have both open at once.
 
