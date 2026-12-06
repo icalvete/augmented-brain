@@ -641,6 +641,10 @@ repository given with `--folder`. See
   with its whole conversation and no new first message. Only if Claude refuses does a
   new session open and replace it. Without `--folder`, it opens in the folder of the
   task's last session, where its conversation is, rather than in the space's folder.
+- If Claude no longer has the task's last session at all (removed, or lost when it
+  crashed) but its conversation is still on this computer, the session opens again in
+  the same folder and goes on with that conversation, under the same id, instead of
+  starting from nothing.
 - A session of the task started outside augmented brain (by hand with `claude --bg`, or
   brought from another computer) is not doubled: if Claude has one with the name
   `session start` gives it, in its folder, that one becomes the task's session, pinned,

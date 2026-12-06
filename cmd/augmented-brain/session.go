@@ -214,7 +214,8 @@ func cmdSession(args []string, out, errOut io.Writer) int {
 	}
 	name := set.NamePrefix + " · " + task.Header.Title
 	shared := len(s.WorkFolders) > 0 && *folder == "" && len(task.Header.Repos) == 0
-	launch := remote.Launch{Task: id, Name: name, Folder: dir, Shared: shared, Model: *model}
+	launch := remote.Launch{Task: id, Name: name, Folder: dir, Shared: shared, Model: *model,
+		Resumed: resumedMessage(l, id, os.Getenv(messagingSocket))}
 	// A parked task whose session is open again is being worked on: it goes back to
 	// the phase it had, so parking it again closes the session. Left parked, nothing
 	// closed it (6-dic: two such sessions on celaeno).
@@ -247,6 +248,7 @@ func cmdSession(args []string, out, errOut io.Writer) int {
 		resume()
 		return 0
 	}
+	prevID := remote.LaunchID(c.Dir, id)
 	if err == nil {
 		err = sys.Start(c, set, launch, firstMessage(l, id, os.Getenv(messagingSocket)))
 	}
@@ -279,7 +281,11 @@ func cmdSession(args []string, out, errOut io.Writer) int {
 		}
 		return sessionErr(l, err, errOut)
 	}
-	fmt.Fprintln(out, i18n.T(l, "session.started", name, id, tilde(dir), id))
+	key := "session.started"
+	if prevID != "" && remote.LaunchID(c.Dir, id) == prevID {
+		key = "session.resumedconv" // the last session went on, with its conversation
+	}
+	fmt.Fprintln(out, i18n.T(l, key, name, id, tilde(dir), id))
 	resume()
 	return 0
 }
@@ -372,6 +378,16 @@ const messagingSocket = "CLAUDE_CODE_MESSAGING_SOCKET"
 // session asked for it, to tell that one when it is done.
 func firstMessage(l, task, socket string) string {
 	msg := i18n.T(l, "session.first", task)
+	if socket = strings.TrimSpace(socket); socket != "" {
+		msg += " " + i18n.T(l, "session.first.report", "uds:"+socket)
+	}
+	return msg
+}
+
+// resumedMessage is the first message of a session that goes on with the conversation
+// of the task's last one.
+func resumedMessage(l, task, socket string) string {
+	msg := i18n.T(l, "session.first.resumed", task)
 	if socket = strings.TrimSpace(socket); socket != "" {
 		msg += " " + i18n.T(l, "session.first.report", "uds:"+socket)
 	}

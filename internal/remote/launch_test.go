@@ -778,3 +778,71 @@ func TestAdoptSessionStartedByHand(t *testing.T) {
 		t.Errorf("adopted %q, another task's session", id)
 	}
 }
+
+// The task's last session, gone from Claude but with its transcript still there, goes
+// on with its conversation (claude --bg --resume) instead of a new one starting from
+// nothing (24-nov), and an error it last answered is not taken for the new session's.
+// One Claude still lists, one of another folder, or one with no transcript is not
+// resumed.
+func TestStartResumesLostSession(t *testing.T) {
+	f, repo := launchFake(t)
+	c, set := f.load()
+	f.trust(repo)
+	l := Launch{Task: "task-site", Name: "x", Folder: repo, Resumed: "go on"}
+	if err := f.sys.Start(c, set, l, "go"); err != nil {
+		t.Fatal(err)
+	}
+	// No transcript: a new session, as before.
+	delete(f.live, "ab12cd34")
+	f.ranIn = nil
+	if err := f.sys.Start(c, set, l, "go"); err != nil {
+		t.Fatal(err)
+	}
+	if len(f.ranIn) != 1 || strings.Contains(f.ranIn[0], "--resume") {
+		t.Fatalf("no transcript: %v", f.ranIn)
+	}
+	dir := filepath.Join(f.sys.ClaudeDir, "projects", "-p-site")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	last := `{"type":"assistant","isApiErrorMessage":true,"message":{"content":[{"type":"text","text":"Login reached its time limit · Please run /login"}]}}` + "\n"
+	if err := os.WriteFile(filepath.Join(dir, "ab12cd34-1111-2222.jsonl"), []byte(last), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// Still listed (retired): Wake's business, not resumed here.
+	delete(f.live, "ab12cd34")
+	f.retired["ab12cd34"] = true
+	f.noRespawn = true
+	f.ranIn = nil
+	_ = f.sys.Start(c, set, l, "go")
+	if len(f.ranIn) != 1 || strings.Contains(f.ranIn[0], "--resume") {
+		t.Fatalf("listed: %v", f.ranIn)
+	}
+	// Gone from Claude, transcript there: resumed with its message, same id, on record.
+	delete(f.live, "ab12cd34")
+	delete(f.retired, "ab12cd34")
+	f.ranIn = nil
+	if err := f.sys.Start(c, set, l, "go"); err != nil {
+		t.Fatalf("resume: %v", err)
+	}
+	if len(f.ranIn) != 1 || !strings.Contains(f.ranIn[0], "--resume ab12cd34-1111-2222 go on") {
+		t.Fatalf("runs: %v", f.ranIn)
+	}
+	if LaunchID(c.Dir, "task-site") != "ab12cd34" || !f.sys.LaunchRunning(c.Dir, "task-site") {
+		t.Errorf("record: %q", LaunchID(c.Dir, "task-site"))
+	}
+	// Another folder: a new session there.
+	delete(f.live, "ab12cd34")
+	f.ranIn = nil
+	other := filepath.Join(f.root, "p", "other")
+	if err := os.MkdirAll(other, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	f.trust(other)
+	if err := f.sys.Start(c, set, Launch{Task: "task-site", Name: "x", Folder: other, Resumed: "go on"}, "go"); err != nil {
+		t.Fatal(err)
+	}
+	if len(f.ranIn) != 1 || strings.Contains(f.ranIn[0], "--resume") {
+		t.Errorf("another folder: %v", f.ranIn)
+	}
+}

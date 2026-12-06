@@ -9,3 +9,7 @@
 - **`session start` on a parked task takes it up again.** The task goes back to the
   phase it had before it was parked, so parking it again closes its session. Before,
   the task stayed parked with a session open that nothing would close.
+- **A task's session that Claude lost comes back with its conversation.** When Claude
+  no longer has the task's last session but its conversation is still on the computer,
+  `session start` opens it again with that conversation, instead of a new session that
+  knows nothing of what was done.

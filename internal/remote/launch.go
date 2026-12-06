@@ -69,6 +69,9 @@ type Launch struct {
 	// Model is the model the session starts with (claude --model), "" for Claude's
 	// default. A session brought back with respawn keeps the one it had.
 	Model string
+	// Resumed is the first message of a session that goes on with the conversation of
+	// the task's last one (Start, when Claude no longer has it); "" sends the usual one.
+	Resumed string
 }
 
 // ValidModel says whether m can be a model's name or alias for claude --model: one
@@ -487,12 +490,30 @@ func (s System) Start(c *config.Config, set Settings, l Launch, first string) er
 	// An earlier session of the task, ended or retired, leaves Claude's lists once the
 	// new one runs: by then Claude's daemon is up, and `claude rm` needs it.
 	old, hadOld := readLaunch(c.Dir, l.Task)
-	before, _ := s.listedAgents(claude)
+	before, listErr := s.listedAgents(claude)
 	// In a scope of its own: a daemon it starts must not live in the group of a remote
 	// service this may run from (scope.go).
 	args := []string{"--bg", "--remote-control", l.Name, "-n", l.Name, "--permission-mode", set.PermissionMode}
 	if l.Model != "" {
 		args = append(args, "--model", l.Model)
+	}
+	// The task's last session, gone from Claude (removed, or lost to a crash) but with
+	// its transcript still there, goes on with its conversation rather than a new one
+	// starting from nothing (24-nov). Claude gives it back its id (measured on 6-dic,
+	// 2.1.337: after `claude rm`, `claude --bg --resume <session id>` with a message
+	// continues the same session, under the same short id, with no copy).
+	// Its transcript already holds answers: the first turn is looked for past them.
+	var since int64
+	if hadOld && listErr == nil {
+		if sid := s.resumable(old, l, before); sid != "" {
+			if fi, err := os.Stat(s.transcript(sid)); err == nil {
+				since = fi.Size()
+			}
+			args = append(args, "--resume", sid)
+			if l.Resumed != "" {
+				first = l.Resumed
+			}
+		}
 	}
 	bg, bgArgs := s.scoped(claude, append(args, first)...)
 	out, err := s.RunIn(l.Folder, bg, bgArgs...)
@@ -520,7 +541,7 @@ func (s System) Start(c *config.Config, set Settings, l Launch, first string) er
 	}
 	release() // on record: a second start finds it from here on
 
-	if err := s.firstTurn(claude, id, c.Dir, l.Task); err != nil {
+	if err := s.firstTurn(claude, id, c.Dir, l.Task, since); err != nil {
 		return err
 	}
 	_ = s.pin(id) // so Claude does not retire it (pins.go)
@@ -607,6 +628,26 @@ func recordedIDs(cfgDir string) map[string]bool {
 	return ids
 }
 
+// resumable is the session id of the task's last session (old) when it can go on with
+// its conversation: Claude no longer lists it, it worked in l's folder, and its
+// transcript is there. "" otherwise.
+func (s System) resumable(old launchRecord, l Launch, listed map[string]bool) string {
+	if s.ClaudeDir == "" || !sessionID.MatchString(old.ID) || listed[old.ID] || !paths.Same(old.Folder, l.Folder) {
+		return ""
+	}
+	found, _ := filepath.Glob(filepath.Join(s.ClaudeDir, "projects", "*", old.ID+"-*.jsonl"))
+	if len(found) != 1 {
+		return ""
+	}
+	return strings.TrimSuffix(filepath.Base(found[0]), ".jsonl")
+}
+
+// LaunchID is the id of the task's session on record, "" with none.
+func LaunchID(cfgDir, task string) string {
+	r, _ := readLaunch(cfgDir, task)
+	return r.ID
+}
+
 // wakeWait is how long Wake waits for a respawned session's process (a couple of
 // seconds on 12-nov).
 const wakeWait = 20 * time.Second
@@ -679,7 +720,7 @@ func (e *FirstTurnFailed) Error() string {
 // ends at once or its first turn fails (it is then removed, with its record), nil when
 // it answers, or when FirstTurnWait passes, or when its transcript cannot be found
 // (an earlier claude gives no session id: then only the first startupWait counts).
-func (s System) firstTurn(claude, id, cfgDir, task string) error {
+func (s System) firstTurn(claude, id, cfgDir, task string, since int64) error {
 	fail := func(err error) error {
 		_, _ = s.Run(claude, "stop", id)
 		_, _ = s.Run(claude, "rm", id)
@@ -701,8 +742,10 @@ func (s System) firstTurn(claude, id, cfgDir, task string) error {
 			return fmt.Errorf("the session did not start: %s", tail(cleanTerminal(log), 300))
 		}
 		path := s.transcript(a.SessionID)
-		if path == "" {
-			if p.passed() >= startupWait {
+		if fi, err := os.Stat(path); path == "" || err != nil || fi.Size() <= since {
+			// No transcript yet, or a resumed one with nothing new: the answers there
+			// are the last session's.
+			if p.passed() >= startupWait && since == 0 {
 				return nil
 			}
 			continue

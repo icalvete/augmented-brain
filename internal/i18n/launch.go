@@ -31,6 +31,14 @@ var launchMessages = map[string]msg{
 		en: "%s is closed: nothing to open a session for. To work on it again, reopen it first.",
 		es: "%s está cerrada: no hay para qué abrirle una sesión. Para volver a trabajarla, reábrela antes.",
 	},
+	"session.resumedconv": {
+		en: "Opened again the session \"%s\" of %s, in %s, with its whole conversation: Claude no longer had it. It shows up in Claude Desktop and claude.ai within a minute, and goes on with its task.\nTo close it: augmented-brain session stop %s",
+		es: "Abierta otra vez la sesión «%s» de %s, en %s, con toda su conversación: Claude ya no la tenía. Sale en Claude Desktop y claude.ai en menos de un minuto, y sigue con su tarea.\nPara cerrarla: augmented-brain session stop %s",
+	},
+	"session.first.resumed": {
+		en: "This session of task %[1]s was opened again (`augmented-brain session start`) after Claude lost it: what you did before is above. Read the task again with task_get, since it may have changed, check the real state of what it touches, and tell the user in two or three lines where it stands and what its next step is. Then get on with that step, within the phase the task is in, unless it waits on the user. To wait for a pull request's CI, run `augmented-brain watch pr N --task %[1]s` in the background, not a loop of your own. This session runs in the background: when something you watched ends, or you stop, also tell the user in one line with PushNotification.",
+		es: "Esta sesión de la tarea %[1]s se ha vuelto a abrir (`augmented-brain session start`) después de que Claude la perdiera: lo que hiciste antes está arriba. Vuelve a leer la tarea con task_get, porque puede haber cambiado, comprueba el estado real de lo que toca y dile al usuario en dos o tres líneas cómo está y cuál es su siguiente paso. Después ponte con ese paso, dentro de la fase en la que está la tarea, salvo que espere al usuario. Para esperar la CI de una pull request, lanza en segundo plano `augmented-brain watch pr N --task %[1]s`, no un bucle propio. Esta sesión corre en segundo plano: cuando termine algo que vigilabas, o cuando pares, díselo también al usuario en una línea con PushNotification.",
+	},
 	"session.woken": {
 		en: "Brought back the session \"%s\" of %s, in %s, with its whole conversation: Claude had stopped it. It is connected again in Claude Desktop and claude.ai.\nTo close it: augmented-brain session stop %s",
 		es: "Recuperada la sesión «%s» de %s, en %s, con toda su conversación: Claude la había parado. Vuelve a estar conectada en Claude Desktop y claude.ai.\nPara cerrarla: augmented-brain session stop %s",
