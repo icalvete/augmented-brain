@@ -3,7 +3,7 @@
 # Nothing of augmented brain is installed here on purpose: follow the README inside
 # the VM. To start again from scratch, restore the "clean" snapshot.
 #
-#   vagrant up                          # first time: downloads the box, opens the window
+#   vagrant up                          # first time: downloads the box (no window)
 #   vagrant snapshot save clean         # once, right after the first boot
 #   vagrant snapshot restore clean      # back to a machine that has never seen it
 #   vagrant ssh                         # a terminal inside, without the desktop
@@ -19,7 +19,7 @@ Vagrant.configure("2") do |config|
 
   config.vm.provider "virtualbox" do |vb|
     vb.name = "augmented-brain-ubuntu"
-    vb.gui = true
+    vb.gui = false   # no window: `VBoxManage startvm augmented-brain-ubuntu --type separate` to watch it
     vb.cpus = 4
     vb.memory = 6144
     vb.customize ["modifyvm", :id, "--clipboard-mode", "bidirectional"]

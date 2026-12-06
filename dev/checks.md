@@ -114,3 +114,9 @@ Heavier checks, before a release or when you touch what they cover:
   about 90 days). From the host, `vagrant winrm -s powershell -c …` runs commands inside
   and the guest reaches the host's 127.0.0.1 at 10.0.2.2, so a release served there with
   `python3 -m http.server` can be installed with `AB_RELEASE_URL`.
+- Both VMs start with no window (`VBoxManage startvm <name> --type separate` to watch one).
+  Their Vagrant state lives in `test/vm/*/.vagrant` of the main copy of the repository,
+  which is where `rehearse.sh` and `test-windows.sh` look for it. If that copy is lost
+  but VirtualBox still has the VMs (`VBoxManage list vms`), clone the repository again and
+  write each VM's UUID in `test/vm/<dir>/.vagrant/machines/default/virtualbox/id`;
+  `vagrant status` then finds it, even with its box gone from `~/.vagrant.d`.
