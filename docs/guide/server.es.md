@@ -67,20 +67,23 @@ curl -fsSL https://github.com/icalvete/augmented-brain/releases/latest/download/
 ```
 
 Instala Claude Code y el programa en `~/.local/bin`, añade esa carpeta al PATH y crea tus
-espacios en `~/augmented-brain`. Pregunta antes de cada instalación. Mira
-[Instalación](install.es.md).
+espacios en `~/augmented-brain`: `personal` y `work`. Primero pregunta el idioma, y
+después antes de cada instalación; también ofrece gh, el programa de GitHub, que hace la
+copia de seguridad. Mira [Instalación](install.es.md).
 
 ### 3. Iniciar sesión en Claude
 
-Al final, el instalador ofrece abrir Claude en el terminal. Di que sí, o abre una sesión
-SSH nueva (para que valga el PATH nuevo) y lanza:
+Al final, el instalador ofrece abrir Claude en tu espacio work. Di que no: el acceso
+remoto empieza en el espacio personal, así que inicia sesión allí. Abre una sesión SSH
+nueva (para que valga el PATH nuevo) y lanza:
 
 ```bash
 cd ~/augmented-brain/personal && claude
 ```
 
 Claude enseña un enlace: ábrelo en cualquier navegador, en el portátil o en el móvil, e
-inicia sesión. Acepta «confiar en esta carpeta». Después, `/exit`.
+inicia sesión. Acepta «confiar en esta carpeta». Después, `/exit`. No te saltes este
+paso: sin él, el acceso remoto no puede funcionar.
 
 ### 4. Crear el llavero
 
@@ -89,6 +92,15 @@ abre. Pide la contraseña sin enseñarla:
 
 ```bash
 read -rsp 'Llavero: ' P; echo; printf '%s' "$P" | gnome-keyring-daemon --unlock --replace --components=secrets --daemonize; unset P
+```
+
+Escribe un par de líneas, como `Replacing daemon…` y `GNOME_KEYRING_CONTROL=…`: es
+normal. Una contraseña equivocada escribe lo mismo, y el llavero se queda cerrado. Para
+comprobar que está abierto, guarda un valor de prueba y vuelve a quitarlo; un error
+quiere decir que está cerrado:
+
+```bash
+printf x | secret-tool store --label=test service test name test && secret-tool clear service test name test && echo abierto
 ```
 
 Elige una contraseña solo para este llavero y guárdala en tu gestor de contraseñas: hace
@@ -125,8 +137,11 @@ Para que Claude Desktop y el móvil lleguen a las sesiones del servidor:
 augmented-brain remote install
 ```
 
-Arranca un servicio por espacio y nombra las carpetas en las que Claude aún no confía:
-abre `claude` allí una vez y acepta, como en el paso 3. Después, compruébalo:
+Arranca un servicio para tu espacio por defecto, `personal`, y nombra las carpetas en
+las que Claude aún no confía: abre `claude` allí una vez y acepta, como en el paso 3.
+Para llegar también a `work`, pon los dos espacios en `remote.toml` y vuelve a instalar:
+mira [Una puerta por espacio](remote.es.md#una-puerta-por-espacio). Después,
+compruébalo:
 
 ```bash
 augmented-brain remote status
@@ -137,6 +152,14 @@ nombre del entorno, como `vega-personal`. En el portátil, en Claude Desktop (pe
 Code) o en claude.ai/code, Sam elige ese entorno y abre una sesión. Mira
 [Acceso remoto](remote.es.md).
 
+Si el entorno no aparece, mira el registro del propio servicio. «You must be logged in»
+ahí quiere decir que falta el paso 3: inicia sesión, y el servicio lo vuelve a intentar
+solo.
+
+```bash
+journalctl --user -u augmented-brain-remote-personal -n 20
+```
+
 ### 8. El panel
 
 Un servidor no tiene navegador. Desde una sesión SSH:
@@ -145,8 +168,10 @@ Un servidor no tiene navegador. Desde una sesión SSH:
 augmented-brain panel --no-browser
 ```
 
-Escribe el comando del túnel SSH que hay que lanzar en el portátil; el panel se abre
-entonces en el navegador del portátil. Con Tailscale, `augmented-brain panel remote` lo
+Escribe la dirección y el comando del túnel SSH que hay que lanzar en el portátil. Abre
+primero el túnel y déjalo en marcha; después abre la dirección en el navegador del
+portátil: vale una vez, en 2 minutos. Si se pasa el tiempo, vuelve a lanzar
+`panel --no-browser` para tener otra. Con Tailscale, `augmented-brain panel remote` lo
 abre también para el móvil. Mira [El panel desde otro dispositivo](panel-remote.es.md).
 
 ### 9. Tailscale, si lo quieres
@@ -168,7 +193,8 @@ expiry) del servidor, o sale de la tailnet a los 180 días.
 
 El acceso remoto vuelve solo, gracias al linger. El llavero no: en una máquina sin
 escritorio nadie teclea su contraseña al arrancar. Tras un reinicio, entra por SSH y
-vuelve a lanzar el comando del paso 4. Las sesiones de fondo abiertas con `claude --bg`
+vuelve a lanzar el comando del paso 4, aunque `augmented-brain doctor` parezca bien: no
+distingue un llavero cerrado. Las sesiones de fondo abiertas con `claude --bg`
 tampoco vuelven: reanúdalas desde su carpeta.
 
 ## Conviene saber
@@ -176,7 +202,8 @@ tampoco vuelven: reanúdalas desde su carpeta.
 - **Por SSH sin terminal** (`ssh vega.example.com augmented-brain doctor`), el programa
   no aparece: en Ubuntu, `~/.bashrc` se para pronto en una shell que no es interactiva,
   antes de la línea que añade `~/.local/bin`. Llámalo como
-  `~/.local/bin/augmented-brain`.
+  `~/.local/bin/augmented-brain`. Aun así, `doctor` lanzado de esa forma dice que falta
+  Claude Code, por lo mismo: compruébalo desde una sesión interactiva (`ssh -t`).
 - **Las actualizaciones** son como en cualquier máquina: Claude Code y augmented brain se
   actualizan solos.
 - **Mantenlo seguro:** el acceso remoto es una puerta permanente al servidor para quien
