@@ -19,6 +19,10 @@ var launchMessages = map[string]msg{
 		en: "%s names no repository and its space has no work folder, so I cannot tell in which folder to open it. Say it with --folder DIR.",
 		es: "%s no nombra ningún repositorio y su espacio no tiene carpeta de trabajo, así que no sé en qué carpeta abrirla. Dímela con --folder DIR.",
 	},
+	"session.adopted": {
+		en: "The session \"%s\" of %s was already open, in %s, started outside augmented brain: it is now the task's own session, pinned, and no second one was opened.\nTo close it: augmented-brain session stop %s",
+		es: "La sesión «%s» de %s ya estaba abierta, en %s, lanzada fuera de augmented brain: ahora es la sesión de la tarea, fijada, y no se ha abierto otra.\nPara cerrarla: augmented-brain session stop %s",
+	},
 	"session.woken": {
 		en: "Brought back the session \"%s\" of %s, in %s, with its whole conversation: Claude had stopped it. It is connected again in Claude Desktop and claude.ai.\nTo close it: augmented-brain session stop %s",
 		es: "Recuperada la sesión «%s» de %s, en %s, con toda su conversación: Claude la había parado. Vuelve a estar conectada en Claude Desktop y claude.ai.\nPara cerrarla: augmented-brain session stop %s",

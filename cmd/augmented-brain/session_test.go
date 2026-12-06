@@ -304,3 +304,49 @@ func TestSessionStartWakesInItsOwnFolder(t *testing.T) {
 		t.Errorf("calls:\n%s", all)
 	}
 }
+
+// A session of the task started outside augmented brain (by hand, or brought from
+// another computer), under the name session start gives it and in its folder, becomes
+// the task's own: no second session opens beside it (6-dic, celaeno).
+func TestSessionStartAdoptsSessionStartedByHand(t *testing.T) {
+	h, cfg := home(t)
+	calls := useFakeSystem(t, h, "linux")
+	work := filepath.Join(h, "augmented-brain", "trabajo")
+	t.Chdir(work)
+	c, err := config.Load(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := brain.Open(c, c.Spaces["trabajo"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	n, err := b.NewTask(brain.NewTaskInput{Title: "Site"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	folder := c.Spaces["trabajo"].WorkFolders[0]
+	fake := remoteSystem
+	remoteSystem = func() (remote.System, error) {
+		s, err := fake()
+		run := s.Run
+		s.Run = func(name string, args ...string) (string, error) {
+			if len(args) > 0 && args[0] == "agents" {
+				data, _ := json.Marshal([]map[string]any{{"id": "hand1234", "pid": 7, "kind": "background", "status": "idle", "name": "box · Site", "cwd": folder}})
+				return string(data), nil
+			}
+			return run(name, args...)
+		}
+		return s, err
+	}
+	var out, errOut bytes.Buffer
+	if code := run([]string{"session", "start", n.Header.ID}, nil, &out, &errOut); code != 0 || !strings.Contains(out.String(), "ya estaba abierta") {
+		t.Fatalf("start: %d\n%s%s", code, out.String(), errOut.String())
+	}
+	if all := strings.Join(*calls, "\n"); strings.Contains(all, "--bg") {
+		t.Errorf("a second session was opened:\n%s", all)
+	}
+	if !remote.HasLaunch(cfg, n.Header.ID) {
+		t.Error("the adopted session is not on record")
+	}
+}
