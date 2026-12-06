@@ -38,8 +38,11 @@ var repoFiles = map[string][]string{
 
 // ensureRepoFiles adds the lines of repoFiles that are missing, keeping anything else
 // the user wrote in those files.
-func ensureRepoFiles(dir string) error {
-	for _, name := range slices.Sorted(maps.Keys(repoFiles)) {
+func ensureRepoFiles(dir string) error { return ensureLines(dir, repoFiles) }
+
+// ensureLines adds to each file of dir named in files the lines it lacks.
+func ensureLines(dir string, files map[string][]string) error {
+	for _, name := range slices.Sorted(maps.Keys(files)) {
 		path := filepath.Join(dir, name)
 		old, err := os.ReadFile(path)
 		if err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -50,7 +53,7 @@ func ensureRepoFiles(dir string) error {
 			have[strings.TrimSpace(l)] = true
 		}
 		text := string(old)
-		for _, l := range repoFiles[name] {
+		for _, l := range files[name] {
 			if have[l] {
 				continue
 			}
