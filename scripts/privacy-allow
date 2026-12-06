@@ -12,3 +12,6 @@ icalvete@gmail.com
 Copyright (c) 2026 icalvete
 sponsors/icalvete
 github: icalvete
+# The maintainer's public Puppet module, which the guide "On a server managed by Puppet"
+# points to.
+icalvete/puppet-augmented_brain
