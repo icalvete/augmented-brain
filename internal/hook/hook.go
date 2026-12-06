@@ -173,12 +173,18 @@ func SessionStartPart(in io.Reader, out io.Writer, cfgDir string, n int) error {
 		text = session.NoSpace(c, i.Cwd)
 	case n > 1:
 		// Part 1 builds every part once it has done its work behind the notes (it may be
-		// moving them to a new format): wait for it, briefly, and take this part.
+		// moving them to a new format, or bringing the shared notes): wait for it,
+		// briefly, and take this part.
+		wait := PartWait
+		if backup.SharedBackup(cfgDir) != "" {
+			wait += SharedPullLimit
+		}
 		var ok bool
-		if text, ok = waitParts(cfgDir, i, s.Name, n, Now(), PartWait); !ok {
+		if text, ok = waitParts(cfgDir, i, s.Name, n, Now(), wait); !ok {
 			text = session.Part(c, s, "", n)
 		}
 	case n == 1:
+		pullShared(c, cfgDir)
 		task := launchedTask(cfgDir, i)
 		note := startNote(c, s, i, cfgDir, task)
 		if all := session.AllParts(c, s, note, task); saveParts(cfgDir, i, s.Name, all) {
@@ -188,6 +194,7 @@ func SessionStartPart(in io.Reader, out io.Writer, cfgDir string, n int) error {
 			text = session.PartFor(c, s, note, task, 1)
 		}
 	default:
+		pullShared(c, cfgDir)
 		task := launchedTask(cfgDir, i)
 		note := startNote(c, s, i, cfgDir, task)
 		text = session.ContextFor(c, s, note, task)
@@ -211,6 +218,7 @@ func startNote(c *config.Config, s *config.Space, i input, cfgDir, task string) 
 		note = session.DefaultNote(c, s, i.Cwd)
 	}
 	note += backupNote(c, s, cfgDir)
+	note += sharedNote(c, cfgDir)
 	note += updateNote(c, cfgDir)
 	note += startWork(c, s, i, cfgDir)
 	note += sessionStarted(c, s, i, cfgDir, task == "")
@@ -267,6 +275,47 @@ func backupNote(c *config.Config, s *config.Space, cfgDir string) string {
 		return session.BackupBehindNote(c.Language, s.Name, st.Time)
 	}
 	return ""
+}
+
+// sharedNote says when the shared notes could not be kept in step with their own
+// repository the last time it was tried.
+func sharedNote(c *config.Config, cfgDir string) string {
+	if backup.SharedBackup(cfgDir) == "" {
+		return ""
+	}
+	if st, ok := backup.LastStatus(cfgDir, backup.SharedStatus); ok && !st.OK {
+		return session.SharedFailedNote(c.Language, st.Time, st.Error)
+	}
+	return ""
+}
+
+// SharedPullLimit is the longest the start of a session waits for the network to bring
+// what the user's other computers saved in the shared notes.
+var SharedPullLimit = 4 * time.Second
+
+// SharedPullEvery is how often, at most, the start of a session looks for it: sessions
+// opened together (the parts of one start, several windows) look once.
+var SharedPullEvery = 5 * time.Minute
+
+// sharedPullStamp, in the configuration folder, says when the start of a session last
+// looked.
+const sharedPullStamp = ".shared-pull"
+
+// pullShared brings, before the session reads them, what the user's other computers
+// saved in the shared notes: at most every SharedPullEvery, within SharedPullLimit.
+// It never fails the start: what it could not do is recorded, and sharedNote says it.
+func pullShared(c *config.Config, cfgDir string) {
+	if backup.SharedBackup(cfgDir) == "" {
+		return
+	}
+	stamp := filepath.Join(cfgDir, sharedPullStamp)
+	if info, err := os.Stat(stamp); err == nil && Now().Sub(info.ModTime()) < SharedPullEvery {
+		return
+	}
+	_ = os.WriteFile(stamp, nil, 0o600)
+	_ = os.Chtimes(stamp, Now(), Now())
+	host, _ := os.Hostname()
+	backup.RecordStatusWarning(cfgDir, backup.SharedStatus, backup.PullShared(c, host, SharedPullLimit), "", Now())
 }
 
 // PreToolUse runs the guard on a shell command (Bash, or Monitor, which runs a command

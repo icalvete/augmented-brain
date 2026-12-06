@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -34,19 +35,35 @@ func backupFlags(errOut io.Writer) (fs *flag.FlagSet, all *bool, only *string, a
 // `backup setup <url>` connects the current space to a private repository.
 func cmdBackup(args []string, out, errOut io.Writer) int {
 	if len(args) > 0 && args[0] == "setup" {
-		if len(args) != 2 {
+		rest, shared := args[1:], false
+		if i := slices.Index(rest, "--shared"); i >= 0 {
+			rest, shared = append(append([]string{}, rest[:i]...), rest[i+1:]...), true
+		}
+		if len(rest) != 1 || strings.HasPrefix(rest[0], "-") {
 			fmt.Fprintln(errOut, i18n.T(userLanguage(), "usage.backup.setup"))
 			return 2
+		}
+		if shared {
+			c, ok := loadConfig(errOut)
+			if !ok {
+				return 1
+			}
+			if err := backup.SetupShared(c, rest[0]); err != nil {
+				fmt.Fprintln(errOut, err)
+				return 1
+			}
+			fmt.Fprintln(out, i18n.T(c.Language, "backup.shared.setup", backup.WithoutPassword(rest[0])))
+			return 0
 		}
 		c, s, ok := currentSpace(errOut)
 		if !ok {
 			return 1
 		}
-		if err := backup.Setup(c, s, args[1]); err != nil {
+		if err := backup.Setup(c, s, rest[0]); err != nil {
 			fmt.Fprintln(errOut, err)
 			return 1
 		}
-		fmt.Fprintln(out, i18n.T(c.Language, "backup.setup", s.Name, args[1]))
+		fmt.Fprintln(out, i18n.T(c.Language, "backup.setup", s.Name, rest[0]))
 		return 0
 	}
 
@@ -90,41 +107,57 @@ func cmdBackup(args []string, out, errOut io.Writer) int {
 
 // backupSpaces backs up each space and says how it went; 1 when any failed. backup.Run
 // takes the locks: backups run one at a time, and never during a write of the assistant.
+// What every space shares goes first, when it has a repository of its own: it belongs
+// to no space, so any backup keeps it in step.
 func backupSpaces(c *config.Config, spaces []*config.Space, out, errOut io.Writer) int {
 	host, _ := os.Hostname()
 	code := 0
+	if url := backup.SharedBackup(c.Dir); url != "" {
+		backup.RecordStarted(c.Dir, backup.SharedStatus, time.Now())
+		res, err := backup.SyncShared(c, host)
+		backup.RecordStatusWarning(c.Dir, backup.SharedStatus, err, res.Warning(c.Language), time.Now())
+		if !reportBackup(c, i18n.T(c.Language, "backup.shared.name"), url, res, err, out, errOut) {
+			code = 1
+		}
+	}
 	for _, s := range spaces {
 		// Written first: a backup cut short (the computer went off) leaves it behind,
 		// and the next session says so.
 		backup.RecordStarted(c.Dir, s.Name, time.Now())
 		res, err := backup.Run(c, s, host)
 		backup.RecordStatusWarning(c.Dir, s.Name, err, res.Warning(c.Language), time.Now())
-		if w := res.Warning(c.Language); w != "" && err == nil {
-			fmt.Fprintln(errOut, i18n.T(c.Language, "backup.leftout", s.Name, strings.Join(res.LeftOut, ", "), backup.MaxFileSize>>20))
-		}
-		var se *backup.SecretsError
-		var ce *backup.ConflictError
-		switch {
-		case errors.As(err, &ce):
-			fmt.Fprintln(errOut, i18n.T(c.Language, "backup.conflict", s.Name, strings.Join(ce.Notes, ", "), ce.Dir))
+		if !reportBackup(c, s.Name, s.Backup, res, err, out, errOut) {
 			code = 1
-		case errors.As(err, &se):
-			var l []string
-			for _, f := range se.Found {
-				l = append(l, f.Path+" ("+i18n.T(c.Language, "secret."+f.Kind)+")")
-			}
-			fmt.Fprintln(errOut, i18n.T(c.Language, "backup.secrets", s.Name, strings.Join(l, ", ")))
-			code = 1
-		case err != nil:
-			fmt.Fprintln(errOut, i18n.T(c.Language, "backup.failed", s.Name, err))
-			code = 1
-		case res.Committed:
-			fmt.Fprintln(out, i18n.T(c.Language, "backup.saved", s.Name, backup.WithoutPassword(s.Backup)))
-		default:
-			fmt.Fprintln(out, i18n.T(c.Language, "backup.same", s.Name, backup.WithoutPassword(s.Backup)))
 		}
 	}
 	return code
+}
+
+// reportBackup says how the backup of name to url went, and reports whether it went
+// through.
+func reportBackup(c *config.Config, name, url string, res *backup.Result, err error, out, errOut io.Writer) bool {
+	if w := res.Warning(c.Language); w != "" && err == nil {
+		fmt.Fprintln(errOut, i18n.T(c.Language, "backup.leftout", name, strings.Join(res.LeftOut, ", "), backup.MaxFileSize>>20))
+	}
+	var se *backup.SecretsError
+	var ce *backup.ConflictError
+	switch {
+	case errors.As(err, &ce):
+		fmt.Fprintln(errOut, i18n.T(c.Language, "backup.conflict", name, strings.Join(ce.Notes, ", "), ce.Dir))
+	case errors.As(err, &se):
+		var l []string
+		for _, f := range se.Found {
+			l = append(l, f.Path+" ("+i18n.T(c.Language, "secret."+f.Kind)+")")
+		}
+		fmt.Fprintln(errOut, i18n.T(c.Language, "backup.secrets", name, strings.Join(l, ", ")))
+	case err != nil:
+		fmt.Fprintln(errOut, i18n.T(c.Language, "backup.failed", name, err))
+	case res != nil && res.Committed:
+		fmt.Fprintln(out, i18n.T(c.Language, "backup.saved", name, backup.WithoutPassword(url)))
+	default:
+		fmt.Fprintln(out, i18n.T(c.Language, "backup.same", name, backup.WithoutPassword(url)))
+	}
+	return err == nil
 }
 
 // restoreFlags are restore's flags: --memory and --work.
