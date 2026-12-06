@@ -64,20 +64,23 @@ curl -fsSL https://github.com/icalvete/augmented-brain/releases/latest/download/
 ```
 
 It installs Claude Code and the program in `~/.local/bin`, adds that folder to the PATH,
-and creates your spaces in `~/augmented-brain`. It asks before each install. See
-[Install](install.md).
+and creates your spaces in `~/augmented-brain`: `personal` and `work`. It first asks
+your language, then before each install; it also offers gh, GitHub's program, which
+makes the backup. See [Install](install.md).
 
 ### 3. Sign in to Claude
 
-At the end, the installer offers to open Claude in the terminal. Say yes, or open a new
-SSH session (so the new PATH is in force) and run:
+At the end, the installer offers to open Claude in your work space. Say no: remote
+access starts in the personal space, so sign in there. Open a new SSH session (so the
+new PATH is in force) and run:
 
 ```bash
 cd ~/augmented-brain/personal && claude
 ```
 
 Claude shows a link: open it in any browser, on the laptop or the phone, and sign in.
-Accept "trust this folder". Then `/exit`.
+Accept "trust this folder". Then `/exit`. Do not skip this step: without it, remote
+access cannot work.
 
 ### 4. Create the keychain
 
@@ -86,6 +89,14 @@ it opens it. It asks for the password without showing it:
 
 ```bash
 read -rsp 'Keychain: ' P; echo; printf '%s' "$P" | gnome-keyring-daemon --unlock --replace --components=secrets --daemonize; unset P
+```
+
+It prints a couple of lines, such as `Replacing daemon…` and `GNOME_KEYRING_CONTROL=…`:
+that is normal. A wrong password prints the same, and the keychain stays closed. To check
+that it is open, store a test value and take it out again; an error means it is closed:
+
+```bash
+printf x | secret-tool store --label=test service test name test && secret-tool clear service test name test && echo open
 ```
 
 Choose a password just for this keychain, and keep it in your password manager: it is
@@ -120,8 +131,10 @@ So that Claude Desktop and the phone reach the server's sessions:
 augmented-brain remote install
 ```
 
-It starts one service per space, and names any folder Claude does not trust yet: open
-`claude` there once and accept, as in step 3. Then check it:
+It starts a service for your default space, `personal`, and names any folder Claude
+does not trust yet: open `claude` there once and accept, as in step 3. To reach `work`
+too, list both spaces in `remote.toml` and install again: see
+[One door per space](remote.md#one-door-per-space). Then check it:
 
 ```bash
 augmented-brain remote status
@@ -132,6 +145,13 @@ environment's name, such as `vega-personal`. On the laptop, in Claude Desktop (C
 or at claude.ai/code, Sam picks that environment and starts a session. See
 [Remote access](remote.md).
 
+If the environment does not show up, look at the service's own log. "You must be logged
+in" there means step 3 is missing: sign in, and the service tries again by itself.
+
+```bash
+journalctl --user -u augmented-brain-remote-personal -n 20
+```
+
 ### 8. The panel
 
 A server has no browser. From an SSH session:
@@ -140,8 +160,10 @@ A server has no browser. From an SSH session:
 augmented-brain panel --no-browser
 ```
 
-It prints the SSH tunnel command to run on the laptop; the panel then opens in the
-laptop's browser. With Tailscale, `augmented-brain panel remote` opens it for the phone
+It prints the address and the SSH tunnel command to run on the laptop. Start the tunnel
+first and leave it running, then open the address in the laptop's browser: it works
+once, within 2 minutes. If the time runs out, run `panel --no-browser` again for a new
+one. With Tailscale, `augmented-brain panel remote` opens it for the phone
 too. See [The panel from another device](panel-remote.md).
 
 ### 9. Tailscale, if you want it
@@ -163,7 +185,8 @@ the tailnet after 180 days.
 
 Remote access comes back by itself, thanks to linger. The keychain does not: nobody types
 its password at boot on a machine with no desktop. After a reboot, open an SSH session
-and run the command of step 4 again. Background sessions started with `claude --bg` do
+and run the command of step 4 again, even if `augmented-brain doctor` looks fine: it
+does not tell a closed keychain. Background sessions started with `claude --bg` do
 not come back either: resume them from their folder.
 
 ## Good to know
@@ -171,7 +194,8 @@ not come back either: resume them from their folder.
 - **Over SSH with no terminal** (`ssh vega.example.com augmented-brain doctor`), the
   program is not found: on Ubuntu, `~/.bashrc` stops early in a shell that is not
   interactive, before the line that adds `~/.local/bin`. Call it as
-  `~/.local/bin/augmented-brain`.
+  `~/.local/bin/augmented-brain`. Even so, `doctor` run that way says Claude Code is
+  missing, for the same reason: check it from an interactive session (`ssh -t`).
 - **Updates** are as on any machine: Claude Code and augmented brain update themselves.
 - **Keep it safe:** remote access is a permanent door to the server for whoever gets into
   your Claude account. Read [Keep it safe](remote.md#keep-it-safe) before you leave it
