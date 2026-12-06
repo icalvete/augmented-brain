@@ -40,7 +40,7 @@ var commands = []command{
 	{name: "doctor", run: noArgs(func(out, errOut io.Writer) int { return cmdDoctor(out, errOut) })},
 	{name: "import", run: withoutIn(cmdImport), flags: func() []string { fs, _, _, _ := importFlags(io.Discard); return flagNames(fs) }},
 	{name: "backup", run: withoutIn(cmdBackup), flags: func() []string { fs, _, _, _ := backupFlags(io.Discard); return flagNames(fs) }},
-	{name: "backup setup"},
+	{name: "backup setup", flags: func() []string { return []string{"shared"} }},
 	{name: "restore", run: withoutIn(cmdRestore), flags: func() []string { fs, _ := restoreFlags(io.Discard); return flagNames(fs) }},
 	{name: "panel", run: withoutIn(cmdPanel), flags: func() []string { return []string{panelNoBrowser} }},
 	{name: "panel stop"},

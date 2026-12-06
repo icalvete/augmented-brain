@@ -27,9 +27,10 @@ program keeps them when it changes the file, also inside a list that takes many 
 | `config.toml` | Your spaces, the language and the guard's lists | The installer, `space add`, `backup setup`, the Guard page, `safety_save` (only adds) | Each space's own section, in that space's backup. The lists for the whole computer, never |
 | `guard.toml` | Repositories Claude never touches, and where augmented brain acts | The Guard page, and the installer the first time (`reach`) | No |
 | `session.toml` | The model you expect and whether Claude asks before saving a rule | The Guard page | No |
-| `secrets.toml` | The names of your secrets, never their values | `secret_name_save`, the Secrets page | Yes, in the default space's backup |
+| `secrets.toml` | The names of your secrets, never their values | `secret_name_save`, the Secrets page | Yes, in the default space's backup, or in the shared notes' repository when they have one |
 | `remote.toml` | Remote access | `remote install` and `remote uninstall` | No |
-| `profile.md` | Your profile | `profile_save`, the Profile page | Yes, in the default space's backup |
+| `profile.md` | Your profile | `profile_save`, the Profile page | Yes, in the default space's backup, or in the shared notes' repository when they have one |
+| `shared.toml` | The repository of the shared notes, to keep them in step with your other computers | `backup setup --shared` | No |
 
 Why so many files: a program before the one that added a setting refuses a setting of
 `config.toml` it does not know, but ignores a file it does not know. So each new kind of
@@ -227,7 +228,20 @@ memory_trust = "ask"
 The panel's Guard page writes it, and the guard asks before Claude writes it. If the file
 is missing or `preferred_model` is empty, the model is not checked.
 
-A line of `guard.toml` or `session.toml` the program does not know is ignored, not
+## `shared.toml`
+
+Next to `config.toml`, `shared.toml` holds where the shared notes, your profile and the
+names of your secrets are kept in step with your other computers:
+
+```toml
+backup = "git@github.com:lucia/brain-shared.git"
+```
+
+`augmented-brain backup setup --shared <address>` writes it. Without it, they stay on this
+computer and travel in the default space's backup. See
+[Several computers](backup.md#several-computers).
+
+A line of `guard.toml`, `session.toml` or `shared.toml` the program does not know is ignored, not
 refused: a newer version may add settings there, and an earlier one keeps working.
 `doctor` and the start of a session name it, with the right name when it looks like a
 typo, because a misspelled setting there does nothing.

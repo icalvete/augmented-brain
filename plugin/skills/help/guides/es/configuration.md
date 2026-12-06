@@ -28,9 +28,10 @@ lista de varias líneas.
 | `config.toml` | Tus espacios, el idioma y las listas del guardia | El instalador, `space add`, `backup setup`, la página Guardia, `safety_save` (solo añade) | La sección de cada espacio, en la copia de ese espacio. Las listas de todo el ordenador, nunca |
 | `guard.toml` | Los repositorios que Claude nunca toca, y dónde actúa augmented brain | La página Guardia, y el instalador la primera vez (`reach`) | No |
 | `session.toml` | El modelo que esperas y si Claude pregunta antes de guardar una regla | La página Guardia | No |
-| `secrets.toml` | Los nombres de tus secretos, nunca sus valores | `secret_name_save`, la página Secretos | Sí, en la copia del espacio por defecto |
+| `secrets.toml` | Los nombres de tus secretos, nunca sus valores | `secret_name_save`, la página Secretos | Sí, en la copia del espacio por defecto, o en el repositorio de las notas compartidas si tienen uno |
 | `remote.toml` | El acceso remoto | `remote install` y `remote uninstall` | No |
-| `profile.md` | Tu perfil | `profile_save`, la página Perfil | Sí, en la copia del espacio por defecto |
+| `profile.md` | Tu perfil | `profile_save`, la página Perfil | Sí, en la copia del espacio por defecto, o en el repositorio de las notas compartidas si tienen uno |
+| `shared.toml` | El repositorio de las notas compartidas, para mantenerlas al día con tus otros ordenadores | `backup setup --shared` | No |
 
 Por qué tantos ficheros: un programa anterior al que añadió un ajuste rechaza un ajuste
 de `config.toml` que no conoce, pero no hace caso de un fichero que no conoce. Así que
@@ -241,7 +242,20 @@ memory_trust = "ask"
 La página Guardia del panel lo escribe, y el guardia pregunta antes de que Claude lo
 escriba. Si el fichero falta o `preferred_model` está vacío, el modelo no se comprueba.
 
-Una línea de `guard.toml` o `session.toml` que el programa no conoce no se tiene en
+## `shared.toml`
+
+Junto a `config.toml`, `shared.toml` guarda dónde se mantienen al día con tus otros
+ordenadores las notas compartidas, tu perfil y los nombres de tus secretos:
+
+```toml
+backup = "git@github.com:lucia/brain-compartido.git"
+```
+
+Lo escribe `augmented-brain backup setup --shared <dirección>`. Sin él, se quedan en este
+ordenador y viajan en la copia del espacio por defecto. Mira
+[Varios ordenadores](backup.md#varios-ordenadores).
+
+Una línea de `guard.toml`, `session.toml` o `shared.toml` que el programa no conoce no se tiene en
 cuenta, pero no se rechaza: una versión más nueva puede añadir ajustes ahí, y una anterior
 sigue funcionando. `doctor` y el inicio de una sesión la nombran, con el nombre correcto
 si parece una errata, porque un ajuste mal escrito ahí no hace nada.

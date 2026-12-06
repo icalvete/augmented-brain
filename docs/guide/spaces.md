@@ -176,7 +176,8 @@ you want visible there (see People in Notes).
 You do not move files by hand. Tell Claude "this holds everywhere" and it saves the note
 as shared. Every session loads the shared rules, and lists the shared references and
 lessons for Claude to open when it needs them. They travel in the backup of the default
-space, with your profile.
+space, with your profile, or in a repository of their own that keeps them the same on
+all your computers ([Several computers](backup.md#several-computers)).
 
 ## Next
 

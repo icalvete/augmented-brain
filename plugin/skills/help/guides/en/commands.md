@@ -265,10 +265,20 @@ same note in another way, and says which. See [Backup and restore](backup.md).
 Connects this folder's space to a private git repository. It does not copy anything yet:
 run `augmented-brain backup` afterwards for the first copy (it says so).
 
-Syntax: `augmented-brain backup setup <address>`
+With `--shared`, it connects instead what every space shares (the shared notes, your
+profile and the names of your secrets) to a repository of their own, to keep them in
+step with your other computers. See [Several computers](backup.md#several-computers).
+
+Syntax: `augmented-brain backup setup [--shared] <address>`
+
+Options:
+
+- `--shared`: connect the shared notes, your profile and the names of your secrets, not
+  this folder's space.
 
 ```bash
 augmented-brain backup setup git@gitlab.com:lucia/brain-work.git
+augmented-brain backup setup --shared git@gitlab.com:lucia/brain-shared.git
 ```
 
 To create the repository in your GitHub account for you, ask Claude: "set up the backup".

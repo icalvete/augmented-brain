@@ -187,6 +187,41 @@ Some things are left out on purpose:
   saves a rule (`session.toml`), and remote access (`remote.toml`). Choose them again on
   the new machine.
 
+## Several computers
+
+Each computer of yours can have its own augmented brain, with its own spaces and their
+backups: a work server with your work and personal spaces, a desktop at home with only
+the personal one. What every space shares (the shared notes, your profile and the names
+of your secrets) can still be the same on all of them.
+
+Give it a private git repository of its own, and connect it on each computer:
+
+```bash
+augmented-brain backup setup --shared git@github.com:lucia/brain-shared.git
+augmented-brain backup
+```
+
+On the first computer, the backup puts what it has in the repository. On the next ones,
+it joins what is there: an empty profile or an empty list of secrets never blanks the
+others'.
+
+From then on:
+
+- **Every backup keeps them in step**, before the spaces: the one at the end of each
+  session, the panel's and `augmented-brain backup`.
+- **Every session brings what is new** before it loads the shared rules. It waits 4
+  seconds at most, and looks once every 5 minutes; without a network, the session starts
+  with what this computer has.
+- **Each note merges on its own.** A rule saved here and a lesson saved there both stay.
+  Two lines added to the list of secrets both stay.
+- **The same note changed on two computers stops the backup**, which names it. Nothing
+  is written over: open the folder of the shared notes, merge it as the message says,
+  and back up again.
+- **The default space's backup stops carrying them**: they are kept in one place.
+
+What stays on each computer: its spaces, its configuration, the guard's lists and your
+secrets' values. The panel's Backup page and `doctor` say how the last sync went.
+
 ## When it fails
 
 Claude tells you at the start of the next session, with the reason. Running
