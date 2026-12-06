@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+## 1.4.0
+
+Released 2026-12-06.
+
+- **Every page of the panel says which computer it is from.** The machine's name is under
+  the logo (on a phone, under the top bar) and at the start of the tab's title, so a
+  panel opened through an SSH tunnel or from your phone is never mistaken for another.
+- **Claude and the panel set a task's importance and deadline.** Say "this one is
+  important" or "this must be done by the 27th" and the task goes up the list; the
+  journal says so. `task_new` and `task_update` take `importance` and `due`, and the
+  task's form in the panel has both. More than 3 important tasks is allowed, but Claude
+  tells you, and the weekly review asks you to choose which stay important.
+- **Your shared notes, the same on all your computers.** `augmented-brain backup setup
+  --shared <address>` gives the shared notes, your profile and the names of your secrets
+  a private repository of their own. Each computer keeps its own spaces, and every
+  backup and every session keep what they share in step, note by note. The same note
+  changed on two computers stops the backup and is named, instead of one writing over
+  the other. See Several computers in Backup and restore.
+- **Over SSH, `augmented-brain panel` prints the tunnel command too.** When the browser
+  does not open (`--no-browser`, a computer with no screen) and you are connected by SSH,
+  it prints the `ssh -N -L …` command to run on your own computer, with the machine's
+  public address when it has one, so the address it gives opens there.
+
 ## 1.3.6
 
 Released 2026-12-03.
