@@ -2165,6 +2165,10 @@ var panelMessages = map[string]msg{
 		en: "Open that address in your browser.",
 		es: "Abre esa dirección en tu navegador.",
 	},
+	"panel.cli.tunnel": {
+		en: "You are connected by SSH: to open it on your own computer, first run this there, and leave it running:\n  %s",
+		es: "Estás conectado por SSH: para abrirlo en tu ordenador, lanza antes esto allí y déjalo abierto:\n  %s",
+	},
 	"panel.cli.own.terminal": {
 		en: "The panel could not open in a browser from here, and its address is not shown here: it is for you, not for the assistant. Run this command in a terminal of your own (not through Claude):\n  augmented-brain panel",
 		es: "Desde aquí el panel no se ha podido abrir en un navegador, y su dirección no se enseña aquí: es para ti, no para el asistente. Lanza este comando en un terminal tuyo (no a través de Claude):\n  augmented-brain panel",

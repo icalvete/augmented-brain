@@ -320,7 +320,8 @@ after 30 minutes without use. The address it prints opens the panel once, within
 minutes; run by Claude, with the browser open, it prints none.
 
 - `--no-browser`: only print the address, do not open the browser. `AB_NO_BROWSER=1` does
-  the same.
+  the same. In an SSH session it also prints the tunnel command that opens the panel from
+  your own computer.
 
 See [The panel](panel.md).
 

@@ -331,7 +331,8 @@ Hoy, con el espacio de esta carpeta. Vuelve en el acto. El panel se para solo de
 lo lanza Claude, con el navegador abierto, no escribe ninguna.
 
 - `--no-browser`: solo escribe la dirección, no abre el navegador. `AB_NO_BROWSER=1` hace
-  lo mismo.
+  lo mismo. En una sesión SSH escribe también el comando del túnel que abre el panel desde
+  tu ordenador.
 
 Lo tienes en [El panel](panel.es.md).
 

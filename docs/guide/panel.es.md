@@ -18,6 +18,11 @@ navegador no puede abrirse (Claude trabajando en segundo plano, un ordenador sin
 pantalla), tampoco escribe la dirección y te pide que lances el comando en una terminal
 tuya.
 
+Si estás conectado a ese ordenador por SSH y el navegador no se abre allí, también
+escribe el comando `ssh -N -L …` que trae el panel a tu ordenador, con la dirección
+pública del ordenador si la tiene. Lánzalo en tu ordenador, déjalo abierto y abre después
+la dirección.
+
 El panel cambia tus notas igual que Claude, con el mismo programa, y se esperan el uno al
 otro: puedes tener los dos abiertos a la vez.
 

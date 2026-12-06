@@ -144,8 +144,8 @@ var cmdHelpMessages = map[string]msg{
 		es: "augmented-brain panel [--no-browser]",
 	},
 	"cmdhelp.panel.options": {
-		en: "--no-browser\tonly print the address, do not open the browser. AB_NO_BROWSER=1 does the same.",
-		es: "--no-browser\tsolo escribe la dirección, no abre el navegador. AB_NO_BROWSER=1 hace lo mismo.",
+		en: "--no-browser\tonly print the address, do not open the browser. AB_NO_BROWSER=1 does the same. In an SSH session it also prints the tunnel command that opens the panel from your own computer.",
+		es: "--no-browser\tsolo escribe la dirección, no abre el navegador. AB_NO_BROWSER=1 hace lo mismo. En una sesión SSH escribe también el comando del túnel que abre el panel desde tu ordenador.",
 	},
 	"cmdhelp.panel.example": {
 		en: "augmented-brain panel",
