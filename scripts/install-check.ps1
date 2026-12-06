@@ -30,6 +30,19 @@ function Check([string]$what, [scriptblock]$test) {
   if ($r) { Ok $what } else { Bad $what }
 }
 
+# Trust a folder in Claude Code's configuration, as its trust dialog does, with the path
+# as written and with forward slashes.
+function Trust([string]$folder) {
+  $dir = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { $env:USERPROFILE }
+  $file = Join-Path $dir '.claude.json'
+  $cfg = if (Test-Path $file) { Get-Content -Raw $file | ConvertFrom-Json } else { [pscustomobject]@{} }
+  if (-not $cfg.PSObject.Properties['projects']) { $cfg | Add-Member -NotePropertyName projects -NotePropertyValue ([pscustomobject]@{}) }
+  foreach ($p in @($folder, ($folder -replace '\\', '/'))) {
+    $cfg.projects | Add-Member -Force -NotePropertyName $p -NotePropertyValue ([pscustomobject]@{ hasTrustDialogAccepted = $true })
+  }
+  [IO.File]::WriteAllText($file, ($cfg | ConvertTo-Json -Depth 50))
+}
+
 try {
   Write-Host "1. build the Windows archive from this checkout"
   $version = '0.0.0-check'
@@ -91,6 +104,9 @@ try {
     $m -and $m.path.TrimEnd('\') -ieq $market -and $theirs -eq $ours
   }
   Check "the plugin comes from the program's folder" { LocalPlugin }
+  # Claude Code checks a project's MCP servers only in a folder the user trusts
+  # ("Not checked (folder not trusted)"): trust it as the dialog would.
+  Trust "$env:USERPROFILE\augmented-brain\trabajo"
   Push-Location "$env:USERPROFILE\augmented-brain\trabajo"
   try {
     $mcp = claude mcp list 2>&1 | Out-String
