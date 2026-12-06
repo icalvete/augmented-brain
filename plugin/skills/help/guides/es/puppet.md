@@ -8,8 +8,8 @@ necesita root, y los programas, instalados una vez en la carpeta de esa persona.
 solo puede hacer una persona, como iniciar sesión, queda para ella, y esta página lo
 recorre.
 
-Es para quien ya usa Puppet. Si no lo usas, el [instalador](install.md) hace lo mismo
-en una máquina tuya, sin root.
+Es para quien ya usa Puppet. Sin él, el mismo servidor se monta a mano: mira
+[En un servidor sin escritorio](server.md).
 
 ## Qué hace el módulo
 

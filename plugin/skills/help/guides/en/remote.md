@@ -84,8 +84,9 @@ sudo loginctl enable-linger your-user-name
 
 macOS and Windows have no linger: there the service starts when you log in.
 
-On a server managed by Puppet, the module turns linger on for you: see
-[On a server managed by Puppet](puppet.md).
+To set up a whole server without a desktop, step by step, see
+[On a server without a desktop](server.md). On a server managed by Puppet, the module
+turns linger on for you: see [On a server managed by Puppet](puppet.md).
 
 ## Keep it safe
 

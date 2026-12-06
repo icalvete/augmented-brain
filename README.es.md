@@ -197,7 +197,7 @@ y en inglés:
   [Copia de seguridad y restauración](https://icalvete.github.io/augmented-brain/guide/backup.es.html),
   [Versiones de la configuración](https://icalvete.github.io/augmented-brain/guide/config-history.es.html),
   [Desde el móvil u otro ordenador](https://icalvete.github.io/augmented-brain/guide/anywhere.es.html),
-  [Acceso remoto](https://icalvete.github.io/augmented-brain/guide/remote.es.html), [En un servidor gestionado con Puppet](https://icalvete.github.io/augmented-brain/guide/puppet.es.html),
+  [Acceso remoto](https://icalvete.github.io/augmented-brain/guide/remote.es.html), [En un servidor sin escritorio](https://icalvete.github.io/augmented-brain/guide/server.es.html), [En un servidor gestionado con Puppet](https://icalvete.github.io/augmented-brain/guide/puppet.es.html),
   [Una sesión por tarea](https://icalvete.github.io/augmented-brain/guide/task-sessions.es.html),
   [Seguir en Codex](https://icalvete.github.io/augmented-brain/guide/codex.es.html),
   [El panel desde otro dispositivo](https://icalvete.github.io/augmented-brain/guide/panel-remote.es.html),

@@ -76,6 +76,8 @@ curl -fsSL https://github.com/icalvete/augmented-brain/releases/latest/download/
 - To work without the app: `cd ~/augmented-brain/work && claude`.
 - The first time you open Claude in a folder, it asks whether you trust it: say yes, or
   augmented brain cannot load your notes.
+- **A server without a desktop?** A VPS or a computer that is always on, worked on from
+  your laptop: see [On a server without a desktop](server.md).
 - **A server managed by Puppet?** A module does the part that needs root and installs
   the program: see [On a server managed by Puppet](puppet.md).
 

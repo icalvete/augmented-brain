@@ -86,8 +86,9 @@ sudo loginctl enable-linger tu-usuario
 
 macOS y Windows no tienen linger: ahí el servicio arranca cuando entras en tu sesión.
 
-En un servidor gestionado con Puppet, el módulo activa el linger por ti: mira
-[En un servidor gestionado con Puppet](puppet.es.md).
+Para montar paso a paso un servidor entero sin escritorio, mira
+[En un servidor sin escritorio](server.es.md). En un servidor gestionado con Puppet, el
+módulo activa el linger por ti: mira [En un servidor gestionado con Puppet](puppet.es.md).
 
 ## Mantenlo seguro
 

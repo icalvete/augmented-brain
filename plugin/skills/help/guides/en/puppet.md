@@ -7,8 +7,8 @@ prepares a Linux machine without a desktop (a server, a VPS) for one person: wha
 root, and the programs, installed once in that person's home. What only a person can do,
 like signing in, is left to them, and this page goes through it.
 
-It is for people who already use Puppet. If you do not, the [installer](install.md) does
-the same on a machine of your own, without root.
+It is for people who already use Puppet. Without it, the same server is set up by hand:
+see [On a server without a desktop](server.md).
 
 ## What the module does
 
