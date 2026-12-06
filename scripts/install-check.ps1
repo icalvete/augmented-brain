@@ -92,7 +92,12 @@ try {
   }
   Check "the plugin comes from the program's folder" { LocalPlugin }
   Push-Location "$env:USERPROFILE\augmented-brain\trabajo"
-  try { Check "its MCP server connects" { (claude mcp list 2>&1 | Out-String) -match 'plugin:brain:augmented-brain: .*Connected' } } finally { Pop-Location }
+  try {
+    $mcp = claude mcp list 2>&1 | Out-String
+    Check "its MCP server connects" { $mcp -match 'plugin:brain:augmented-brain: .*Connected' }
+    # On a failure, show what Claude said: the line alone says nothing about why.
+    if ($mcp -notmatch 'plugin:brain:augmented-brain: .*Connected') { Write-Host ($mcp -replace '(?m)^', '    | ') }
+  } finally { Pop-Location }
   $scratch = Join-Path $Tmp 'scratch'
   New-Item -ItemType Directory -Path $scratch | Out-Null
   Push-Location $scratch
