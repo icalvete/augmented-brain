@@ -662,6 +662,9 @@ mismo vale para un repositorio bare dado con `--folder`. Mira
   traída de otro ordenador) no se duplica: si Claude tiene una con el nombre que le da
   `session start`, en su carpeta, esa pasa a ser la sesión de la tarea, fijada, y no se
   abre otra. Si Claude la había parado, vuelve como en el punto anterior.
+- Una tarea aparcada o en algún día vuelve a la fase que tenía antes (la última que
+  nombra su diario), y la orden lo dice: una tarea con su sesión abierta se está
+  trabajando, y aparcarla otra vez cierra la sesión. Una tarea cerrada se rechaza.
 - En un sistema donde las sesiones de tarea aún no funcionan, lo dice antes de crear nada.
 - La sesión se cierra con `session stop` o al reiniciar el ordenador. Las sesiones no
   vuelven solas tras un reinicio: pídelas otra vez.

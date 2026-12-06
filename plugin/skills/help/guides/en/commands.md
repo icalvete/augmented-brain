@@ -645,6 +645,10 @@ repository given with `--folder`. See
   brought from another computer) is not doubled: if Claude has one with the name
   `session start` gives it, in its folder, that one becomes the task's session, pinned,
   and no second one opens. If Claude had stopped it, it comes back as above.
+- A task that is parked or put off to someday goes back to the phase it had before
+  (the last one its journal names), and the command says so: a task with its session
+  open is being worked on, and parking it again closes the session. A closed task is
+  refused.
 - On a system where task sessions do not run yet, it says so before it makes anything.
 - The session closes with `session stop`, or when the computer restarts. Sessions are
   not brought back after a reboot: ask for them again.

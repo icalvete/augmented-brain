@@ -23,6 +23,14 @@ var launchMessages = map[string]msg{
 		en: "The session \"%s\" of %s was already open, in %s, started outside augmented brain: it is now the task's own session, pinned, and no second one was opened.\nTo close it: augmented-brain session stop %s",
 		es: "La sesión «%s» de %s ya estaba abierta, en %s, lanzada fuera de augmented brain: ahora es la sesión de la tarea, fijada, y no se ha abierto otra.\nPara cerrarla: augmented-brain session stop %s",
 	},
+	"session.resumed": {
+		en: "%s was parked: it goes back to %s, so that parking it again closes this session.",
+		es: "%s estaba aparcada: vuelve a %s, para que aparcarla otra vez cierre esta sesión.",
+	},
+	"session.closedtask": {
+		en: "%s is closed: nothing to open a session for. To work on it again, reopen it first.",
+		es: "%s está cerrada: no hay para qué abrirle una sesión. Para volver a trabajarla, reábrela antes.",
+	},
 	"session.woken": {
 		en: "Brought back the session \"%s\" of %s, in %s, with its whole conversation: Claude had stopped it. It is connected again in Claude Desktop and claude.ai.\nTo close it: augmented-brain session stop %s",
 		es: "Recuperada la sesión «%s» de %s, en %s, con toda su conversación: Claude la había parado. Vuelve a estar conectada en Claude Desktop y claude.ai.\nPara cerrarla: augmented-brain session stop %s",

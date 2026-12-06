@@ -10,8 +10,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/icalvete/augmented-brain/internal/backup"
 	"github.com/icalvete/augmented-brain/internal/brain"
 	"github.com/icalvete/augmented-brain/internal/config"
+	"github.com/icalvete/augmented-brain/internal/filelock"
 	"github.com/icalvete/augmented-brain/internal/i18n"
 	"github.com/icalvete/augmented-brain/internal/mcpserver"
 	"github.com/icalvete/augmented-brain/internal/paths"
@@ -190,6 +192,11 @@ func cmdSession(args []string, out, errOut io.Writer) int {
 		fmt.Fprintln(errOut, i18n.T(l, "session.notask", id, s.Name))
 		return 1
 	}
+	// A closed task's session would have nothing left to close it.
+	if task.Header.Status == "closed" {
+		fmt.Fprintln(errOut, i18n.T(l, "session.closedtask", id))
+		return 1
+	}
 	set, err := remote.LoadSettings(c, host)
 	if err != nil {
 		fmt.Fprintln(errOut, err)
@@ -208,11 +215,25 @@ func cmdSession(args []string, out, errOut io.Writer) int {
 	name := set.NamePrefix + " · " + task.Header.Title
 	shared := len(s.WorkFolders) > 0 && *folder == "" && len(task.Header.Repos) == 0
 	launch := remote.Launch{Task: id, Name: name, Folder: dir, Shared: shared, Model: *model}
+	// A parked task whose session is open again is being worked on: it goes back to
+	// the phase it had, so parking it again closes the session. Left parked, nothing
+	// closed it (6-dic: two such sessions on celaeno).
+	resume := func() {
+		phase, err := resumeTask(c, s, id)
+		if err != nil {
+			fmt.Fprintln(errOut, err)
+			return
+		}
+		if phase != "" {
+			fmt.Fprintln(out, i18n.T(l, "session.resumed", id, i18n.T(l, "panel.status."+phase)))
+		}
+	}
 	// A session of the task that Claude has and augmented brain does not (started by
 	// hand) becomes the task's own, rather than get a second one beside it. A retired
 	// one comes back below.
 	if adopted, running, err := sys.Adopt(c.Dir, launch); err == nil && adopted != "" && running {
 		fmt.Fprintln(out, i18n.T(l, "session.adopted", name, id, tilde(dir), id))
+		resume()
 		return 0
 	}
 	// A session Claude stopped comes back with its conversation; only when it cannot,
@@ -223,6 +244,7 @@ func cmdSession(args []string, out, errOut io.Writer) int {
 		if *model != "" {
 			fmt.Fprintln(out, i18n.T(l, "session.woken.model", *model, id))
 		}
+		resume()
 		return 0
 	}
 	if err == nil {
@@ -240,6 +262,7 @@ func cmdSession(args []string, out, errOut io.Writer) int {
 			return 1
 		case errors.Is(err, remote.ErrRunning):
 			fmt.Fprintln(errOut, i18n.T(l, "session.running", id, id))
+			resume()
 			return 1
 		case errors.Is(err, remote.ErrLoggedOut):
 			fmt.Fprintln(errOut, i18n.T(l, "session.loggedout", id))
@@ -257,7 +280,23 @@ func cmdSession(args []string, out, errOut io.Writer) int {
 		return sessionErr(l, err, errOut)
 	}
 	fmt.Fprintln(out, i18n.T(l, "session.started", name, id, tilde(dir), id))
+	resume()
 	return 0
+}
+
+// resumeTask takes a parked task up again (brain.Resume) under the notes lock, on the
+// notes as they are now: the session's start may have taken a minute.
+func resumeTask(c *config.Config, s *config.Space, id string) (string, error) {
+	unlock, err := filelock.Lock(filepath.Join(c.Dir, backup.NotesLock))
+	if err != nil {
+		return "", err
+	}
+	defer unlock()
+	b, err := brain.Open(c, s)
+	if err != nil {
+		return "", err
+	}
+	return b.Resume(id)
 }
 
 // sessionFolder is the folder a task's session opens in: the one --folder gives, or
