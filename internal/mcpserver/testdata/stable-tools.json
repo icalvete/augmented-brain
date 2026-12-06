@@ -119,7 +119,9 @@
   "task_new": [
     "area: string",
     "done_when: string",
+    "due: string",
     "goal: string",
+    "importance: string",
     "parent: string",
     "required title",
     "summary: string",
@@ -157,7 +159,9 @@
   ],
   "task_update": [
     "area: string",
+    "due: string",
     "id: string",
+    "importance: string",
     "next: string",
     "parent: string",
     "reopen: string",

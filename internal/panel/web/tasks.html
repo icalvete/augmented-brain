@@ -28,6 +28,8 @@
     <label>{{t "f.title"}} <input name="title" required maxlength="200" value="{{$.Val "/task/new" "title" ""}}"></label>
     <label>{{t "f.summary"}} <input name="summary" maxlength="500" value="{{$.Val "/task/new" "summary" ""}}"></label>
     <label>{{t "f.area"}} <select name="area">{{range .Areas}}<option value="{{.Value}}"{{if $.On "/task/new" "area" .Value .Selected}} selected{{end}}>{{.Label}}</option>{{end}}</select></label>
+    <label>{{t "f.importance"}} <select name="importance"><option value="">{{t "importance.normal"}}</option><option value="high"{{if $.On "/task/new" "importance" "high" false}} selected{{end}}>{{t "high"}}</option></select></label>
+    <label>{{t "deadline"}} <input type="date" name="due" value="{{$.Val "/task/new" "due" ""}}"></label>
     {{template "ferr" ($.FormErr "/task/new")}}
     <button type="submit">{{t "task.open"}}</button>
   </form>

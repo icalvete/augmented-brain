@@ -139,6 +139,26 @@ var noteMessages = map[string]msg{
 		en: "Area changed to its parent's: %s → %s",
 		es: "Área cambiada a la de su madre: %s → %s",
 	},
+	"note.importance.high": {
+		en: "Marked as important",
+		es: "Marcada como importante",
+	},
+	"note.importance.normal": {
+		en: "No longer marked as important",
+		es: "Ya no está marcada como importante",
+	},
+	"note.due.set": {
+		en: "Deadline: %s",
+		es: "Plazo: %s",
+	},
+	"note.due.moved": {
+		en: "Deadline moved: %s → %s",
+		es: "Plazo movido: %s → %s",
+	},
+	"note.due.removed": {
+		en: "Deadline taken out: %s",
+		es: "Plazo quitado: %s",
+	},
 	"note.watch.dropped": {
 		en: "Watch date taken out: %s · %s",
 		es: "Fecha para revisar quitada: %s · %s",

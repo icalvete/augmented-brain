@@ -231,6 +231,8 @@ func (s *Server) task(v *view, r *http.Request) (string, page, error) {
 	if len(essentials) > cut {
 		essentials, rest = essentials[:cut], essentials[cut:]
 	}
+	high := h.High()
+	due, _ := h.DueDate()
 	p := v.frame("tasks", h.Title)
 	p.D = struct {
 		H                    memory.Header
@@ -245,8 +247,14 @@ func (s *Server) task(v *view, r *http.Request) (string, page, error) {
 		MissingRepos         []string
 		Essentials, Sections []bodySection
 		PersonID, Stamp      string
+		// High and Due say the task's importance and deadline as augmented brain reads
+		// them; Importance is the form's choice, Due again its date field.
+		High       bool
+		Due        string
+		Importance []option
 	}{h, n.Body, v.status(h.Status), v.areaTitle(h.Area), v.steps(done, len(steps)), v.areaOptions(h.Area), ph, h.Watch,
-		steps, kids, parent, live, live && h.Parent == "", v.b.MissingRepos(n), essentials, rest, v.personLink(h.WaitingOn), v.stampOf(h.ID)}
+		steps, kids, parent, live, live && h.Parent == "", v.b.MissingRepos(n), essentials, rest, v.personLink(h.WaitingOn), v.stampOf(h.ID),
+		high, due, []option{{"", v.t("importance.normal"), !high}, {memory.HighImportance, v.t("high"), high}}}
 	return "task", p, nil
 }
 
@@ -257,7 +265,7 @@ func (s *Server) taskNew(v *view, r *http.Request) (string, error) {
 		return "", err
 	}
 	n, err := v.b.NewTask(brain.NewTaskInput{Title: field(r, "title"), Summary: field(r, "summary"),
-		Area: field(r, "area"), Parent: field(r, "parent")})
+		Area: field(r, "area"), Parent: field(r, "parent"), Importance: field(r, "importance"), Due: field(r, "due")})
 	if err != nil {
 		return "", err
 	}
@@ -291,6 +299,8 @@ var textFields = []textField{
 	{"next", "next", func(in *brain.UpdateInput, v string) { in.Next = v }},
 	{"summary", "", func(in *brain.UpdateInput, v string) { in.Summary = v }},
 	{"area", "", func(in *brain.UpdateInput, v string) { in.Area = v }},
+	{"importance", "", func(in *brain.UpdateInput, v string) { in.Importance = v }},
+	{"due", "", func(in *brain.UpdateInput, v string) { in.Due = v }},
 }
 
 func (s *Server) taskUpdate(v *view, r *http.Request) (string, error) {

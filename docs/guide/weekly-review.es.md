@@ -15,8 +15,10 @@ tareas paradas se amontonan sin que nadie lo note.
   captura pasa a tarea, va a un área o al conocimiento, o se descarta.
 - **Las tareas sin tocar desde hace 14 días o más.** Cada una sigue como está, pasa a
   algún día o se cierra.
-- **Las fechas que vencen la semana que viene**: fechas para revisar de las tareas y
-  recordatorios del buzón.
+- **Las fechas que vencen la semana que viene**: fechas para revisar de las tareas, sus
+  plazos y recordatorios del buzón. Las que ya pasaron, primero.
+- **Las tareas importantes, si hay más de 3.** Una marca que tienen todas no dice nada:
+  eliges cuáles siguen siendo importantes, y el resto pierde la marca.
 
 ## Cuándo sale
 
@@ -34,7 +36,8 @@ del buzón las capturas procesadas.
 
 El panel tiene una página **Revisión semanal**. Cada captura tiene sus botones: tarea,
 referencia, lección o descartarla. Cada tarea sin tocar sigue, o pasa a algún día (o la
-abres para cerrarla). Llevar una captura a un área no está entre los botones: eso se lo
+abres para cerrarla). Con más de 3 tareas importantes, cada una tiene un botón para
+quitarle la marca. Llevar una captura a un área no está entre los botones: eso se lo
 pides a Claude. Lo que decides se va apuntando, en un borrador en este ordenador,
 así que puedes irte y volver. Al terminar, todo queda escrito en el registro de la
 revisión.

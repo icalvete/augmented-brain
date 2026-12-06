@@ -44,6 +44,11 @@ func (s *Server) review(v *view, _ *http.Request) (string, page, error) {
 		}
 		stale = append(stale, row)
 	}
+	var high []taskRow
+	for _, it := range r.High {
+		high = append(high, taskRow{ID: it.ID, Title: it.Title, Status: it.Status, StatusLabel: v.status(it.Status),
+			WaitingOn: it.WaitingOn, Next: it.Next, PersonID: v.personLink(it.WaitingOn), High: true, Due: it.Due})
+	}
 	var rem []todayReminder
 	for _, x := range r.Reminders {
 		title := ""
@@ -61,7 +66,9 @@ func (s *Server) review(v *view, _ *http.Request) (string, page, error) {
 		Stale       []taskRow
 		Reminders   []todayReminder
 		Areas       []option
-	}{r.Last, v.draft(), due, days, r.Inbox, stale, rem, v.areaOptions("")}
+		High        []taskRow
+		MaxHigh     int
+	}{r.Last, v.draft(), due, days, r.Inbox, stale, rem, v.areaOptions(""), high, brain.MaxHigh}
 	return "review", p, nil
 }
 
@@ -146,6 +153,11 @@ func (s *Server) reviewTask(v *view, r *http.Request) (string, error) {
 			return "", err
 		}
 		line = v.t("review.line.someday", n.Header.Title)
+	case "normal":
+		if _, err := v.b.Update(brain.UpdateInput{ID: id, Importance: brain.NormalImportance}); err != nil {
+			return "", err
+		}
+		line = v.t("review.line.normal", n.Header.Title)
 	default:
 		return "", errors.New(v.t("err.required", v.t("f.as")))
 	}

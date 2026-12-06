@@ -382,8 +382,9 @@ The same holds for `(from <space>)` at the end of a journal entry.
 ## Reviews
 
 The weekly review goes through the inbox (each capture becomes a task, goes to an area or
-knowledge, or is dropped), the live tasks untouched for 14 days or more, and the dates due
-in the coming week. Processed captures leave the inbox, and the review is kept as
+knowledge, or is dropped), the live tasks untouched for 14 days or more, the dates and
+deadlines due in the coming week or already past, and the `high` tasks when there are
+more than 3. Processed captures leave the inbox, and the review is kept as
 `reviews/review-<date>.md` (`type: review`), with what was decided as its body and the
 first line as its summary; the captures it took out of the inbox follow, as dated lines
 under a heading of their own. The review is saved first: one that cannot be saved takes
@@ -444,8 +445,8 @@ An optional header field can come in without a new version when the program lear
 read it before any program writes it: one release reads it (and treats a value it does
 not know as missing), and only when the last two releases read it does a later one
 write it. Readers of every release covered by the promise then know the field, and
-nothing is left out. `importance` and `due` came in this way: read from the release
-after 1.1.3, written from a later one.
+nothing is left out. `importance` and `due` came in this way: read from 1.1.4,
+written from the release after 1.3.6.
 
 Every note is replaced in one step: written to a temporary file next to it
 (`<name>.<digits>.tmp`), synced to the disk, renamed over the note, and its folder

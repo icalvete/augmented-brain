@@ -15,7 +15,10 @@ tasks pile up in silence.
   dropped.
 - **Tasks untouched for 14 days or more.** Each one goes on as it is, goes to someday, or
   is closed.
-- **The dates due in the coming week**: watch dates of tasks and inbox reminders.
+- **The dates due in the coming week**: watch dates of tasks, their deadlines and inbox
+  reminders. Those already past come first.
+- **The important tasks, when there are more than 3.** A mark every task has says
+  nothing: you choose which stay important, and the rest lose the mark.
 
 ## When it comes up
 
@@ -33,7 +36,8 @@ and takes the processed captures out of the inbox.
 
 The panel has a **Weekly review** page. Each capture has its buttons: a task, a
 reference, a lesson, or drop it. Each untouched task goes on, or goes to some day (or you
-open it to close it). Sending a capture to an area is not one of the buttons: ask Claude
+open it to close it). With more than 3 important tasks, each has a button to take its
+mark away. Sending a capture to an area is not one of the buttons: ask Claude
 for that. What you decide is noted as you go, in a draft on this computer,
 so you can leave and come back. When you finish, it is all written in the review's
 record.

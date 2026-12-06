@@ -405,6 +405,9 @@ type Review struct {
 	Inbox     []InboxEntry
 	Stale     []Item // live tasks untouched for StaleDays or more
 	Reminders []Reminder
+	// High are the important tasks when there are more than MaxHigh, to choose which
+	// stay important; empty when there are MaxHigh or fewer.
+	High []Item
 }
 
 // LastReview returns the date of the most recent review, or "".
@@ -423,7 +426,7 @@ func (b *Brain) LastReview() string {
 // there is nothing to go through.
 func (b *Brain) ReviewDue() (bool, int) {
 	r := b.Review()
-	if len(r.Inbox) == 0 && len(r.Stale) == 0 {
+	if len(r.Inbox) == 0 && len(r.Stale) == 0 && len(r.High) == 0 {
 		return false, 0
 	}
 	since := r.Last
@@ -458,6 +461,12 @@ func (b *Brain) Review() Review {
 		if days, ok := memory.DaysBetween(n.Header.Updated, today); ok && days >= StaleDays {
 			r.Stale = append(r.Stale, it)
 		}
+		if it.High {
+			r.High = append(r.High, it)
+		}
+	}
+	if len(r.High) <= MaxHigh {
+		r.High = nil
 	}
 	return r
 }

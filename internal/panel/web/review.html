@@ -39,6 +39,18 @@
 </li>{{end}}
 </ul>{{else}}<p class="empty">{{t "review.stale.none"}}</p>{{end}}
 
+{{if .High}}<h2>{{tf "review.high" .MaxHigh}} <span class="hint">· {{len .High}}</span></h2>
+<p class="hint">{{tf "review.high.hint" .MaxHigh}}</p>
+<ul class="cards">
+{{range .High}}<li class="card">
+  <a class="title" href="{{$.Base}}/task?s={{$.Space}}&amp;id={{.ID}}">{{.Title}}</a>
+  <div class="meta"><span class="badge s-{{.Status}}">{{.StatusLabel}}</span><span class="badge">{{t "high"}}</span>{{if .Due}}<span class="badge warn">{{tf "due" (day .Due)}}</span>{{end}}</div>
+  <div class="actions">
+    <form method="post" action="{{$.Base}}/review/task" class="inline">{{template "fields" (fields $ "id" .ID "as" "normal")}}<button type="submit" class="small">{{t "review.normal"}}</button></form>
+  </div>
+</li>{{end}}
+</ul>{{end}}
+
 {{if .Reminders}}<h2>{{t "today.reminders"}}</h2><ul class="plain">
 {{range .Reminders}}<li>{{days .Days}} · {{if .Deadline}}{{t "deadline"}}: {{end}}{{inline .What}}{{if .TaskID}} · <a href="{{$.Base}}/task?s={{$.Space}}&amp;id={{.TaskID}}">{{.TaskTitle}}</a>{{end}}</li>{{end}}
 </ul>{{end}}

@@ -832,6 +832,30 @@ var panelMessages = map[string]msg{
 		en: "due %s",
 		es: "plazo %s",
 	},
+	"panel.f.importance": {
+		en: "Importance",
+		es: "Importancia",
+	},
+	"panel.importance.normal": {
+		en: "normal",
+		es: "normal",
+	},
+	"panel.review.high": {
+		en: "More than %d important tasks",
+		es: "Más de %d tareas importantes",
+	},
+	"panel.review.high.hint": {
+		en: "A mark every task has says nothing. Choose at most %d to stay important, and take the mark from the rest.",
+		es: "Una marca que tienen todas no dice nada. Elige como mucho %d que sigan siendo importantes y quita la marca al resto.",
+	},
+	"panel.review.normal": {
+		en: "No longer important",
+		es: "Ya no es importante",
+	},
+	"panel.review.line.normal": {
+		en: "%s → no longer important",
+		es: "%s → ya no es importante",
+	},
 	"panel.deadline": {
 		en: "Deadline",
 		es: "Plazo",
@@ -1553,8 +1577,8 @@ var panelMessages = map[string]msg{
 		es: "Cambiar estado, siguiente paso…",
 	},
 	"panel.task.edit.hint": {
-		en: "Only what you change here is saved; what changed elsewhere in the meantime stays. A change of status goes into the journal. Empty the summary or choose no area to remove them. \"Waits on\" and \"Next step\" cannot be empty: me means you, and nobody means no one.",
-		es: "Solo se guarda lo que cambies aquí; lo que haya cambiado en otro sitio mientras tanto se queda. Un cambio de estado queda en el diario. Vacía el resumen o elige ninguna área para quitarlos. \"Espera a\" y \"Siguiente paso\" no pueden quedar vacíos: me eres tú, y nobody, nadie.",
+		en: "Only what you change here is saved; what changed elsewhere in the meantime stays. A change of status goes into the journal. Empty the summary or choose no area to remove them; empty the deadline to take it out. \"Waits on\" and \"Next step\" cannot be empty: me means you, and nobody means no one.",
+		es: "Solo se guarda lo que cambies aquí; lo que haya cambiado en otro sitio mientras tanto se queda. Un cambio de estado queda en el diario. Vacía el resumen o elige ninguna área para quitarlos; vacía el plazo para quitarlo. \"Espera a\" y \"Siguiente paso\" no pueden quedar vacíos: me eres tú, y nobody, nadie.",
 	},
 	"panel.you": {
 		en: "you",
