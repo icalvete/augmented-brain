@@ -125,7 +125,8 @@ worktree and all. The Claude app on a phone may keep showing it, offline, until 
 archive it there.
 Closing the task does the same, once the session has finished its answer. Parking it or
 sending it to someday does too, but leaves its worktrees: the task goes on later, and
-`session start` opens a new session for it. Moving it to validation keeps the session:
+`session start` opens a new session for it and takes it back to the phase it had, so
+that parking it again closes that session too. Moving it to validation keeps the session:
 the proof is run there with you, and if it fails the task goes back to execution in the
 same conversation. A session also ends when the computer
 restarts, and does not come back by itself: ask for it again.

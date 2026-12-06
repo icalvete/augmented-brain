@@ -129,7 +129,8 @@ worktree. La app de Claude del móvil puede seguir enseñándola, desconectada, 
 archives allí. Cerrar la
 tarea hace lo mismo, cuando la sesión termina su respuesta. Aparcarla o mandarla a
 algún día, también, pero deja sus worktrees: la tarea sigue más adelante, y
-`session start` le abre una sesión nueva. Pasarla a validación deja la sesión viva: la
+`session start` le abre una sesión nueva y la devuelve a la fase que tenía, para que
+aparcarla otra vez cierre también esa sesión. Pasarla a validación deja la sesión viva: la
 prueba se hace ahí contigo, y si falla la tarea vuelve a ejecución en la misma
 conversación. Una sesión también termina al reiniciar el
 ordenador, y no vuelve sola: pídela otra vez.

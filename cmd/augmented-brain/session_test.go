@@ -350,3 +350,82 @@ func TestSessionStartAdoptsSessionStartedByHand(t *testing.T) {
 		t.Error("the adopted session is not on record")
 	}
 }
+
+// A parked task whose session is opened again goes back to the phase it had, so
+// parking it again closes the session; left parked, nothing closed it (6-dic: two
+// such sessions on celaeno).
+func TestSessionStartResumesParkedTask(t *testing.T) {
+	h, cfg := home(t)
+	useFakeSystem(t, h, "linux")
+	work := filepath.Join(h, "augmented-brain", "trabajo")
+	t.Chdir(work)
+	c, err := config.Load(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := brain.Open(c, c.Spaces["trabajo"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	n, err := b.NewTask(brain.NewTaskInput{Title: "Site"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := b.Update(brain.UpdateInput{ID: n.Header.ID, Status: "plan"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := b.Park(brain.ParkInput{ID: n.Header.ID, Next: "later"}); err != nil {
+		t.Fatal(err)
+	}
+	folder := c.Spaces["trabajo"].WorkFolders[0]
+	fake := remoteSystem
+	remoteSystem = func() (remote.System, error) {
+		s, err := fake()
+		run := s.Run
+		s.Run = func(name string, args ...string) (string, error) {
+			if len(args) > 0 && args[0] == "agents" {
+				data, _ := json.Marshal([]map[string]any{{"id": "hand1234", "pid": 7, "kind": "background", "status": "idle", "name": "box · Site", "cwd": folder}})
+				return string(data), nil
+			}
+			return run(name, args...)
+		}
+		return s, err
+	}
+	var out, errOut bytes.Buffer
+	if code := run([]string{"session", "start", n.Header.ID}, nil, &out, &errOut); code != 0 || !strings.Contains(out.String(), "estaba aparcada: vuelve a plan") {
+		t.Fatalf("start: %d\n%s%s", code, out.String(), errOut.String())
+	}
+	b, _ = brain.Open(c, c.Spaces["trabajo"])
+	if got, _ := b.Task(n.Header.ID); got.Header.Status != "plan" {
+		t.Errorf("status after session start: %s", got.Header.Status)
+	}
+}
+
+// A closed task gets no session: nothing would close it.
+func TestSessionStartRefusesClosedTask(t *testing.T) {
+	h, cfg := home(t)
+	calls := useFakeSystem(t, h, "linux")
+	t.Chdir(filepath.Join(h, "augmented-brain", "trabajo"))
+	c, err := config.Load(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := brain.Open(c, c.Spaces["trabajo"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	n, err := b.NewTask(brain.NewTaskInput{Title: "Site"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := b.Close(n.Header.ID, "done"); err != nil {
+		t.Fatal(err)
+	}
+	var out, errOut bytes.Buffer
+	if code := run([]string{"session", "start", n.Header.ID}, nil, &out, &errOut); code != 1 || !strings.Contains(errOut.String(), "está cerrada") {
+		t.Fatalf("start: %d\n%s%s", code, out.String(), errOut.String())
+	}
+	if all := strings.Join(*calls, "\n"); strings.Contains(all, "claude") {
+		t.Errorf("claude was asked:\n%s", all)
+	}
+}

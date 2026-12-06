@@ -6,3 +6,6 @@
   sesión de la tarea con el mismo nombre y en la misma carpeta (lanzada con `claude
   --bg`, o traída de otro ordenador), esa pasa a ser la sesión de la tarea y queda
   fijada, en vez de abrirse otra al lado.
+- **`session start` sobre una tarea aparcada la retoma.** La tarea vuelve a la fase que
+  tenía antes de aparcarla, así que aparcarla otra vez cierra su sesión. Antes la tarea
+  seguía aparcada con una sesión abierta que nada cerraba.
