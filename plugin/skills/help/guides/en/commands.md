@@ -635,7 +635,8 @@ repository given with `--folder`. See
 - The session is pinned in `claude agents`, as its pin toggle does: Claude stops a
   background session left unused for 8 hours, but not a pinned one, so a task's
   session stays connected in claude.ai while the task waits. `session stop` takes the
-  pin out; your own pins stay.
+  pin out; your own pins stay. Pins of sessions Claude no longer has at all go when a
+  session starts.
 - If Claude stopped the task's session anyway (when its background service restarts,
   or one opened by an earlier version and left unused for hours), `session start` brings it back,
   with its whole conversation and no new first message. Only if Claude refuses does a

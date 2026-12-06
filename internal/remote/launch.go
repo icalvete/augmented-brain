@@ -542,9 +542,11 @@ func (s System) Start(c *config.Config, set Settings, l Launch, first string) er
 	release() // on record: a second start finds it from here on
 
 	if err := s.firstTurn(claude, id, c.Dir, l.Task, since); err != nil {
+		s.pruneDeadPins(claude) // the last session's, if Claude forgot it
 		return err
 	}
 	_ = s.pin(id) // so Claude does not retire it (pins.go)
+	s.pruneDeadPins(claude)
 	if hadOld && old.ID != id {
 		// A failed one still runs: it is stopped first.
 		_, _ = s.Run(claude, "stop", old.ID)

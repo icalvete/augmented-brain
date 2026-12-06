@@ -653,7 +653,8 @@ mismo vale para un repositorio bare dado con `--folder`. Mira
 - La sesión queda fijada en `claude agents`, como hace su botón de fijar: Claude para
   una sesión en segundo plano que lleva 8 horas sin uso, pero no una fijada, así que la
   sesión de una tarea sigue conectada en claude.ai mientras la tarea espera. `session
-  stop` la quita de las fijadas; las que fijaste tú se quedan.
+  stop` la quita de las fijadas; las que fijaste tú se quedan. Las fijadas de sesiones
+  que Claude ya no tiene se quitan al abrir una sesión.
 - Si Claude paró la sesión de la tarea de todas formas (al reiniciarse su servicio en
   segundo plano, o una abierta por una versión anterior que llevaba horas sin uso), `session start` la trae de
   vuelta, con toda su conversación y sin un primer mensaje nuevo. Solo si Claude se niega

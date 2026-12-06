@@ -13,3 +13,5 @@
   tiene la última sesión de la tarea pero su conversación sigue en el ordenador,
   `session start` la vuelve a abrir con esa conversación, en vez de una sesión nueva que
   no sabe nada de lo hecho.
+- **Se quitan las fijadas de sesiones que Claude ya no tiene.** Una sesión de tarea cuyo
+  proceso desaparecía dejaba su fijada; ahora abrir una sesión las quita.
