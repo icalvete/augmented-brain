@@ -22,13 +22,14 @@ type Unknown struct {
 	Near string // a known setting it looks like a misspelling of, or ""
 }
 
-// UnknownSettings lists the settings of guard.toml and session.toml in cfgDir that this
+// UnknownSettings lists the settings of guard.toml, session.toml and shared.toml in cfgDir that this
 // program does not know, file by file, in the order they are written. A missing file
 // or one that cannot be read gives nothing here: LoadGuard and LoadSession report that.
 func UnknownSettings(cfgDir string) []Unknown {
 	var out []Unknown
 	out = append(out, unknownIn(cfgDir, GuardFile, &Guard{})...)
 	out = append(out, unknownIn(cfgDir, SessionFile, &Session{})...)
+	out = append(out, unknownIn(cfgDir, SharedFile, &Shared{})...)
 	return out
 }
 
