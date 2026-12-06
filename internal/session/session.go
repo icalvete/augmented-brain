@@ -813,6 +813,17 @@ func BackupCutShortNote(lang, space string, when time.Time) string {
 		space, when.Format("2006-01-02 15:04"), FirstAnswerLine(lang))
 }
 
+// SharedFailedNote tells the assistant that the shared notes could not be kept in step
+// with their repository the last time it was tried.
+func SharedFailedNote(lang string, when time.Time, reason string) string {
+	if i := strings.IndexAny(reason, "\r\n"); i >= 0 {
+		reason = reason[:i]
+	}
+	reason = shorten(reason, 240)
+	return fmt.Sprintf("\nThe shared notes (shared rules and knowledge, the profile and the names of the secrets) could not be kept in step with their repository at %s: %s. This session loaded the ones on this computer, which may lack what the user's other computers saved. %stell them, and offer to look into it (running `augmented-brain backup` shows the problem).\n",
+		when.Format("2006-01-02 15:04"), reason, FirstAnswerLine(lang))
+}
+
 // BackupBehindNote tells the assistant that the space's last good backup is days old
 // and the notes changed since: the automatic backup is not running.
 func BackupBehindNote(lang, space string, when time.Time) string {

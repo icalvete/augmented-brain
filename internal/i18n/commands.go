@@ -230,6 +230,14 @@ var commandMessages = map[string]msg{
 		en: "Space %s will back up to %s. Run `augmented-brain backup` to make the first copy.",
 		es: "El espacio %s hará sus copias en %s. Lanza `augmented-brain backup` para hacer la primera.",
 	},
+	"backup.shared.setup": {
+		en: "Your shared notes, your profile and the names of your secrets will be kept in step through %s. Run `augmented-brain backup` to make the first copy, or to join what is already there.",
+		es: "Tus notas compartidas, tu perfil y los nombres de tus secretos se mantendrán al día a través de %s. Lanza `augmented-brain backup` para hacer la primera copia, o para unirte a lo que ya hay allí.",
+	},
+	"backup.shared.name": {
+		en: "shared notes",
+		es: "notas compartidas",
+	},
 	"backup.saved": {
 		en: "✓ %s: changes saved and pushed to %s",
 		es: "✓ %s: cambios guardados y subidos a %s",
@@ -599,8 +607,8 @@ Uso:
 		es: "%s no es de ningún espacio (espacios: %s); abre el asistente dentro de la carpeta de trabajo de un espacio, o lanza `augmented-brain space add`",
 	},
 	"usage.backup.setup": {
-		en: "usage: augmented-brain backup setup <url of a private git repository>",
-		es: "uso: augmented-brain backup setup <url de un repositorio git privado>",
+		en: "usage: augmented-brain backup setup [--shared] <url of a private git repository>",
+		es: "uso: augmented-brain backup setup [--shared] <url de un repositorio git privado>",
 	},
 	"usage.restore": {
 		en: "usage: augmented-brain restore <url of the space's backup> [--memory dir] [--work dir]",
