@@ -54,7 +54,7 @@ func TestMachineFile(t *testing.T) {
 func TestMachineNames(t *testing.T) {
 	for name, ok := range map[string]bool{
 		"box": true, "box-win": true, "a": true, "pc2": true, strings.Repeat("a", 30): true,
-		"": false, "-a": false, "a-": false, "Hastur": false, "a b": false, "ñu": false, strings.Repeat("a", 31): false, "a.b": false,
+		"": false, "-a": false, "a-": false, "Box": false, "a b": false, "ñu": false, strings.Repeat("a", 31): false, "a.b": false,
 	} {
 		if ValidMachineName(name) != ok {
 			t.Errorf("ValidMachineName(%q) = %v", name, !ok)
