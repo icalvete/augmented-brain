@@ -222,6 +222,10 @@ var doctorMessages = map[string]msg{
 		en: "Codex",
 		es: "Codex",
 	},
+	"doctor.part.admin": {
+		en: "the administrator on Windows",
+		es: "el administrador en Windows",
+	},
 	"doctor.part.remote": {
 		en: "remote access",
 		es: "el acceso remoto",
@@ -325,6 +329,22 @@ var doctorMessages = map[string]msg{
 	"doctor.rootask": {
 		en: "guard: root on %s asks you, until %s UTC (root_ask)",
 		es: "guardia: root en %s te pregunta, hasta el %s UTC (root_ask)",
+	},
+	"doctor.elevated": {
+		en: "guard: augmented brain runs as the administrator here, so Claude Code started the same way does everything as the administrator, and the guard cannot tell",
+		es: "guardia: augmented brain se ejecuta aquí como administrador, así que Claude Code arrancado igual lo hace todo como administrador, y el guardia no lo puede saber",
+	},
+	"doctor.elevated.fix": {
+		en: "close this terminal and open one without \"Run as administrator\"; for one command as the administrator, Claude uses gsudo, which asks you when the machine has a root exception",
+		es: "cierra este terminal y abre uno sin «Ejecutar como administrador»; para un comando como administrador, Claude usa gsudo, que te pregunta cuando la máquina tiene una excepción de root",
+	},
+	"doctor.gsudocache": {
+		en: "guard: gsudo keeps its elevation (CacheMode Auto), so a script the guard let through can become the administrator without a prompt",
+		es: "guardia: gsudo guarda su elevación (CacheMode Auto), así que un script que el guardia dejó pasar puede hacerse administrador sin que se pregunte nada",
+	},
+	"doctor.gsudocache.fix": {
+		en: "in a terminal of your own: gsudo config CacheMode Explicit",
+		es: "en un terminal tuyo: gsudo config CacheMode Explicit",
 	},
 	"doctor.rootask.expired": {
 		en: "guard: the root exception for %s ended on %s UTC: it no longer does anything",
