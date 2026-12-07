@@ -81,6 +81,11 @@ type Env struct {
 	// Codex reports how augmented brain stands in Codex; nil means ask Codex itself, when
 	// it is on the PATH.
 	Codex func() codex.Status
+	// Elevated says whether this program runs as the administrator; nil means ask
+	// Windows (elsewhere, never).
+	Elevated func() bool
+	// GsudoCacheMode returns gsudo's CacheMode setting; nil means ask gsudo, on Windows.
+	GsudoCacheMode func() (string, error)
 	// Budget is how long the checks that ask Claude Code or the system (the plugin,
 	// remote access, worktrees, lingering sessions) may take in all; 0 means
 	// DefaultBudget. Each call has its own limit too; this one keeps their sum short.
@@ -189,6 +194,7 @@ func Run(e Env) []Check {
 	}
 
 	out = append(out, guardLists(c, l)...)
+	out = append(out, asking(e, "doctor.part.admin", func() []Check { return adminChecks(e) })...)
 	for _, name := range c.SpaceNames() {
 		out = append(out, space(c, c.Spaces[name])...)
 	}
