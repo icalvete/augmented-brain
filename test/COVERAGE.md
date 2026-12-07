@@ -46,6 +46,7 @@ row here with the test that covers it.
 
 | Command | Covered by |
 |---|---|
+| `init --guided` (the installer with a terminal): first computer, another computer from GitHub backups, nothing to join, set up already | `cmd` `TestGuidedFirstComputer`, `TestGuidedAnotherComputer`, `TestGuidedNothingToJoin`, `TestGuidedSetUpAlready`, `TestFreeName` |
 | `init` | `cmd` `TestInitDefaultSpaces`, `TestInitOneSpace`, `TestInitCustomAsks`, `TestInitRefusesAnUnknownLanguage`, `TestInitWarnsWithoutThePlugin`; `internal/setup` |
 | `space`, `space add` | `cmd` `TestSpaceCommand`, `TestSpaceAdd`; `internal/setup` `TestAddSpaceErrors` |
 | `backup setup --shared` without an address: copies found by what they hold, the shared repository found or made | `internal/backup` `TestFindCopies`, `TestFindCopiesNeedsGitHub`, `TestSharedRepo`; `cmd` `TestBackupSetupSharedWithoutAddress` |

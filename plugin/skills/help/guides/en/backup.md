@@ -101,6 +101,10 @@ again, take the line out (on Windows, `setx AB_NO_AUTO_BACKUP ""`).
 
 ## On a new machine
 
+With the backups on GitHub, the installer does it all: answer that you already use
+augmented brain on another computer, and it brings the spaces you choose. See
+[Another computer](install.md#another-computer). By hand, or from another git server:
+
 1. Install augmented brain with the usual command. It creates the spaces, empty. If
    Claude opens at the end, close it without doing the interview: your profile comes in
    the backup.

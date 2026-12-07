@@ -36,6 +36,7 @@
   ],
   "init": [
     "custom",
+    "guided",
     "language",
     "memory",
     "no-plugin",

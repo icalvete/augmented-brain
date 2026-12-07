@@ -25,14 +25,38 @@ llevan de la mano.
   seguridad sí la usa, u otro servidor de git, y se prepara después: mira
   [Copia de seguridad y restauración](backup.md).
   El instalador te ofrece `gh`, el programa de GitHub, para ella; nunca te pide entrar.
-- **Una instalación nueva acaba siempre igual:** dos espacios, `trabajo` y `personal` (en
-  inglés, `work` y `personal`), en `~/augmented-brain`, el plugin de Claude Code instalado
-  y la oferta de abrir Claude. Si lo lanzas sobre una que ya tienes, conserva tus espacios
-  y tus ajustes, y actualiza el programa y el plugin.
+- **Pregunta si es tu primer ordenador con augmented brain.** En el primero, una
+  instalación nueva crea dos espacios, `trabajo` y `personal` (en inglés, `work` y
+  `personal`), en `~/augmented-brain`. Si ya lo usas en otro ordenador, trae tus notas de
+  allí: mira [Otro ordenador](#otro-ordenador). En los dos casos pregunta el nombre de este
+  ordenador, instala el plugin de Claude Code y ofrece abrir Claude. Si lo lanzas sobre
+  una instalación que ya tienes, conserva tus espacios y tus ajustes, y actualiza el
+  programa y el plugin.
 - **Todo lo que descarga se comprueba.** El programa sale de la última versión publicada
   del proyecto en GitHub, y su SHA-256 tiene que coincidir con la lista de esa versión; si
   no, no se instala nada. Cuando GitHub no lo entrega, el instalador lo intenta tres
   veces, también por la API de GitHub; si falla todo, lo dice y no instala nada.
+
+## Otro ordenador
+
+¿Ya usas augmented brain en otro ordenador, con su copia en GitHub? Lanza el instalador
+de siempre y contesta **2** a «¿Es tu primer ordenador con augmented brain?». Después:
+
+1. **GitHub.** Si `gh` aún no ha entrado, te enseña un código. Abre la dirección que te
+   da, escribe el código y acepta. El instalador te espera.
+2. **Tus copias.** Las encuentra en tu cuenta de GitHub por lo que tienen dentro, se
+   llamen como se llamen. Tus notas compartidas y tu perfil vienen solos: sin entrevista.
+3. **El nombre de este ordenador.** Te propone uno que no usa ninguno de tus otros
+   ordenadores. Las copias y las sesiones remotas se conocen por él.
+4. **Cada espacio** de tus otros ordenadores, una pregunta por espacio: traerlo aquí
+   (desde el ordenador que lo guardó, y hace cuánto), empezar uno nuevo solo de este
+   ordenador, o no tenerlo aquí.
+
+No escribes ninguna dirección ni tocas ningún fichero. Lo que una copia no lleva (las
+listas del guardia, los valores de tus secretos, el acceso remoto) está en
+[Lo que no trae una restauración](backup.md#lo-que-no-trae-una-restauración). Sin `gh`,
+o sin ninguna copia en la cuenta, el ordenador empieza por su cuenta, como si fuera el
+primero.
 
 ## Linux
 

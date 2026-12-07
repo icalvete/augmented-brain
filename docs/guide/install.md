@@ -24,14 +24,38 @@ walks you through it.
 - **No GitHub account.** The program downloads from GitHub without one. The backup does
   use one, or another git server, and you set it up later: see [Backup and restore](backup.md).
   The installer offers `gh`, GitHub's program, for it; it never asks you to sign in.
-- **A new installation ends the same way:** two spaces, `work` and `personal` (in Spanish,
-  `trabajo` and `personal`), in `~/augmented-brain`, the Claude Code plugin installed, and
-  the offer to open Claude. Run over one you already have, it keeps your spaces and
-  settings, and updates the program and the plugin.
+- **It asks whether this is your first computer with augmented brain.** On the first
+  one, a new installation makes two spaces, `work` and `personal` (in Spanish, `trabajo`
+  and `personal`), in `~/augmented-brain`. If you already use it on another computer, it
+  brings your notes from there: see [Another computer](#another-computer). Either way it
+  asks this computer's name, installs the Claude Code plugin and offers to open Claude.
+  Run over an installation you already have, it keeps your spaces and settings, and
+  updates the program and the plugin.
 - **Every download is checked.** The program comes from the project's latest release on
   GitHub, and its SHA-256 must match the release's list, or nothing is installed. When
   GitHub fails to hand it out, the installer tries three times, also through GitHub's
   API; if all fails, it says so and installs nothing.
+
+## Another computer
+
+Already use augmented brain on another computer, with its backup on GitHub? Run the
+usual installer and answer **2** to "Is this your first computer with augmented brain?".
+Then:
+
+1. **GitHub.** If `gh` is not signed in yet, it shows a code. Open the address it gives,
+   type the code and accept. The installer waits for you.
+2. **Your backups.** It finds them in your GitHub account by what they hold, whatever
+   their names. Your shared notes and your profile come by themselves: no interview.
+3. **This computer's name.** It suggests one that none of your other computers uses.
+   Backups and remote sessions are known by it.
+4. **Each space** of your other computers, one question each: bring it here (from the
+   computer that saved it, and how long ago), start a new one of this computer only, or
+   do not have it here.
+
+You type no address and edit no file. What a backup does not carry (the guard's lists,
+your secrets' values, remote access) is in
+[What a restore does not bring](backup.md#what-a-restore-does-not-bring). Without `gh`,
+or with no backup in the account, the computer starts on its own, as a first one.
 
 ## Linux
 

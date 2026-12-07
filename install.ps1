@@ -427,13 +427,28 @@ try {
   }
   $initArgs = @('init', '--language', $lang)
   if ($reach -eq 'spaces') { $initArgs += @('--reach', 'spaces') }
+  # With a terminal, init asks: is this the first computer, or does the person use
+  # augmented brain on another one already (then it brings their notes from GitHub)? It
+  # says in AB_FOLDER_FILE the folder of the space to open, which is not always work.
+  $folderFile = $null
+  if ($interactive -and $env:AB_YES -ne '1') {
+    $initArgs += '--guided'
+    $folderFile = [System.IO.Path]::GetTempFileName()
+    $env:AB_FOLDER_FILE = $folderFile
+  }
   $app = DesktopApp
   $env:AB_NEW_TERMINAL = if ($changed) { '1' } else { '' }
   $env:AB_LAUNCH = if ($interactive) { '1' } else { '' }
   $env:AB_DESKTOP = if ($app) { '1' } else { '' }
   & $exe @initArgs
+  $env:AB_FOLDER_FILE = $null
   if (-not $interactive) { return }
   $work = Join-Path $env:USERPROFILE ('augmented-brain\' + $(if ($lang -eq 'es') { 'trabajo' } else { 'work' }))
+  if ($folderFile) {
+    $said = Get-Content -LiteralPath $folderFile -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($said) { $work = $said.Trim() }
+    Remove-Item -LiteralPath $folderFile -ErrorAction SilentlyContinue
+  }
   Write-Host ''
   if ($app) {
     # A Claude app already running keeps the window: say so instead of opening another.

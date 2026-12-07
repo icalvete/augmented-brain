@@ -54,10 +54,13 @@ func cmdBackup(args []string, out, errOut io.Writer) int {
 			if len(rest) == 0 {
 				// No address: the repository the other computers keep them in, or a
 				// new one, found or made with gh.
-				url, found, err := sharedRepo(backup.Exec, backup.GHLogin(c.Dir))
+				if !githubReady(c.Dir, c.Language, out) {
+					return 1
+				}
+				url, found, err := sharedRepo(backup.Exec, nil)
 				var steps *backup.ErrNoGitHub
 				if errors.As(err, &steps) {
-					fmt.Fprintln(errOut, steps.Steps)
+					fmt.Fprintln(errOut, i18n.T(c.Language, "backup.shared.nogh"))
 					return 1
 				}
 				if err != nil {

@@ -228,6 +228,10 @@ var ghCommand = func() string {
 	return ""
 }
 
+// GHCommand is how gh is run (its full path when it is only next to this program), or
+// "" when there is none.
+func GHCommand() string { return ghCommand() }
+
 func fileExists(p string) bool {
 	st, err := os.Stat(p)
 	return err == nil && st.Mode().IsRegular()

@@ -65,7 +65,8 @@ Sets everything up: the spaces, the configuration and the Claude Code plugin. Th
 installer runs it for you the first time.
 
 Syntax: `augmented-brain init [--custom] [--language en|es] [--space <name>]
-[--work <folder>] [--memory <folder>] [--reach machine|spaces] [--yes] [--no-plugin]`
+[--work <folder>] [--memory <folder>] [--reach machine|spaces] [--guided] [--yes]
+[--no-plugin]`
 
 ```bash
 augmented-brain init
@@ -90,6 +91,10 @@ If there is a configuration already, it stops and changes nothing. To add a spac
   ([Outside every space](spaces.md#outside-every-space)). The installer passes it when
   Claude Code was already on the computer. Only for the first setup: with a
   configuration already, it is refused, and the choice changes on the panel's Guard page.
+- `--guided`: ask whether this is your first computer with augmented brain and this
+  computer's name; on another computer, bring the notes from your backups on GitHub,
+  space by space ([Another computer](install.md#another-computer)). The installer passes
+  it when it has a terminal. It does not ask about the plugin: it installs it.
 - `--yes`: do not ask; take the options given and the defaults.
 - `--no-plugin`: do not install the Claude Code plugin.
 
