@@ -28,6 +28,7 @@ func TestStableSettings(t *testing.T) {
 		FileName:    settings(),
 		GuardFile:   tags(reflect.TypeFor[Guard]()),
 		SessionFile: tags(reflect.TypeFor[Session]()),
+		MachineFile: tags(reflect.TypeFor[Machine]()),
 	}
 	stable.Check(t, filepath.Join("testdata", "stable-settings.json"), now)
 }

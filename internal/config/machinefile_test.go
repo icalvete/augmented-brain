@@ -74,3 +74,67 @@ func TestMachineNames(t *testing.T) {
 		}
 	}
 }
+
+func TestMachineID(t *testing.T) {
+	dir := t.TempDir()
+	id, err := MachineID(dir)
+	if err != nil || !ValidMachineID(id) {
+		t.Fatalf("first id: %q %v", id, err)
+	}
+	// Made once: asked again, the same; the name is still the system's.
+	if again, err := MachineID(dir); err != nil || again != id || MachineName(dir) != "" {
+		t.Errorf("again: %q %v, name %q", again, err, MachineName(dir))
+	}
+	// Naming the computer keeps its id, and the id keeps the name.
+	if err := SaveMachine(dir, Machine{Name: "home-windows"}); err != nil {
+		t.Fatal(err)
+	}
+	if m, err := LoadMachine(dir); err != nil || m.Name != "home-windows" || m.ID != id {
+		t.Errorf("after naming: %+v %v", m, err)
+	}
+	if UnknownSettings(dir) != nil {
+		t.Errorf("id named as unknown: %+v", UnknownSettings(dir))
+	}
+	// Another computer's folder gets another id.
+	if other, _ := MachineID(t.TempDir()); other == id {
+		t.Error("two folders, one id")
+	}
+	// An id written by hand that cannot be used is an error, never replaced in silence.
+	if err := os.WriteFile(filepath.Join(dir, MachineFile), []byte("name = \"box\"\nid = \"xyz\"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := MachineID(dir); err == nil {
+		t.Error("a bad id was accepted")
+	}
+}
+
+func TestMachineIDAtOnce(t *testing.T) {
+	dir := t.TempDir()
+	ids := make(chan string, 8)
+	for range 8 {
+		go func() {
+			id, err := MachineID(dir)
+			if err != nil {
+				t.Error(err)
+			}
+			ids <- id
+		}()
+	}
+	first := <-ids
+	for range 7 {
+		if id := <-ids; id != first {
+			t.Errorf("two processes made two ids: %q %q", first, id)
+		}
+	}
+}
+
+func TestMachineIDs(t *testing.T) {
+	for id, ok := range map[string]bool{
+		strings.Repeat("a", 32): true, "0123456789abcdef0123456789abcdef": true,
+		"": false, strings.Repeat("a", 31): false, strings.Repeat("A", 32): false, strings.Repeat("g", 32): false,
+	} {
+		if ValidMachineID(id) != ok {
+			t.Errorf("ValidMachineID(%q) = %v", id, !ok)
+		}
+	}
+}

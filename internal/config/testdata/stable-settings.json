@@ -18,6 +18,10 @@
     "reach",
     "untouchable_repos"
   ],
+  "machine.toml": [
+    "id",
+    "name"
+  ],
   "session.toml": [
     "memory_trust",
     "preferred_model"

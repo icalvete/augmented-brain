@@ -264,6 +264,7 @@ brain:
 
 ```toml
 name = "casa-windows"
+id = "3f9c2a7e5b1d4c8e9a0f6b2d7e1c5a93"
 ```
 
 Lo escribe `augmented-brain computer name <nombre>`: minúsculas, cifras y guiones, 30
@@ -272,6 +273,10 @@ como mucho. Una copia nueva cuyo repositorio de siempre es de otro ordenador va 
 `<nombre>-<espacio>` salvo que `name_prefix` de `remote.toml` diga otra cosa. Sin el
 fichero se usa el nombre del sistema, como antes. Se queda en este ordenador: ninguna
 copia lo lleva. Mira [augmented-brain computer](commands.es.md#augmented-brain-computer).
+
+`id` lo escribe augmented brain la primera vez que necesita distinguir este ordenador de
+los demás, se llamen como se llamen: 32 cifras hexadecimales al azar. No lo cambies ni lo
+copies a otro ordenador.
 
 Una línea de `guard.toml`, `session.toml`, `shared.toml` o `machine.toml` que el programa no conoce no se tiene en
 cuenta, pero no se rechaza: una versión más nueva puede añadir ajustes ahí, y una anterior

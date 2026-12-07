@@ -248,6 +248,7 @@ Next to `config.toml`, `machine.toml` holds this computer's name for augmented b
 
 ```toml
 name = "home-windows"
+id = "3f9c2a7e5b1d4c8e9a0f6b2d7e1c5a93"
 ```
 
 `augmented-brain computer name <name>` writes it: lowercase letters, digits and dashes,
@@ -256,6 +257,10 @@ name = "home-windows"
 `name_prefix` in `remote.toml` says otherwise. Without the file, the system's name is
 used, as before. It stays on this computer: no backup carries it. See
 [augmented-brain computer](commands.md#augmented-brain-computer).
+
+`id` is written by augmented brain the first time it needs to tell this computer from
+the others, whatever their names: 32 random hexadecimal digits. Do not change it or
+copy it to another computer.
 
 A line of `guard.toml`, `session.toml`, `shared.toml` or `machine.toml` the program does not know is ignored, not
 refused: a newer version may add settings there, and an earlier one keeps working.
