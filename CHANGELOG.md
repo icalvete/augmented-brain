@@ -2,6 +2,36 @@
 
 ## Unreleased
 
+## 1.4.1
+
+Released 2026-12-07.
+
+- **A new guide: On a server without a desktop.** How to set up augmented brain by hand
+  on a Linux server you never sit at (a VPS, a computer that is always on): what needs
+  root (a keychain, linger, Tailscale), what does not, and a full example of a server you
+  work on from Claude Desktop and your phone, with what to do after a reboot.
+- **Closing or parking a task closes its session even when the session was busy.** If
+  the session kept answering, or waiting for a permission, for the 30 minutes the
+  closing waits, it used to stay open for good. Now the closing stays on record, and the
+  session closes once it ends an answer.
+- **`session start` no longer doubles a session started by hand.** When Claude already
+  has a session of the task under the same name and in the same folder (started with
+  `claude --bg`, or brought from another computer), that one becomes the task's session
+  and is pinned, instead of a second one opening beside it.
+- **`session start` on a parked task takes it up again.** The task goes back to the
+  phase it had before it was parked, so parking it again closes its session. Before,
+  the task stayed parked with a session open that nothing would close.
+- **A task's session that Claude lost comes back with its conversation.** When Claude
+  no longer has the task's last session but its conversation is still on the computer,
+  `session start` opens it again with that conversation, instead of a new session that
+  knows nothing of what was done.
+- **Pins of sessions Claude no longer has go.** A task's session whose process vanished
+  used to leave its pin behind; now opening a session takes such pins out.
+- **A new guide: On a server managed by Puppet.** The module
+  icalvete/puppet-augmented_brain prepares a Linux server without a desktop for one
+  person; the guide says what it does, what it leaves to you (signing in, your spaces,
+  the keychain) and goes through a full example of a VPS you work on from your laptop.
+
 ## 1.4.0
 
 Released 2026-12-06.

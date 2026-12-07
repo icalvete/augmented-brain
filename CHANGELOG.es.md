@@ -2,6 +2,37 @@
 
 ## Sin publicar
 
+## 1.4.1
+
+Publicada el 2026-12-07.
+
+- **Una guía nueva: En un servidor sin escritorio.** Cómo montar a mano augmented brain
+  en un servidor Linux al que nunca te sientas (una VPS, un ordenador siempre encendido):
+  qué necesita root (un llavero, el linger, Tailscale), qué no, y un ejemplo completo de
+  un servidor en el que trabajas desde Claude Desktop y el móvil, con qué hacer tras un
+  reinicio.
+- **Cerrar o aparcar una tarea cierra su sesión aunque estuviera ocupada.** Si la sesión
+  seguía respondiendo, o esperando un permiso, durante los 30 minutos que espera el
+  cierre, se quedaba abierta para siempre. Ahora el cierre queda apuntado, y la sesión
+  se cierra cuando acaba una respuesta.
+- **`session start` ya no duplica una sesión lanzada a mano.** Si Claude ya tiene una
+  sesión de la tarea con el mismo nombre y en la misma carpeta (lanzada con `claude
+  --bg`, o traída de otro ordenador), esa pasa a ser la sesión de la tarea y queda
+  fijada, en vez de abrirse otra al lado.
+- **`session start` sobre una tarea aparcada la retoma.** La tarea vuelve a la fase que
+  tenía antes de aparcarla, así que aparcarla otra vez cierra su sesión. Antes la tarea
+  seguía aparcada con una sesión abierta que nada cerraba.
+- **Una sesión de tarea que Claude perdió vuelve con su conversación.** Si Claude ya no
+  tiene la última sesión de la tarea pero su conversación sigue en el ordenador,
+  `session start` la vuelve a abrir con esa conversación, en vez de una sesión nueva que
+  no sabe nada de lo hecho.
+- **Se quitan las fijadas de sesiones que Claude ya no tiene.** Una sesión de tarea cuyo
+  proceso desaparecía dejaba su fijada; ahora abrir una sesión las quita.
+- **Una guía nueva: En un servidor gestionado con Puppet.** El módulo
+  icalvete/puppet-augmented_brain prepara un servidor Linux sin escritorio para una
+  persona; la guía cuenta qué hace, qué te deja a ti (iniciar sesión, tus espacios, el
+  llavero) y recorre un ejemplo completo de una VPS en la que trabajas desde el portátil.
+
 ## 1.4.0
 
 Publicada el 2026-12-06.
