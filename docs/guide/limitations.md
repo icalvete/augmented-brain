@@ -15,12 +15,16 @@ and the guard rely on Claude Code's hooks, so they would get neither.
 
 ## Windows
 
-- **Claude runs commands in Git Bash, not in PowerShell.** The guard reads the commands
-  of a POSIX shell (Bash), not PowerShell, so it stops every PowerShell command, and
-  Claude uses Git Bash instead. What only works in PowerShell, you run yourself: Claude
-  gives you the command. When Claude tries PowerShell anyway, you see a red
-  `PreToolUse:PowerShell hook error`: that is the guard stopping it, and Claude goes on
-  in Bash. Nothing is wrong.
+- **In PowerShell, Claude only reads.** The guard reads the commands of a POSIX shell
+  (Bash) and, of PowerShell, only the cmdlets that read (`Get-ChildItem`, `Get-Content`,
+  `Get-CimInstance`…). Any other PowerShell command is stopped, and Claude uses Git Bash
+  instead. What only works in PowerShell, you run yourself: Claude gives you the command.
+  When Claude tries it anyway, you see a red `PreToolUse:PowerShell hook error`: that is
+  the guard stopping it, and Claude goes on in Bash. Nothing is wrong.
+- **The administrator only when you are in front of the computer.** With a root
+  exception, Claude becomes the administrator with `gsudo`, one command at a time. Each
+  time Windows shows its UAC prompt on that computer's screen, which cannot be accepted
+  from another device.
 - **Installing over ssh asks nothing.** In an ssh session Windows says nobody is at the
   keyboard, so the installer cannot ask: it prints the commands to run instead, and winget
   often fails there. Install from PowerShell on the desktop, or with `AB_YES=1` to answer
