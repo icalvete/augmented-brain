@@ -31,7 +31,8 @@ A program determined to get around it could. Read the
 - becoming root (the administrator of the machine), unless you open an exception;
 - a password, token or key written in a command or a file;
 - wiping your home folder or the whole disk;
-- PowerShell, which it cannot read: Claude uses Bash instead.
+- in PowerShell, anything but reading: Claude reads the system with it, and does the rest in
+  Bash.
 
 **It asks you first**, and nothing runs without your yes:
 
@@ -172,6 +173,15 @@ left behind.
 You can also add it in the panel's **Guard** page, on this computer (from another device
 the page only shows). It asks you to type the machine's name again, and reminds you that
 until that date Claude may run commands as root there, after you confirm each one.
+
+**On Windows** the exception is for the administrator. Claude becomes it one command at a
+time, with `gsudo <command>` (or Windows' own `sudo`): each one asks you, and the command
+is still checked. Windows shows its own prompt (UAC) on that computer's screen too, so it
+works only when you are in front of it: from a session you follow on another device you
+cannot accept it. Nothing stays elevated: gsudo's cache, an elevated shell, SYSTEM, `runas`
+and `Start-Process -Verb RunAs` are stopped even with the exception.
+`augmented-brain doctor` warns if gsudo keeps its elevation (`CacheMode Auto`) or if you
+started from a terminal run as administrator, because then the guard cannot see it.
 
 Either way, the date cannot have passed and is 30 days ahead at most: keep it close, and
 add the exception again if the work takes longer. A machine has one exception: adding it
@@ -326,8 +336,10 @@ when you want to know why a command was stopped or asked about.
 - **Becoming root.** `sudo`, `su` (and `sudo-rs`, `su-rs`), `doas`, `pkexec`, `run0`, `sudoedit`, `systemd-run`
   without `--user`, `ssh root@…` (also `-o User=root`), a container given the whole
   machine (`docker run --privileged`, `-v /:/host`, `--pid=host`, the Docker socket or one
-  of the machine's disks; with `podman` and `nerdctl` too, and `kubectl debug node/…`), and on Windows `gsudo` and `runas`. Claude
-  gives you the exact command to run yourself. Running as another user (`sudo -u www-data …`) is fine.
+  of the machine's disks; with `podman` and `nerdctl` too, and `kubectl debug node/…`), and on
+  Windows `gsudo`, `sudo`, `runas`, `Start-Process -Verb RunAs` and the commands that change
+  Windows as its administrator does (`schtasks … /RL HIGHEST`, `sc create`, `reg add
+  HKLM\…`). Claude gives you the exact command to run yourself. Running as another user (`sudo -u www-data …`) is fine.
 - **Secrets.** A token or key written in a command or in a file Claude writes. Secrets are
   read from the system keychain, an environment variable or a secrets manager, never
   typed in.
@@ -335,9 +347,15 @@ when you want to know why a command was stopped or asked about.
   `cd` (`cd ~ && rm -rf .`) or with a pattern that takes everything in it (`rm -rf ~/*`,
   `~/.*`), and on Windows however the path is written. Moving it away (`mv ~ …`) or
   emptying it with `rsync --delete` too.
-- **PowerShell.** The guard reads the shell, not PowerShell, so it stops every PowerShell
-  command, and `cmd` or `powershell` started from Bash too. Claude runs it in Bash (Git
-  Bash on Windows) instead. You will see that block on Windows: it is expected.
+- **PowerShell, except reading.** The guard reads a small part of PowerShell: the cmdlets
+  that only read (`Get-ChildItem`, `Get-Content`, `Get-CimInstance`, `Select-Object`,
+  `Where-Object`, `Format-Table`…), joined with `|`, with plain words, quoted text and
+  parameters. Anything else in PowerShell is stopped, above all what could hide a command
+  inside a reading one: `$( )`, `$variables`, `{ }` blocks, `[IO.File]::` calls, `&`,
+  redirections, the `` ` `` escape. So are a cmdlet that reaches another machine
+  (`-ComputerName`), the environment (`Env:`, where secrets often are) and `cmd` from Bash.
+  `powershell -Command "…"` from Bash is read like the PowerShell tool. What is stopped,
+  Claude does in Bash (Git Bash on Windows).
 
 ### What it asks you first
 

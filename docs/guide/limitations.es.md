@@ -16,12 +16,16 @@ no tendrían ninguno de los dos.
 
 ## Windows
 
-- **Claude ejecuta los comandos en Git Bash, no en PowerShell.** El guardia lee los
-  comandos de una shell POSIX (Bash), no de PowerShell, así que para cada comando de
-  PowerShell, y Claude usa Git Bash en su lugar. Lo que solo funciona en PowerShell lo
-  lanzas tú: Claude te da el comando. Si Claude prueba PowerShell de todos modos, ves en
-  rojo `PreToolUse:PowerShell hook error`: es el guardia parándolo, y Claude sigue en
-  Bash. No pasa nada.
+- **En PowerShell, Claude solo lee.** El guardia lee los comandos de una shell POSIX
+  (Bash) y, de PowerShell, solo los cmdlets que leen (`Get-ChildItem`, `Get-Content`,
+  `Get-CimInstance`…). Cualquier otro comando de PowerShell se para, y Claude usa Git
+  Bash en su lugar. Lo que solo funciona en PowerShell lo lanzas tú: Claude te da el
+  comando. Si Claude lo prueba de todos modos, ves en rojo `PreToolUse:PowerShell hook
+  error`: es el guardia parándolo, y Claude sigue en Bash. No pasa nada.
+- **El administrador, solo si estás delante del ordenador.** Con una excepción de root,
+  Claude se hace administrador con `gsudo`, un comando cada vez. Cada vez Windows saca su
+  aviso de UAC en la pantalla de ese ordenador, que no se puede aceptar desde otro
+  dispositivo.
 - **Instalar por ssh no pregunta nada.** En una sesión ssh, Windows dice que no hay
   nadie delante, así que el instalador no puede preguntar: imprime los comandos que hay
   que lanzar, y winget suele fallar ahí. Instala desde PowerShell en el escritorio, o con

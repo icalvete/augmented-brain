@@ -204,9 +204,10 @@ configuración en `%APPDATA%\augmented-brain`; tus notas en
 
 - Después de instalar, **abre una ventana nueva de PowerShell**: la vieja, y las que ya
   estaban abiertas, no ven el PATH nuevo.
-- **Claude ejecuta los comandos en Bash, no en PowerShell.** El guardia lee la shell, no
-  PowerShell, así que para cualquier comando de PowerShell y Claude usa Git Bash en su
-  lugar. Verás ese bloqueo en los mensajes de Claude: es lo esperado.
+- **Claude lee con PowerShell y lo demás lo hace en Bash.** El guardia solo lee los
+  cmdlets de PowerShell que leen (`Get-ChildItem`, `Get-CimInstance`…) y para el resto,
+  así que Claude usa Git Bash para todo lo demás. Verás esos bloqueos en los mensajes de
+  Claude: es lo esperado.
 - **La app puede pedir actualizarse** la primera vez ("needs the latest desktop app"):
   winget no siempre tiene la última. Pulsa **Update**.
 - Para trabajar sin la app: `cd ~\augmented-brain\trabajo; claude` (el PowerShell de
