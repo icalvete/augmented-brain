@@ -4,6 +4,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/icalvete/augmented-brain/internal/paths"
 )
 
 // PowerShell's readers pass; anything the guard does not read in it, or that is not a
@@ -142,6 +144,9 @@ func TestPowerShellReasons(t *testing.T) {
 // A secret written in the line, or the panel's token, is refused as in Bash.
 func TestPowerShellSecretsAndPanel(t *testing.T) {
 	cfg := t.TempDir()
+	if r, err := paths.Resolve(cfg); err == nil {
+		cfg = r // as the hook does: on Windows, the long form of RUNNER~1
+	}
 	p := Policy{Cwd: cfg, Lang: "en", Hidden: []string{filepath.Join(cfg, panelFile)}}
 	for _, cmd := range []string{
 		"Get-Content " + filepath.Join(cfg, panelFile),

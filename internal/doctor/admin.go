@@ -9,6 +9,13 @@ import (
 	"github.com/icalvete/augmented-brain/internal/runlimit"
 )
 
+// elevated and gsudoMode ask Windows and gsudo; the tests replace them, since a CI
+// machine may run them elevated, with a gsudo of its own.
+var (
+	elevated  = processElevated
+	gsudoMode = gsudoCacheMode
+)
+
 // adminChecks warns about two ways to be the administrator on Windows that the guard
 // cannot see, since it checks one command at a time: this program, and so Claude Code
 // started from the same place, running elevated; and gsudo caching its elevation, so
@@ -27,7 +34,7 @@ func adminChecks(e Env) []Check {
 		if runtime.GOOS != "windows" {
 			return out
 		}
-		cacheMode = gsudoCacheMode
+		cacheMode = gsudoMode
 	}
 	if _, err := e.LookPath("gsudo"); err != nil {
 		return out
