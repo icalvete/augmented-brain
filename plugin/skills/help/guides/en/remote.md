@@ -23,7 +23,9 @@ logged in, and augmented brain never asks for an administrator.
 ## One door per space
 
 Each space (work, personal…) gets its own door, with its own name:
-`<computer name>-<space>`, such as `my-laptop-personal`. A session opened through that door
+`<computer name>-<space>`, such as `my-laptop-personal`. The computer's name is the one
+[`augmented-brain computer`](commands.md#augmented-brain-computer) says: give each computer
+its own, so two of them never open doors with the same name. A session opened through that door
 starts in a folder that belongs to that space, so Claude loads that space's notes and
 rules, and nothing crosses between spaces. By default only your default space has a door.
 To open one for work too, list both spaces in `remote.toml`, in the configuration folder,

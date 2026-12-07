@@ -31,6 +31,7 @@ program keeps them when it changes the file, also inside a list that takes many 
 | `remote.toml` | Remote access | `remote install` and `remote uninstall` | No |
 | `profile.md` | Your profile | `profile_save`, the Profile page | Yes, in the default space's backup, or in the shared notes' repository when they have one |
 | `shared.toml` | The repository of the shared notes, to keep them in step with your other computers | `backup setup --shared` | No |
+| `machine.toml` | This computer's name, for its backups and remote sessions | `computer name` | No |
 
 Why so many files: a program before the one that added a setting refuses a setting of
 `config.toml` it does not know, but ignores a file it does not know. So each new kind of
@@ -241,7 +242,22 @@ backup = "git@github.com:lucia/brain-shared.git"
 computer and travel in the default space's backup. See
 [Several computers](backup.md#several-computers).
 
-A line of `guard.toml`, `session.toml` or `shared.toml` the program does not know is ignored, not
+## `machine.toml`
+
+Next to `config.toml`, `machine.toml` holds this computer's name for augmented brain:
+
+```toml
+name = "home-windows"
+```
+
+`augmented-brain computer name <name>` writes it: lowercase letters, digits and dashes,
+30 at most. A new backup whose usual repository belongs to another computer goes to
+`augmented-brain-<space>-<name>`, and remote sessions are called `<name>-<space>` unless
+`name_prefix` in `remote.toml` says otherwise. Without the file, the system's name is
+used, as before. It stays on this computer: no backup carries it. See
+[augmented-brain computer](commands.md#augmented-brain-computer).
+
+A line of `guard.toml`, `session.toml`, `shared.toml` or `machine.toml` the program does not know is ignored, not
 refused: a newer version may add settings there, and an earlier one keeps working.
 `doctor` and the start of a session name it, with the right name when it looks like a
 typo, because a misspelled setting there does nothing.
@@ -268,7 +284,8 @@ All are optional:
 - `spaces`: the spaces that get a session, each in a service of its own. Default: the
   `default_space`, or the only space when there is one.
 - `name_prefix`: sessions are called `<name_prefix>-<space>`, such as `my-laptop-personal`.
-  One plain word: letters, digits, dot, dash and underscore. Default: the computer's name.
+  One plain word: letters, digits, dot, dash and underscore. Default: the computer's name
+  (`machine.toml`, or else the system's).
 - `permission_mode`: how much Claude may do without asking. One of `default`,
   `acceptEdits`, `plan`, `auto`, `dontAsk` and `bypassPermissions`. Default: `default`,
   where Claude asks as usual and the guard stays in force. **Do not use

@@ -22,6 +22,30 @@ var commandMessages = map[string]msg{
 		en: "space:  %s\nmemory: %s",
 		es: "espacio: %s\nmemoria: %s",
 	},
+	"computer.show": {
+		en: "This computer is called %s for augmented brain: its backups and its remote sessions are known by that name.",
+		es: "Este ordenador se llama %s para augmented brain: sus copias y sus sesiones remotas se conocen por ese nombre.",
+	},
+	"computer.system": {
+		en: "This computer has no name of its own for augmented brain yet: it uses the system's, %s. If another computer of yours has the same one, give it its own: augmented-brain computer name %s",
+		es: "Este ordenador aún no tiene nombre propio para augmented brain: usa el del sistema, %s. Si otro ordenador tuyo se llama igual, dale uno propio: augmented-brain computer name %s",
+	},
+	"computer.bad": {
+		en: "%q cannot be a computer's name: use lowercase letters, digits and dashes, 30 at most, such as %s",
+		es: "%q no puede ser el nombre de un ordenador: usa minúsculas, cifras y guiones, 30 como mucho, como %s",
+	},
+	"computer.saved": {
+		en: "This computer is now called %s for augmented brain. New backups and remote sessions take that name; the backups you already have stay where they are.",
+		es: "Este ordenador se llama ahora %s para augmented brain. Las copias y las sesiones remotas nuevas llevan ese nombre; las copias que ya tienes siguen donde están.",
+	},
+	"computer.remote": {
+		en: "Remote access is set up: run `augmented-brain remote install` again so its sessions take the new name.",
+		es: "El acceso remoto está instalado: vuelve a lanzar `augmented-brain remote install` para que sus sesiones lleven el nombre nuevo.",
+	},
+	"usage.computer": {
+		en: "Usage: augmented-brain computer (this computer's name) or augmented-brain computer name NAME (give it one)",
+		es: "Uso: augmented-brain computer (el nombre de este ordenador) o augmented-brain computer name NOMBRE (darle uno)",
+	},
 	"space.none": {
 		en: "%s is not inside any space's work folder.\nSpaces: %s",
 		es: "%s no está dentro de la carpeta de trabajo de ningún espacio.\nEspacios: %s",
@@ -493,6 +517,7 @@ Usage:
   augmented-brain init         set up augmented brain: the work and personal spaces and the plugin (--custom: choose them yourself)
   augmented-brain space        show which space this folder belongs to
   augmented-brain space add    add another space (work, personal…)
+  augmented-brain computer     this computer's name, for its backups and remote sessions (computer name NAME: give it one)
   augmented-brain check        check the notes of this folder's space and rebuild its index
   augmented-brain doctor       say what is missing, and how to fix it
   augmented-brain import DIR   bring in a memory of Claude Code (--map FILE, --repos-base DIR; --apply to write it)
@@ -525,6 +550,7 @@ Uso:
   augmented-brain init         prepara augmented brain: los espacios trabajo y personal y el plugin (--custom: elígelos tú)
   augmented-brain space        dice de qué espacio es esta carpeta
   augmented-brain space add    añade otro espacio (trabajo, personal…)
+  augmented-brain computer     el nombre de este ordenador, para sus copias y sesiones remotas (computer name NOMBRE: darle uno)
   augmented-brain check        revisa las notas del espacio de esta carpeta y rehace su índice
   augmented-brain doctor       dice qué falta y cómo arreglarlo
   augmented-brain import DIR   trae una memoria de Claude Code (--map FICHERO, --repos-base DIR; --apply para escribirla)

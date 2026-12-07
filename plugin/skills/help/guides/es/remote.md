@@ -23,8 +23,10 @@ haya entrado, y augmented brain nunca pide un administrador.
 ## Una puerta por espacio
 
 Cada espacio (trabajo, personal…) tiene su propia puerta, con su propio nombre:
-`<nombre del ordenador>-<espacio>`, como `mi-portatil-personal`. Una sesión abierta por esa
-puerta empieza en una carpeta que es de ese espacio, así que Claude carga las notas y las
+`<nombre del ordenador>-<espacio>`, como `mi-portatil-personal`. El nombre del ordenador es
+el que dice [`augmented-brain computer`](commands.md#augmented-brain-computer): dale a
+cada ordenador el suyo, para que dos nunca abran puertas con el mismo nombre. Una sesión
+abierta por esa puerta empieza en una carpeta que es de ese espacio, así que Claude carga las notas y las
 reglas de ese espacio, y nada se cruza entre espacios. Por defecto solo tu espacio por
 defecto tiene puerta. Para abrir otra para trabajo, pon los dos espacios en `remote.toml`,
 en la carpeta de configuración, y vuelve a lanzar `augmented-brain remote install`:

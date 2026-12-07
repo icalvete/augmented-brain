@@ -48,7 +48,7 @@ func TestGitHubRepo(t *testing.T) {
 	fakeMachine(t)
 	// Not logged in: the steps, not an error to show as such.
 	f := &ghFake{out: map[string]string{"gh auth status": "not logged in"}, fail: map[string]bool{"gh auth status": true}}
-	_, err := GitHubRepo("trabajo", f.run, nil)
+	_, err := GitHubRepo("trabajo", "", f.run, nil)
 	var steps *ErrNoGitHub
 	if !errors.As(err, &steps) || !strings.Contains(steps.Steps, "gh auth login --web") {
 		t.Errorf("not logged in: %v", err)
@@ -58,7 +58,7 @@ func TestGitHubRepo(t *testing.T) {
 		"gh repo view":   "no such repo",
 		"gh repo create": "https://github.com/someone/augmented-brain-trabajo\n",
 	}, fail: map[string]bool{"gh repo view": true}}
-	repo, err := GitHubRepo("trabajo", f.run, nil)
+	repo, err := GitHubRepo("trabajo", "", f.run, nil)
 	if err != nil || repo.URL != "https://github.com/someone/augmented-brain-trabajo.git" || repo.Taken != "" {
 		t.Fatalf("create: %+v %v", repo, err)
 	}
@@ -67,7 +67,7 @@ func TestGitHubRepo(t *testing.T) {
 	}
 	// It exists, private and empty (made by hand for this, never used): used.
 	f = &ghFake{out: map[string]string{"gh repo view": `{"url":"https://github.com/someone/augmented-brain-trabajo","visibility":"PRIVATE","isEmpty":true}`}}
-	if repo, err := GitHubRepo("trabajo", f.run, nil); err != nil || repo.URL != "https://github.com/someone/augmented-brain-trabajo.git" || repo.Taken != "" {
+	if repo, err := GitHubRepo("trabajo", "", f.run, nil); err != nil || repo.URL != "https://github.com/someone/augmented-brain-trabajo.git" || repo.Taken != "" {
 		t.Errorf("an empty one: %+v %v", repo, err)
 	}
 }
@@ -83,7 +83,7 @@ func TestGitHubRepoLeavesAnotherBackupAlone(t *testing.T) {
 			"gh repo view augmented-brain-personal-lucia-pc-local ": "no such repo",
 			"gh repo create": "https://github.com/someone/augmented-brain-personal-lucia-pc-local\n",
 		}, fail: map[string]bool{"gh repo view augmented-brain-personal-lucia-pc-local ": true}}
-		repo, err := GitHubRepo("personal", f.run, nil)
+		repo, err := GitHubRepo("personal", "", f.run, nil)
 		if err != nil || repo.URL != "https://github.com/someone/augmented-brain-personal-lucia-pc-local.git" || repo.Taken != "https://github.com/someone/augmented-brain-personal" {
 			t.Fatalf("%s: %+v %v", vis, repo, err)
 		}
@@ -101,13 +101,13 @@ func TestGitHubRepoLeavesAnotherBackupAlone(t *testing.T) {
 		"gh repo view augmented-brain-personal --json url,visibility,isEmpty": true,
 		"gh repo view augmented-brain-personal-lucia-pc-local ":               true,
 	}}
-	if repo, err := GitHubRepo("personal", f.run, nil); err != nil || repo.Taken == "" || !strings.HasSuffix(repo.URL, "-lucia-pc-local.git") {
+	if repo, err := GitHubRepo("personal", "", f.run, nil); err != nil || repo.Taken == "" || !strings.HasSuffix(repo.URL, "-lucia-pc-local.git") {
 		t.Errorf("an earlier gh: %+v %v", repo, err)
 	}
 	// Both names taken: nothing is used, and the answer says restore is for bringing
 	// one of them here.
 	f = &ghFake{out: map[string]string{"gh repo view": `{"url":"https://github.com/someone/x","visibility":"PRIVATE","isEmpty":false}`}}
-	_, err := GitHubRepo("personal", f.run, nil)
+	_, err := GitHubRepo("personal", "", f.run, nil)
 	var taken *ErrRepoTaken
 	if !errors.As(err, &taken) || len(taken.Taken) != 2 || !strings.Contains(err.Error(), "augmented-brain restore") {
 		t.Errorf("both taken: %v", err)
@@ -127,7 +127,7 @@ func TestRepoNames(t *testing.T) {
 		strings.Repeat("a", 40): "augmented-brain-w-" + strings.Repeat("a", 30),
 	} {
 		hostname = func() (string, error) { return host, nil }
-		names := repoNames("w")
+		names := repoNames("w", "")
 		if names[0] != "augmented-brain-w" || (want == "" && len(names) != 1) || (want != "" && (len(names) != 2 || names[1] != want)) {
 			t.Errorf("%q: %v", host, names)
 		}
@@ -142,7 +142,7 @@ func TestGitHubRepoStartsLogin(t *testing.T) {
 	t.Cleanup(func() { ghCommand = old })
 	f := &ghFake{out: map[string]string{"gh auth status": "not logged in"}, fail: map[string]bool{"gh auth status": true}}
 	started := &Login{Code: "ABCD-1234", URL: "https://github.com/login/device"}
-	_, err := GitHubRepo("trabajo", f.run, func() (*Login, error) { return started, nil })
+	_, err := GitHubRepo("trabajo", "", f.run, func() (*Login, error) { return started, nil })
 	var steps *ErrNoGitHub
 	if !errors.As(err, &steps) || steps.Login != started || !strings.Contains(steps.Steps, "ABCD-1234") || !strings.Contains(steps.Steps, "github.com/login/device") {
 		t.Fatalf("login: %#v", err)
@@ -151,13 +151,13 @@ func TestGitHubRepoStartsLogin(t *testing.T) {
 		t.Errorf("the steps still send the user to a terminal: %s", steps.Steps)
 	}
 	// It could not start: the steps by hand, with the reason.
-	_, err = GitHubRepo("trabajo", f.run, func() (*Login, error) { return nil, errors.New("no network") })
+	_, err = GitHubRepo("trabajo", "", f.run, func() (*Login, error) { return nil, errors.New("no network") })
 	if !errors.As(err, &steps) || steps.Login != nil || !strings.Contains(steps.Steps, "no network") || !strings.Contains(steps.Steps, "gh auth login --web") {
 		t.Errorf("failed start: %#v", err)
 	}
 	// No gh at all: how to install it, and the way without a GitHub account.
 	ghCommand = func() string { return "" }
-	_, err = GitHubRepo("trabajo", f.run, func() (*Login, error) { t.Fatal("login without gh"); return nil, nil })
+	_, err = GitHubRepo("trabajo", "", f.run, func() (*Login, error) { t.Fatal("login without gh"); return nil, nil })
 	if !errors.As(err, &steps) || !strings.Contains(steps.Steps, "github.com/signup") || !strings.Contains(steps.Steps, "backup setup <url>") {
 		t.Errorf("no gh: %#v", err)
 	}
@@ -233,5 +233,15 @@ func TestStartLoginFails(t *testing.T) {
 	}
 	if _, err := startLogin(t.TempDir(), "", time.Second); err == nil {
 		t.Error("no gh: no error")
+	}
+}
+
+// The computer's name of machine.toml, when given, goes before the system's.
+func TestRepoNamesComputer(t *testing.T) {
+	old := hostname
+	t.Cleanup(func() { hostname = old })
+	hostname = func() (string, error) { return "box", nil }
+	if names := repoNames("personal", "box-win"); len(names) != 2 || names[1] != "augmented-brain-personal-box-win" {
+		t.Errorf("with a computer's name: %v", names)
 	}
 }

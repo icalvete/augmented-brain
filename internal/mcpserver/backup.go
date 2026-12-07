@@ -3,7 +3,6 @@ package mcpserver
 import (
 	"errors"
 	"fmt"
-	"os"
 	"time"
 
 	"github.com/icalvete/augmented-brain/internal/backup"
@@ -49,7 +48,7 @@ func setupBackup(b *brain.Brain, url string, run backup.Runner, login backup.Log
 		}
 		return msg, nil
 	}
-	repo, err := backup.GitHubRepo(s.Name, run, login)
+	repo, err := backup.GitHubRepo(s.Name, config.MachineName(c.Dir), run, login)
 	var steps *backup.ErrNoGitHub
 	if errors.As(err, &steps) {
 		return steps.Steps, nil
@@ -70,7 +69,7 @@ func setupBackup(b *brain.Brain, url string, run backup.Runner, login backup.Log
 	if err := backup.Setup(c, s, url); err != nil {
 		return "", err
 	}
-	host, _ := os.Hostname()
+	host := config.ComputerName(c.Dir)
 	res, err := backup.Run(c, s, host)
 	backup.RecordStatusWarning(c.Dir, s.Name, err, res.Warning(c.Language), time.Now())
 	if err != nil {
