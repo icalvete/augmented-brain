@@ -393,7 +393,7 @@ func TestReasonsInTheUsersLanguage(t *testing.T) {
 			t.Errorf("%s: %q", lang, r)
 		}
 	}
-	if r := PowerShell("es").Reason; !strings.Contains(r, "todavía no revisa los comandos de PowerShell") {
+	if r := (Policy{Lang: "es"}).PowerShellCommand("Remove-Item x").Reason; !strings.Contains(r, "no es uno de los cmdlets de PowerShell") {
 		t.Errorf("PowerShell: %q", r)
 	}
 	if r := Write("es", "AKIA"+"ABCDEFGHIJKLMNOP").Reason; !strings.Contains(r, "Los secretos nunca van en ficheros") {

@@ -110,8 +110,11 @@ func TestOutsideGuard(t *testing.T) {
 	if got := preTool(t, cfgDir, out, "PowerShell", map[string]any{"command": "Get-Date"}); got != "" {
 		t.Errorf("PowerShell outside = %q", got)
 	}
-	if got := preTool(t, cfgDir, work, "PowerShell", map[string]any{"command": "Get-Date"}); got != "deny" {
+	if got := preTool(t, cfgDir, work, "PowerShell", map[string]any{"command": "Remove-Item x"}); got != "deny" {
 		t.Errorf("PowerShell inside = %q", got)
+	}
+	if got := preTool(t, cfgDir, work, "PowerShell", map[string]any{"command": "Get-Date"}); got != "" {
+		t.Errorf("PowerShell reader inside = %q", got)
 	}
 	// Its own files stay protected; the project's settings are the user's outside.
 	if got := preTool(t, cfgDir, out, "Write", map[string]any{"file_path": filepath.Join(cfgDir, config.GuardFile), "content": "reach = \"machine\"\n"}); got != "ask" {
