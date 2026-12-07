@@ -78,9 +78,6 @@ func (p Policy) PowerShellCommand(line string) Decision {
 // pwsh checks a line of PowerShell: allowed when every command in it is a reader
 // written in the small part the guard reads, denied otherwise.
 func (p Policy) pwsh(line string) Decision {
-	if p.outside {
-		return allow
-	}
 	if what := FindSecret(line); what != "" {
 		return Decision{Deny, i18n.T(p.Lang, "guard.secret.command", p.secret(what))}
 	}
@@ -252,15 +249,11 @@ func parsePwsh(line string) (cmds [][]pwshWord, bad string) {
 			if afterPipe && len(cur) == 0 && !inWord {
 				continue // a pipeline goes on in the next line
 			}
-			if b := endCommand(false); b != "" {
-				return nil, b
-			}
-			afterPipe = false
+			endCommand(false) // never empty after a pipe: that went on above
 		case r == ';':
 			if b := endCommand(false); b != "" {
 				return nil, b
 			}
-			afterPipe = false
 		case r == '|':
 			if i+1 < len(rs) && rs[i+1] == '|' {
 				return nil, "||"
