@@ -167,15 +167,6 @@ func (p Policy) root(reason string) Decision {
 	return Decision{Deny, reason}
 }
 
-// PowerShell is the answer to any command for Claude Code's PowerShell tool, the main
-// one on Windows. The guard reads POSIX shell, not PowerShell, so it cannot tell a safe
-// PowerShell command from a push or an elevation: it blocks them all and sends the
-// assistant to Bash (Git Bash on Windows), where every rule applies. lang is the
-// user's language.
-func PowerShell(lang string) Decision {
-	return Decision{Deny, i18n.T(lang, "guard.powershell")}
-}
-
 // maxDepth is how deep the guard follows a command run by another one (sudo, ssh,
 // bash -c, find -exec, a git alias…); past it the user is asked. Every level counts,
 // so no input can keep the guard busy for long.
@@ -585,7 +576,7 @@ func init() { // in init: the rules call simple, which reads this table
 			rules[n] = rule
 		}
 	}
-	add(func(p Policy, c call) Decision { return p.windowsShell(c.name) }, "powershell", "pwsh", "cmd")
+	add(func(p Policy, c call) Decision { return p.windowsShell(c.name, c.args) }, "powershell", "pwsh", "cmd")
 	add(func(p Policy, c call) Decision {
 		return p.root(i18n.T(p.Lang, "guard.root.admin", c.name, p.rootReason()))
 	}, "gsudo", "runas", "sudoedit")
@@ -857,10 +848,38 @@ func kubectlDebugNode(args []string) string {
 	return ""
 }
 
-// windowsShell is cmd, powershell or pwsh run from Bash: the guard reads neither.
-func (p Policy) windowsShell(name string) Decision {
+// windowsShell is cmd, powershell or pwsh run from Bash. The guard does not read cmd;
+// of PowerShell, only a line given with -Command, which it checks as the PowerShell
+// tool's (pwsh.go). A script file, an encoded command, a command read from stdin or
+// a shell left open are denied.
+func (p Policy) windowsShell(name string, args []string) Decision {
 	if p.outside {
 		return allow // a general rule
+	}
+	if name == "cmd" {
+		return Decision{Deny, i18n.T(p.Lang, "guard.powershell.bash", name)}
+	}
+options:
+	for i := 0; i < len(args); i++ {
+		a := strings.ToLower(args[i])
+		if strings.HasPrefix(a, "/") {
+			a = "-" + a[1:] // Windows PowerShell takes /Command too
+		}
+		a = strings.TrimPrefix(a, "-")
+		switch {
+		case a == "c" || a == "command" || a == "-command":
+			line := strings.Join(args[i+1:], " ")
+			if strings.TrimSpace(line) == "" || line == "-" {
+				break options // nothing, or a command read from stdin
+			}
+			return p.pwsh(line)
+		case slices.Contains([]string{"nop", "noprofile", "noni", "noninteractive", "nol", "nologo", "sta", "mta"}, a):
+			continue
+		case slices.Contains([]string{"ex", "ep", "executionpolicy", "w", "windowstyle", "wd", "workingdirectory", "o", "outputformat", "of", "if", "inputformat"}, a):
+			i++ // takes a value
+			continue
+		}
+		break // -File, -EncodedCommand, -NoExit, a script, or what it is not known
 	}
 	return Decision{Deny, i18n.T(p.Lang, "guard.powershell.bash", name)}
 }

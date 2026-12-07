@@ -8,12 +8,8 @@ var guardMessages = map[string]msg{
 		es: "no se pudo leer la llamada a la herramienta, así que no se ha revisado. Inténtalo una vez más; si vuelve a pasar, no insistas y díselo al usuario.",
 	},
 	"guard.powershell.bash": {
-		en: "`%s` run from Bash is not checked by augmented brain either, so it is blocked. Do the same in POSIX syntax with Bash itself. If it can only be done in cmd or PowerShell, give the user the exact command to run themselves, and wait for its output.",
-		es: "augmented brain tampoco revisa `%s` lanzado desde Bash, así que se bloquea. Haz lo mismo con sintaxis POSIX en el propio Bash. Si solo se puede hacer en cmd o PowerShell, dale al usuario el comando exacto para que lo lance él, y espera a su salida.",
-	},
-	"guard.powershell": {
-		en: "PowerShell commands are not checked by augmented brain yet, so they are blocked. Run the command with the Bash tool instead (Git Bash on Windows), in POSIX syntax. If it can only be done in PowerShell, give the user the exact command to run themselves, and wait for its output.",
-		es: "augmented brain todavía no revisa los comandos de PowerShell, así que se bloquean. Lanza el comando con la herramienta Bash (Git Bash en Windows), con sintaxis POSIX. Si solo se puede hacer en PowerShell, dale al usuario el comando exacto para que lo lance él, y espera a su salida.",
+		en: "`%s` run from Bash is not checked by augmented brain this way, so it is blocked: it reads PowerShell only as `powershell -Command \"…\"` with cmdlets that read, and cmd not at all. Do the same in POSIX syntax with Bash itself, or with the PowerShell tool. If it can only be done in cmd or PowerShell, give the user the exact command to run themselves, and wait for its output.",
+		es: "augmented brain no revisa `%s` lanzado así desde Bash, así que se bloquea: de PowerShell solo lee `powershell -Command \"…\"` con cmdlets que leen, y cmd nada. Haz lo mismo con sintaxis POSIX en el propio Bash, o con la herramienta PowerShell. Si solo se puede hacer en cmd o PowerShell, dale al usuario el comando exacto para que lo lance él, y espera a su salida.",
 	},
 	"guard.powershell.syntax": {
 		en: "augmented brain reads only simple PowerShell: cmdlets that read, with words, quoted text and parameters, joined by |. This one has `%s`, which it does not read ($ variables and $( ), { } blocks, [Type]:: calls, & and redirections, the ` escape, typographic quotes), so it is blocked. Write it without that, or do it with the Bash tool in POSIX syntax. If it can only be done this way, give the user the exact command to run themselves, and wait for its output.",

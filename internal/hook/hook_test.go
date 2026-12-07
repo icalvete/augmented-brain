@@ -126,7 +126,9 @@ func TestPreToolUse(t *testing.T) {
 		// The repositories of a space are allowed from a session anywhere, like the profiles.
 		{map[string]any{"cwd": "/", "tool_name": "Bash", "tool_input": map[string]any{"command": "git -C " + filepath.ToSlash(filepath.Join(work, "repo")) + " push"}}, ""},
 		{map[string]any{"cwd": work, "tool_name": "PowerShell", "tool_input": map[string]any{"command": "git push origin main"}}, "deny"},
-		{map[string]any{"cwd": work, "tool_name": "PowerShell", "tool_input": map[string]any{"command": "Get-ChildItem"}}, "deny"},
+		{map[string]any{"cwd": work, "tool_name": "PowerShell", "tool_input": map[string]any{"command": "Get-ChildItem"}}, ""},
+		{map[string]any{"cwd": work, "tool_name": "PowerShell", "tool_input": map[string]any{"command": "Get-Item $(Remove-Item x)"}}, "deny"},
+		{map[string]any{"cwd": work, "tool_name": "PowerShell", "tool_input": map[string]any{}}, "deny"},                                       // a call it cannot read
 		{map[string]any{"cwd": "/", "tool_name": "Bash", "tool_input": map[string]any{"command": "aws s3 rm s3://b/k --profile prod"}}, "ask"}, // machine-wide, outside the space too
 		{map[string]any{"cwd": "/", "tool_name": "Bash", "tool_input": map[string]any{"command": "sudo id"}}, "deny"},                          // general rule
 		{map[string]any{"cwd": work, "tool_name": "Write", "tool_input": map[string]any{"file_path": "/x", "content": key}}, "deny"},

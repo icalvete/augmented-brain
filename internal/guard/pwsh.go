@@ -268,6 +268,8 @@ func parsePwsh(line string) (cmds [][]pwshWord, bad string) {
 			}
 		case strings.ContainsRune("$@(){}[]&<>`", r):
 			return nil, string(r)
+		case r == subst:
+			return nil, "$(" // what Bash made of a substitution in the line it ran
 		case r > 0x7e || r < 0x20:
 			return nil, string(r) // other spaces and signs PowerShell may read its own way
 		default:

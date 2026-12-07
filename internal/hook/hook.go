@@ -435,10 +435,11 @@ func toolDecision(p guard.Policy, i input) guard.Decision {
 		}
 		return d
 	case "PowerShell":
-		if p.Outside {
-			return guard.Decision{} // a general rule: not outside the spaces
+		cmd, ok := text("command")
+		if _, there := i.ToolInput["command"]; !ok || !there {
+			return unreadable
 		}
-		return guard.PowerShell(p.Lang)
+		return p.PowerShellCommand(cmd)
 	case "Read", "Grep":
 		key := map[string]string{"Read": "file_path", "Grep": "path"}[i.ToolName]
 		path, ok := text(key)
