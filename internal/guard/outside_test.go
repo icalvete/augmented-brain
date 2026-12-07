@@ -17,7 +17,7 @@ import (
 var generalOnly = []string{"guard.root", "guard.root.admin", "guard.root.changed", "guard.root.container",
 	"guard.root.exception", "guard.root.machinectl", "guard.root.runuser", "guard.root.ssh", "guard.root.su",
 	"guard.root.systemdrun", "guard.powershell.bash", "guard.powershell.syntax", "guard.powershell.cmdlet",
-	"guard.powershell.remote", "guard.powershell.provider", "guard.secret.command", "guard.secret.inner",
+	"guard.powershell.remote", "guard.powershell.provider", "guard.root.gsudo", "guard.root.runas", "guard.root.windows", "guard.secret.command", "guard.secret.inner",
 	"guard.secret.write", "guard.awskey"}
 
 // generalAny are every reason a general rule may give, including those that hold
