@@ -197,9 +197,14 @@ of your secrets) can still be the same on all of them.
 Give it a private git repository of its own, and connect it on each computer:
 
 ```bash
-augmented-brain backup setup --shared git@github.com:lucia/brain-shared.git
+augmented-brain backup setup --shared
 augmented-brain backup
 ```
+
+Without an address, it uses your GitHub account: the repository your other computers
+already keep them in (found by what it holds, whatever its name), or a new private
+`augmented-brain-shared` on the first computer. On another host, give the address:
+`augmented-brain backup setup --shared git@gitlab.com:lucia/brain-shared.git`.
 
 On the first computer, the backup puts what it has in the repository. On the next ones,
 it joins what is there: an empty profile or an empty list of secrets never blanks the

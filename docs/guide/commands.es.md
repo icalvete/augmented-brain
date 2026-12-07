@@ -319,16 +319,22 @@ compartidas, tu perfil y los nombres de tus secretos) a un repositorio propio, p
 mantenerlo al día con tus otros ordenadores. Mira
 [Varios ordenadores](backup.es.md#varios-ordenadores).
 
-Sintaxis: `augmented-brain backup setup [--shared] <dirección>`
+Sintaxis: `augmented-brain backup setup <dirección>` o
+`augmented-brain backup setup --shared [<dirección>]`
 
 Opciones:
 
 - `--shared`: conecta las notas compartidas, tu perfil y los nombres de tus secretos, no
-  el espacio de esta carpeta.
+  el espacio de esta carpeta. Sin dirección usa GitHub, con `gh`: el repositorio donde
+  tus otros ordenadores ya las guardan, encontrado por lo que tiene dentro, se llame como
+  se llame; o, si no hay ninguno, uno privado nuevo, `augmented-brain-shared`. ¿Aún no
+  has entrado en GitHub? Empieza la entrada y te da un código para escribir en el
+  navegador; vuelve a lanzarlo cuando hayas entrado.
 
 ```bash
 augmented-brain backup setup git@gitlab.com:lucia/brain-trabajo.git
 augmented-brain backup setup --shared git@gitlab.com:lucia/brain-compartido.git
+augmented-brain backup setup --shared
 ```
 
 Para que te cree el repositorio en tu cuenta de GitHub, pídeselo a Claude: "configura la

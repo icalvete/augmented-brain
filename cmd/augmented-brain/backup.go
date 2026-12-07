@@ -31,6 +31,9 @@ func backupFlags(errOut io.Writer) (fs *flag.FlagSet, all *bool, only *string, a
 	return fs, all, only, auto
 }
 
+// sharedRepo finds or makes the repository of the shared notes. Tests replace it.
+var sharedRepo = backup.SharedRepo
+
 // cmdBackup: `backup` saves the current space (or every space with --all);
 // `backup setup <url>` connects the current space to a private repository.
 func cmdBackup(args []string, out, errOut io.Writer) int {
@@ -39,7 +42,7 @@ func cmdBackup(args []string, out, errOut io.Writer) int {
 		if i := slices.Index(rest, "--shared"); i >= 0 {
 			rest, shared = append(append([]string{}, rest[:i]...), rest[i+1:]...), true
 		}
-		if len(rest) != 1 || strings.HasPrefix(rest[0], "-") {
+		if len(rest) > 1 || (len(rest) == 0 && !shared) || (len(rest) == 1 && strings.HasPrefix(rest[0], "-")) {
 			fmt.Fprintln(errOut, i18n.T(userLanguage(), "usage.backup.setup"))
 			return 2
 		}
@@ -47,6 +50,24 @@ func cmdBackup(args []string, out, errOut io.Writer) int {
 			c, ok := loadConfig(errOut)
 			if !ok {
 				return 1
+			}
+			if len(rest) == 0 {
+				// No address: the repository the other computers keep them in, or a
+				// new one, found or made with gh.
+				url, found, err := sharedRepo(backup.Exec, backup.GHLogin(c.Dir))
+				var steps *backup.ErrNoGitHub
+				if errors.As(err, &steps) {
+					fmt.Fprintln(errOut, steps.Steps)
+					return 1
+				}
+				if err != nil {
+					fmt.Fprintln(errOut, err)
+					return 1
+				}
+				if found {
+					fmt.Fprintln(out, i18n.T(c.Language, "backup.shared.found", backup.WithoutPassword(url)))
+				}
+				rest = []string{url}
 			}
 			if err := backup.SetupShared(c, rest[0]); err != nil {
 				fmt.Fprintln(errOut, err)

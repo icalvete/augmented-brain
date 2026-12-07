@@ -306,16 +306,22 @@ With `--shared`, it connects instead what every space shares (the shared notes, 
 profile and the names of your secrets) to a repository of their own, to keep them in
 step with your other computers. See [Several computers](backup.md#several-computers).
 
-Syntax: `augmented-brain backup setup [--shared] <address>`
+Syntax: `augmented-brain backup setup <address>` or
+`augmented-brain backup setup --shared [<address>]`
 
 Options:
 
 - `--shared`: connect the shared notes, your profile and the names of your secrets, not
-  this folder's space.
+  this folder's space. Without an address it uses GitHub, through `gh`: the repository
+  where your other computers already keep them, found by what it holds, whatever its
+  name; or, if there is none, a new private `augmented-brain-shared`. Not signed in to
+  GitHub yet? It starts the login and gives you a code to type in the browser; run it
+  again once you have.
 
 ```bash
 augmented-brain backup setup git@gitlab.com:lucia/brain-work.git
 augmented-brain backup setup --shared git@gitlab.com:lucia/brain-shared.git
+augmented-brain backup setup --shared
 ```
 
 To create the repository in your GitHub account for you, ask Claude: "set up the backup".

@@ -136,16 +136,16 @@ var cmdHelpMessages = map[string]msg{
 		es: "Conecta el espacio de esta carpeta a un repositorio git privado. Todavía no copia nada: lanza después augmented-brain backup para hacer la primera copia (te lo dice).",
 	},
 	"cmdhelp.backup setup.syntax": {
-		en: "augmented-brain backup setup [--shared] <address>",
-		es: "augmented-brain backup setup [--shared] <dirección>",
+		en: "augmented-brain backup setup <address>\naugmented-brain backup setup --shared [<address>]",
+		es: "augmented-brain backup setup <dirección>\naugmented-brain backup setup --shared [<dirección>]",
 	},
 	"cmdhelp.backup setup.options": {
-		en: "--shared\tconnect the shared notes, your profile and the names of your secrets, not this folder's space.",
-		es: "--shared\tconecta las notas compartidas, tu perfil y los nombres de tus secretos, no el espacio de esta carpeta.",
+		en: "--shared\tconnect the shared notes, your profile and the names of your secrets, not this folder's space. Without an address it uses GitHub, through gh: the repository where your other computers already keep them, found by what it holds, whatever its name; or, if there is none, a new private augmented-brain-shared. Not signed in to GitHub yet? It starts the login and gives you a code to type in the browser; run it again once you have.",
+		es: "--shared\tconecta las notas compartidas, tu perfil y los nombres de tus secretos, no el espacio de esta carpeta. Sin dirección usa GitHub, con gh: el repositorio donde tus otros ordenadores ya las guardan, encontrado por lo que tiene dentro, se llame como se llame; o, si no hay ninguno, uno privado nuevo, augmented-brain-shared. ¿Aún no has entrado en GitHub? Empieza la entrada y te da un código para escribir en el navegador; vuelve a lanzarlo cuando hayas entrado.",
 	},
 	"cmdhelp.backup setup.example": {
-		en: "augmented-brain backup setup git@gitlab.com:lucia/brain-work.git\naugmented-brain backup setup --shared git@gitlab.com:lucia/brain-shared.git",
-		es: "augmented-brain backup setup git@gitlab.com:lucia/brain-trabajo.git\naugmented-brain backup setup --shared git@gitlab.com:lucia/brain-compartido.git",
+		en: "augmented-brain backup setup git@gitlab.com:lucia/brain-work.git\naugmented-brain backup setup --shared git@gitlab.com:lucia/brain-shared.git\naugmented-brain backup setup --shared",
+		es: "augmented-brain backup setup git@gitlab.com:lucia/brain-trabajo.git\naugmented-brain backup setup --shared git@gitlab.com:lucia/brain-compartido.git\naugmented-brain backup setup --shared",
 	},
 	"cmdhelp.restore.what": {
 		en: "Brings a space back from its backup, on a new machine.",
