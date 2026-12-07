@@ -202,9 +202,14 @@ los nombres de tus secretos) puede seguir siendo lo mismo en todos.
 Dale un repositorio git privado propio, y conéctalo en cada ordenador:
 
 ```bash
-augmented-brain backup setup --shared git@github.com:lucia/brain-compartido.git
+augmented-brain backup setup --shared
 augmented-brain backup
 ```
+
+Sin dirección usa tu cuenta de GitHub: el repositorio donde tus otros ordenadores ya las
+guardan (encontrado por lo que tiene dentro, se llame como se llame), o uno privado
+nuevo, `augmented-brain-shared`, en el primer ordenador. En otro servicio, da la
+dirección: `augmented-brain backup setup --shared git@gitlab.com:lucia/brain-compartido.git`.
 
 En el primer ordenador, la copia sube lo que tiene al repositorio. En los siguientes, se
 une a lo que ya hay: un perfil vacío o una lista de secretos vacía nunca borra los de los

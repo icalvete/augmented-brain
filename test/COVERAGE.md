@@ -48,6 +48,7 @@ row here with the test that covers it.
 |---|---|
 | `init` | `cmd` `TestInitDefaultSpaces`, `TestInitOneSpace`, `TestInitCustomAsks`, `TestInitRefusesAnUnknownLanguage`, `TestInitWarnsWithoutThePlugin`; `internal/setup` |
 | `space`, `space add` | `cmd` `TestSpaceCommand`, `TestSpaceAdd`; `internal/setup` `TestAddSpaceErrors` |
+| `backup setup --shared` without an address: copies found by what they hold, the shared repository found or made | `internal/backup` `TestFindCopies`, `TestFindCopiesNeedsGitHub`, `TestSharedRepo`; `cmd` `TestBackupSetupSharedWithoutAddress` |
 | `computer`, `computer name`; `machine.toml` (backup repository name, remote prefix) | `cmd` `TestComputer`; `internal/config` `TestMachineFile`, `TestMachineNames`; `internal/backup` `TestRepoNamesComputer`; `internal/remote` `TestSettings` |
 | `check` | `cmd` `TestCheckUsesTheDefaultSpace`, `TestCheckWarnsOfMissingRepos`, `TestCheckFindsSecretsInDocs`, `TestCheckMakesNotesPrivate` |
 | `doctor` | `internal/doctor` (12 tests), `internal/remote` `TestLingering` (background sessions that keep their process), `cmd` `TestSaysThereIsNoBackup`, `TestConfigRestoreFixesABrokenConfig` |
