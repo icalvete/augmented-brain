@@ -17,6 +17,8 @@ func TestMain(m *testing.M) {
 	hostmem.Local = nil
 	askClaude = false
 	askCodex = false
+	elevated = func() bool { return false }
+	gsudoMode = func() (string, error) { return "", os.ErrNotExist }
 	localLeftovers = func() (leftovers.Env, bool) { return leftovers.Env{}, false }
 	os.Exit(m.Run())
 }

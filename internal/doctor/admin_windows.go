@@ -2,7 +2,7 @@ package doctor
 
 import "golang.org/x/sys/windows"
 
-// elevated says whether this program runs as the administrator (UAC elevated).
-func elevated() bool {
+// processElevated says whether this program runs as the administrator (UAC elevated).
+func processElevated() bool {
 	return windows.GetCurrentProcessToken().IsElevated()
 }
