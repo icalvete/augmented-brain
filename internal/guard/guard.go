@@ -579,7 +579,10 @@ func init() { // in init: the rules call simple, which reads this table
 	add(func(p Policy, c call) Decision { return p.windowsShell(c.name, c.args) }, "powershell", "pwsh", "cmd")
 	add(func(p Policy, c call) Decision {
 		return p.root(i18n.T(p.Lang, "guard.root.admin", c.name, p.rootReason()))
-	}, "gsudo", "runas", "sudoedit")
+	}, "sudoedit")
+	add(Policy.gsudo, "gsudo")
+	add(Policy.runas, "runas")
+	add(Policy.windowsAdmin, "schtasks", "sc", "reg")
 	add(Policy.source, "source", ".")
 	// sudo-rs and su-rs come with Ubuntu 25.10 and later, next to sudo and su.
 	add(func(p Policy, c call) Decision { return p.sudo(c.name, c.args, c.stdin, c.env, c.depth) }, "sudo", "sudo-rs", "doas")

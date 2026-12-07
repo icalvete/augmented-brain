@@ -109,6 +109,13 @@ func (p Policy) pwshCommand(words []pwshWord) Decision {
 	if real, ok := pwshAliases[name]; ok {
 		name = real
 	}
+	if words[0].bare && (name == "gsudo" || name == "sudo") {
+		return p.pwshElevate(words)
+	}
+	if words[0].bare && (name == "start-process" || name == "start" || name == "saps") &&
+		slices.ContainsFunc(words[1:], func(w pwshWord) bool { return strings.EqualFold(w.text, "runas") }) {
+		return Decision{Deny, i18n.T(p.Lang, "guard.root.runas", "Start-Process -Verb RunAs")}
+	}
 	// A quoted first word is a value, not a command; one with a dash, a parameter.
 	if !words[0].bare || words[0].param || !slices.Contains(pwshReaders, name) {
 		return Decision{Deny, i18n.T(p.Lang, "guard.powershell.cmdlet", words[0].text)}
