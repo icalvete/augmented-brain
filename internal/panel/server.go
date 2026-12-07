@@ -383,11 +383,20 @@ func (s *Server) closeNet() {
 	if d == nil {
 		return
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	// Shutdown waits for a connection that was opened but has sent no request yet (a
+	// browser or http.Transport may open one ahead) up to 5 seconds before calling it
+	// idle. POST /local waits here, and the command that asked waits 2 seconds for
+	// it: after a short wait, the connections left are closed.
+	ctx, cancel := context.WithTimeout(context.Background(), netCloseWait)
 	defer cancel()
-	_ = d.srv.Shutdown(ctx)
+	if err := d.srv.Shutdown(ctx); err != nil {
+		_ = d.srv.Close()
+	}
 	<-d.done
 }
+
+// netCloseWait is how long closeNet lets requests in course on the network socket end.
+const netCloseWait = 500 * time.Millisecond
 
 // netPort is the network socket's port, or 0.
 func (s *Server) netPort() int {
