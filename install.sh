@@ -729,9 +729,24 @@ launch=0
 (exec </dev/tty) 2>/dev/null && launch=1
 desktop=0
 has_desktop && desktop=1
-AB_NEW_TERMINAL="$new_terminal" AB_RELOAD="$reload" AB_LAUNCH="$launch" AB_DESKTOP="$desktop" "$DIR/augmented-brain" init "$@" </dev/null
+# With a terminal, init asks: is this the first computer, or does the person use
+# augmented brain on another one already (then it brings their notes from GitHub)? It
+# says in AB_FOLDER_FILE the folder of the space to open, which is not always work.
+folder_file=""
+if [ "$launch" = 1 ] && [ "${AB_YES:-}" != 1 ]; then
+  set -- "$@" --guided
+  folder_file=$(mktemp "${TMPDIR:-/tmp}/augmented-brain-folder.XXXXXX")
+  AB_NEW_TERMINAL="$new_terminal" AB_RELOAD="$reload" AB_LAUNCH="$launch" AB_DESKTOP="$desktop" AB_FOLDER_FILE="$folder_file" \
+    "$DIR/augmented-brain" init "$@" </dev/tty
+else
+  AB_NEW_TERMINAL="$new_terminal" AB_RELOAD="$reload" AB_LAUNCH="$launch" AB_DESKTOP="$desktop" "$DIR/augmented-brain" init "$@" </dev/null
+fi
 [ "$launch" = 1 ] || exit 0
 if [ "$lang" = es ]; then work="$HOME/augmented-brain/trabajo"; else work="$HOME/augmented-brain/work"; fi
+if [ -n "$folder_file" ]; then
+  [ -s "$folder_file" ] && work=$(head -n 1 "$folder_file")
+  rm -f "$folder_file"
+fi
 echo
 if [ "$desktop" = 1 ]; then
   # A Claude app already running keeps the window: a second one only hands over to it

@@ -254,6 +254,10 @@ var commandMessages = map[string]msg{
 		en: "Space %s will back up to %s. Run `augmented-brain backup` to make the first copy.",
 		es: "El espacio %s hará sus copias en %s. Lanza `augmented-brain backup` para hacer la primera.",
 	},
+	"backup.shared.nogh": {
+		en: "Without an address, this needs gh, GitHub's program, signed in. Run the installer again and say yes to gh, or give the address of a private git repository: augmented-brain backup setup --shared <url>",
+		es: "Sin dirección, esto necesita gh, el programa de GitHub, con la sesión iniciada. Vuelve a lanzar el instalador y di que sí a gh, o da la dirección de un repositorio git privado: augmented-brain backup setup --shared <url>",
+	},
 	"backup.shared.found": {
 		en: "Your other computers keep your shared notes in %s: this one joins them.",
 		es: "Tus otros ordenadores guardan tus notas compartidas en %s: este se une a ellos.",

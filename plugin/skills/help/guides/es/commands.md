@@ -65,7 +65,8 @@ Prepara todo: los espacios, la configuración y el plugin de Claude Code. El ins
 lanza por ti la primera vez.
 
 Sintaxis: `augmented-brain init [--custom] [--language en|es] [--space <nombre>]
-[--work <carpeta>] [--memory <carpeta>] [--reach machine|spaces] [--yes] [--no-plugin]`
+[--work <carpeta>] [--memory <carpeta>] [--reach machine|spaces] [--guided] [--yes]
+[--no-plugin]`
 
 ```bash
 augmented-brain init
@@ -92,6 +93,10 @@ Si ya hay configuración, se para y no cambia nada. Para añadir un espacio, usa
   instalador la pasa cuando Claude Code ya estaba en el ordenador. Solo vale la primera
   vez: si ya hay configuración, se rechaza, y la elección se cambia en la página Guardia
   del panel.
+- `--guided`: pregunta si es tu primer ordenador con augmented brain y el nombre de este
+  ordenador; en otro ordenador, trae las notas de tus copias en GitHub, espacio a espacio
+  ([Otro ordenador](install.md#otro-ordenador)). El instalador lo pasa cuando tiene
+  terminal. No pregunta por el plugin: lo instala.
 - `--yes`: no pregunta; usa las opciones que le des y lo que hay por defecto.
 - `--no-plugin`: no instala el plugin de Claude Code.
 

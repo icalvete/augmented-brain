@@ -20,6 +20,7 @@ func TestBackupSetupSharedWithoutAddress(t *testing.T) {
 	}
 	_, cfg := home(t)
 	t.Setenv("PATH", filepath.Dir(git)) // git, which the setup runs; still no claude
+	useFakeAccount(t, &fakeAccount{loggedIn: true})
 	old := sharedRepo
 	t.Cleanup(func() { sharedRepo = old })
 	sharedRepo = func(backup.Runner, backup.LoginStarter) (string, bool, error) {
@@ -36,7 +37,7 @@ func TestBackupSetupSharedWithoutAddress(t *testing.T) {
 		return "", false, &backup.ErrNoGitHub{Steps: "sign in to GitHub first"}
 	}
 	errOut.Reset()
-	if code := run([]string{"backup", "setup", "--shared"}, nil, &out, &errOut); code != 1 || !strings.Contains(errOut.String(), "sign in to GitHub first") {
+	if code := run([]string{"backup", "setup", "--shared"}, nil, &out, &errOut); code != 1 || !strings.Contains(errOut.String(), "gh") {
 		t.Errorf("no GitHub: %d %q", code, errOut.String())
 	}
 	errOut.Reset()

@@ -104,6 +104,10 @@ volver a encenderla, quita la línea (en Windows, `setx AB_NO_AUTO_BACKUP ""`).
 
 ## En una máquina nueva
 
+Con las copias en GitHub, el instalador lo hace todo: contesta que ya usas augmented
+brain en otro ordenador, y trae los espacios que elijas. Mira
+[Otro ordenador](install.md#otro-ordenador). A mano, o desde otro servidor de git:
+
 1. Instala augmented brain con el comando de siempre. Te crea los espacios vacíos. Si al
    acabar se abre Claude, ciérralo sin hacer la entrevista: tu perfil viene en la copia.
 2. Si el repositorio está en GitHub, entra una vez con `gh auth login`, para que git

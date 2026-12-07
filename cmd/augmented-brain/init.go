@@ -15,6 +15,7 @@ import (
 	"github.com/icalvete/augmented-brain/internal/claudecode"
 	"github.com/icalvete/augmented-brain/internal/config"
 	"github.com/icalvete/augmented-brain/internal/i18n"
+	"github.com/icalvete/augmented-brain/internal/paths"
 	"github.com/icalvete/augmented-brain/internal/setup"
 	"github.com/icalvete/augmented-brain/internal/state"
 )
@@ -56,8 +57,8 @@ func spaceFlags(name string, errOut io.Writer) (*flag.FlagSet, *setup.Options, *
 
 // initOptions are init's own flags, besides the space's.
 type initOptions struct {
-	lang, reach      string
-	noPlugin, custom bool
+	lang, reach              string
+	noPlugin, custom, guided bool
 }
 
 // initFlags are init's flags: the space's, --language, --reach, --no-plugin and --custom.
@@ -68,6 +69,7 @@ func initFlags(errOut io.Writer) (fs *flag.FlagSet, o *setup.Options, yes *bool,
 	fs.StringVar(&opts.reach, "reach", "", "where augmented brain acts: machine | spaces (only the first time)")
 	fs.BoolVar(&opts.noPlugin, "no-plugin", false, "do not install the Claude Code plugin")
 	fs.BoolVar(&opts.custom, "custom", false, "ask for the language, the space and its folders")
+	fs.BoolVar(&opts.guided, "guided", false, "ask whether this is the first computer; if not, bring the notes from its backups on GitHub")
 	return fs, o, yes, opts
 }
 
@@ -106,7 +108,8 @@ func cmdInit(args []string, in io.Reader, out, errOut io.Writer) int {
 	if code := checkReach(opts.reach, errOut); code != 0 {
 		return code
 	}
-	a := &asker{in: bufio.NewReader(in), out: out, interactive: *custom && !*yes}
+	guided := opts.guided && !*custom && !*yes && o.Space == "" && o.WorkFolder == "" && o.Memory == ""
+	a := &asker{in: bufio.NewReader(in), out: out, interactive: (*custom || guided) && !*yes}
 	if *lang == "" {
 		*lang = a.ask("Language / Idioma (en, es)", i18n.FromEnv())
 	}
@@ -114,11 +117,30 @@ func cmdInit(args []string, in io.Reader, out, errOut io.Writer) int {
 		fmt.Fprintln(errOut, i18n.T(i18n.FromEnv(), "init.language", *lang))
 		return 2
 	}
-	oneSpace := *custom || o.Space != "" || o.WorkFolder != "" || o.Memory != ""
-	spaces := initSpaces(a, o, *lang, oneSpace)
-	if err := createSpaces(spaces, *lang, *custom, out); err != nil {
-		fmt.Fprintln(errOut, err)
-		return 1
+	var spaces []setup.Options
+	if guided {
+		dir, err := config.Dir()
+		if err != nil {
+			fmt.Fprintln(errOut, err)
+			return 1
+		}
+		if _, err := os.Stat(filepath.Join(dir, config.FileName)); err == nil {
+			fmt.Fprintln(errOut, i18n.T(*lang, "init.exists", dir))
+			return 1
+		}
+		r, err := guidedInit(a, dir, *lang, out, errOut)
+		if err != nil {
+			fmt.Fprintln(errOut, err)
+			return 1
+		}
+		spaces = r.spaces
+	} else {
+		oneSpace := *custom || o.Space != "" || o.WorkFolder != "" || o.Memory != ""
+		spaces = initSpaces(a, o, *lang, oneSpace)
+		if err := createSpaces(spaces, *lang, *custom, out); err != nil {
+			fmt.Fprintln(errOut, err)
+			return 1
+		}
 	}
 	if err := setReach(opts.reach); err != nil {
 		fmt.Fprintln(errOut, err)
@@ -126,7 +148,18 @@ func cmdInit(args []string, in io.Reader, out, errOut io.Writer) int {
 	}
 	plugin := true
 	if !*noPlugin {
-		plugin = installPlugin(a, *lang, out, errOut)
+		// The guided setup does not ask about the plugin: the installer is there for it.
+		pa := a
+		if guided {
+			pa = &asker{out: out}
+		}
+		plugin = installPlugin(pa, *lang, out, errOut)
+	}
+	// The installer opens Claude in the first space's folder: it is told which.
+	if f := os.Getenv("AB_FOLDER_FILE"); f != "" && len(spaces) > 0 {
+		if work, err := paths.Resolve(spaces[0].WorkFolder); err == nil {
+			_ = os.WriteFile(f, []byte(work+"\n"), 0o600)
+		}
 	}
 	fmt.Fprintf(out, "\n%s\n", msg(*lang, "ready"))
 	for _, sp := range spaces {
