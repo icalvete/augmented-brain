@@ -119,4 +119,6 @@ Heavier checks, before a release or when you touch what they cover:
   which is where `rehearse.sh` and `test-windows.sh` look for it. If that copy is lost
   but VirtualBox still has the VMs (`VBoxManage list vms`), clone the repository again and
   write each VM's UUID in `test/vm/<dir>/.vagrant/machines/default/virtualbox/id`;
-  `vagrant status` then finds it, even with its box gone from `~/.vagrant.d`.
+  `vagrant status` then finds it, even with its box gone from `~/.vagrant.d`. The Ubuntu VM
+  takes Vagrant's well-known insecure key (`config.ssh.insert_key = false`), so nothing
+  in `.vagrant` is needed to get in.
