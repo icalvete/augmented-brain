@@ -2,6 +2,7 @@ package panel
 
 import (
 	"context"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -132,6 +133,13 @@ func TestNetSocketIsItsOwn(t *testing.T) {
 	if c := get(info.Port, rhost, owner); c != http.StatusForbidden {
 		t.Errorf("local socket, the network's Host: %d", c)
 	}
+	// A connection opened ahead and never used (browsers and http.Transport open them)
+	// must not hold going local past the command's wait.
+	idle, err := net.Dial("tcp", "127.0.0.1:"+strconv.Itoa(info.RemotePort))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer idle.Close()
 	if err := GoLocal(cfg); err != nil {
 		t.Fatal(err)
 	}
