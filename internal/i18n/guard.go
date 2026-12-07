@@ -101,6 +101,18 @@ var guardMessages = map[string]msg{
 		en: "`%s` runs as root (or as the administrator). %s",
 		es: "`%s` se ejecuta como root (o como administrador). %s",
 	},
+	"guard.root.gsudo": {
+		en: "`%s` would leave something elevated after the command (gsudo's cache, an elevated shell), go past the administrator (SYSTEM, TrustedInstaller) or run what augmented brain does not read, so it is blocked. Elevate one command at a time: `gsudo <command>`. If it must be done this way, give the user the exact command to run themselves, and wait for its output.",
+		es: "`%s` dejaría algo elevado después del comando (la caché de gsudo, un shell elevado), iría más allá del administrador (SYSTEM, TrustedInstaller) o ejecutaría lo que augmented brain no lee, así que se bloquea. Eleva un comando cada vez: `gsudo <comando>`. Si hay que hacerlo así, dale al usuario el comando exacto para que lo lance él, y espera a su salida.",
+	},
+	"guard.root.runas": {
+		en: "`%s` runs as the administrator in a way augmented brain does not read, so it is blocked. The one way it reads is `gsudo <command>`, which asks the user when this machine has a root exception. Otherwise give the user the exact command to run themselves, and wait for its output.",
+		es: "`%s` se ejecuta como administrador de una forma que augmented brain no lee, así que se bloquea. La única que lee es `gsudo <comando>`, que pregunta al usuario cuando esta máquina tiene una excepción de root. Si no, dale al usuario el comando exacto para que lo lance él, y espera a su salida.",
+	},
+	"guard.root.windows": {
+		en: "`%s` changes Windows as the administrator does (a task with the highest privileges, a service, the machine's registry). %s",
+		es: "`%s` cambia Windows como lo hace el administrador (una tarea con privilegios máximos, un servicio, el registro de la máquina). %s",
+	},
 	"guard.root.runuser": {
 		en: "`runuser` runs as root unless given another user. %s",
 		es: "`runuser` se ejecuta como root si no se le da otro usuario. %s",
