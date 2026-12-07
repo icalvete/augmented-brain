@@ -15,6 +15,22 @@ var guardMessages = map[string]msg{
 		en: "PowerShell commands are not checked by augmented brain yet, so they are blocked. Run the command with the Bash tool instead (Git Bash on Windows), in POSIX syntax. If it can only be done in PowerShell, give the user the exact command to run themselves, and wait for its output.",
 		es: "augmented brain todavía no revisa los comandos de PowerShell, así que se bloquean. Lanza el comando con la herramienta Bash (Git Bash en Windows), con sintaxis POSIX. Si solo se puede hacer en PowerShell, dale al usuario el comando exacto para que lo lance él, y espera a su salida.",
 	},
+	"guard.powershell.syntax": {
+		en: "augmented brain reads only simple PowerShell: cmdlets that read, with words, quoted text and parameters, joined by |. This one has `%s`, which it does not read ($ variables and $( ), { } blocks, [Type]:: calls, & and redirections, the ` escape, typographic quotes), so it is blocked. Write it without that, or do it with the Bash tool in POSIX syntax. If it can only be done this way, give the user the exact command to run themselves, and wait for its output.",
+		es: "augmented brain solo lee PowerShell sencillo: cmdlets que leen, con palabras, texto entre comillas y parámetros, unidos con |. Este lleva `%s`, que no lee (variables $ y $( ), bloques { }, llamadas [Tipo]::, & y redirecciones, el escape `, comillas tipográficas), así que se bloquea. Escríbelo sin eso, o hazlo con la herramienta Bash con sintaxis POSIX. Si solo se puede hacer así, dale al usuario el comando exacto para que lo lance él, y espera a su salida.",
+	},
+	"guard.powershell.cmdlet": {
+		en: "`%s` is not one of the PowerShell cmdlets augmented brain lets through: only those that read (Get-ChildItem, Get-Content, Get-Item, Get-CimInstance, Select-Object, Where-Object, Format-Table…). Do it with the Bash tool in POSIX syntax, where every rule applies. If it can only be done in PowerShell, give the user the exact command to run themselves, and wait for its output.",
+		es: "`%s` no es uno de los cmdlets de PowerShell que augmented brain deja pasar: solo los que leen (Get-ChildItem, Get-Content, Get-Item, Get-CimInstance, Select-Object, Where-Object, Format-Table…). Hazlo con la herramienta Bash con sintaxis POSIX, donde se aplican todas las reglas. Si solo se puede hacer en PowerShell, dale al usuario el comando exacto para que lo lance él, y espera a su salida.",
+	},
+	"guard.powershell.remote": {
+		en: "`%s` makes the cmdlet act on another machine or as another user, which augmented brain does not let through in PowerShell. Read this machine only; for another one, give the user the exact command to run themselves.",
+		es: "`%s` hace que el cmdlet actúe en otra máquina o como otro usuario, y augmented brain no lo deja pasar en PowerShell. Lee solo esta máquina; para otra, dale al usuario el comando exacto para que lo lance él.",
+	},
+	"guard.powershell.provider": {
+		en: "`%s` is not a file: the environment, the session's variables and functions may hold secrets, so augmented brain does not let PowerShell read them. If you need one value, use the Bash tool, or ask the user.",
+		es: "`%s` no es un fichero: el entorno y las variables y funciones de la sesión pueden guardar secretos, así que augmented brain no deja que PowerShell los lea. Si necesitas un valor, usa la herramienta Bash, o pregunta al usuario.",
+	},
 	"guard.secret.command": {
 		en: "the command has %s written in it. Read secrets from the system keychain, an environment variable or a secrets manager, never from the command line, and never ask the user to paste one in the chat.",
 		es: "el comando contiene %s. Lee los secretos del llavero del sistema, de una variable de entorno o de un gestor de secretos, nunca de la línea de comandos, y nunca pidas al usuario que pegue uno en el chat.",
