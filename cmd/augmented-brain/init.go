@@ -155,6 +155,12 @@ func cmdInit(args []string, in io.Reader, out, errOut io.Writer) int {
 		}
 		plugin = installPlugin(pa, *lang, out, errOut)
 	}
+	// Remote access, offered once everything else is there: it needs the plugin.
+	if guided && plugin && !*noPlugin {
+		if dir, err := config.Dir(); err == nil {
+			guidedRemote(a, dir, *lang, out, errOut)
+		}
+	}
 	// The installer opens Claude in the first space's folder: it is told which.
 	if f := os.Getenv("AB_FOLDER_FILE"); f != "" && len(spaces) > 0 {
 		if work, err := paths.Resolve(spaces[0].WorkFolder); err == nil {

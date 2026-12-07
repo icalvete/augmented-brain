@@ -50,6 +50,9 @@ Todos los ajustes de `remote.toml` están en [Configuración](configuration.md#r
 
 ## Instálalo
 
+El instalador te lo ofrece al final, y entonces hace por ti los dos pasos de abajo: mira
+[Otro ordenador](install.md#otro-ordenador). A mano:
+
 ```bash
 augmented-brain remote install
 ```
