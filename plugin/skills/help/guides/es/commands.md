@@ -151,6 +151,45 @@ augmented-brain space add cliente --work ~/clientes/acme --yes
 
 Lo tienes en [Espacios](spaces.md).
 
+## augmented-brain computer
+
+Dice el nombre de este ordenador para augmented brain. Sus copias y sus sesiones remotas
+se conocen por él.
+
+Sintaxis: `augmented-brain computer`
+
+```bash
+augmented-brain computer
+```
+
+Mientras no le des uno, es el nombre del sistema. Dos ordenadores tuyos con el mismo
+nombre de sistema (la misma máquina con Linux y con Windows, por ejemplo) llevarían
+entonces los mismos nombres en sus copias y sus sesiones: dale a cada uno el suyo con
+`computer name`.
+
+## augmented-brain computer name
+
+Da a este ordenador un nombre propio para augmented brain.
+
+Sintaxis: `augmented-brain computer name <nombre>`
+
+```bash
+augmented-brain computer name casa-windows
+```
+
+Minúsculas, cifras y guiones, 30 como mucho. Se guarda en `machine.toml`, solo en este
+ordenador: ninguna copia lo lleva. Desde entonces:
+
+- Una copia nueva cuyo repositorio de siempre (`augmented-brain-<espacio>`) es de otro
+  ordenador va a `augmented-brain-<espacio>-<nombre>`. Las copias que ya tienes siguen
+  donde están.
+- Las sesiones remotas se llaman `<nombre>-<espacio>`, salvo que `name_prefix` de
+  `remote.toml` diga otra cosa. Si el acceso remoto está instalado, vuelve a lanzar
+  `augmented-brain remote install`.
+- El panel lo enseña.
+
+Más en [Configuración](configuration.md#machinetoml).
+
 ## augmented-brain check
 
 Revisa las notas del espacio de esta carpeta, y rehace su índice si todas son válidas.

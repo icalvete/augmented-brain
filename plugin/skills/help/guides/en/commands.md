@@ -148,6 +148,43 @@ augmented-brain space add client --work ~/clients/acme --yes
 
 See [Spaces](spaces.md).
 
+## augmented-brain computer
+
+Says this computer's name for augmented brain. Its backups and its remote sessions are
+known by it.
+
+Syntax: `augmented-brain computer`
+
+```bash
+augmented-brain computer
+```
+
+Until you give it one, it is the system's name. Two computers of yours with the same
+system name (the same machine with Linux and with Windows, say) would then take the same
+names for their backups and their sessions: give each its own with `computer name`.
+
+## augmented-brain computer name
+
+Gives this computer its own name for augmented brain.
+
+Syntax: `augmented-brain computer name <name>`
+
+```bash
+augmented-brain computer name home-windows
+```
+
+Lowercase letters, digits and dashes, 30 at most. It is kept in `machine.toml`, on this
+computer only: no backup carries it. From then on:
+
+- A new backup whose usual repository (`augmented-brain-<space>`) belongs to another
+  computer goes to `augmented-brain-<space>-<name>`. The backups you already have stay
+  where they are.
+- Remote sessions are called `<name>-<space>`, unless `name_prefix` in `remote.toml` says
+  otherwise. If remote access is set up, run `augmented-brain remote install` again.
+- The panel shows it.
+
+See [Configuration](configuration.md#machinetoml).
+
 ## augmented-brain check
 
 Checks the notes of this folder's space, and rebuilds its index when they are all valid.

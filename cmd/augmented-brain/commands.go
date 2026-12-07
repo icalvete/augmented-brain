@@ -36,6 +36,8 @@ var commands = []command{
 	{name: "init", run: cmdInit, flags: func() []string { fs, _, _, _ := initFlags(io.Discard); return flagNames(fs) }},
 	{name: "space", run: noArgs(func(out, errOut io.Writer) int { return cmdSpace(out, errOut) })},
 	{name: "space add", run: cmdSpaceAdd, flags: func() []string { fs, _, _ := spaceFlags("space add", io.Discard); return flagNames(fs) }},
+	{name: "computer", run: withoutIn(cmdComputer)},
+	{name: "computer name"},
 	{name: "check", run: noArgs(func(out, errOut io.Writer) int { return cmdCheck(out, errOut) })},
 	{name: "doctor", run: noArgs(func(out, errOut io.Writer) int { return cmdDoctor(out, errOut) })},
 	{name: "import", run: withoutIn(cmdImport), flags: func() []string { fs, _, _, _ := importFlags(io.Discard); return flagNames(fs) }},

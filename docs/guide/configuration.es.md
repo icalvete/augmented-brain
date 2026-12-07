@@ -33,6 +33,7 @@ lista de varias líneas.
 | `remote.toml` | El acceso remoto | `remote install` y `remote uninstall` | No |
 | `profile.md` | Tu perfil | `profile_save`, la página Perfil | Sí, en la copia del espacio por defecto, o en el repositorio de las notas compartidas si tienen uno |
 | `shared.toml` | El repositorio de las notas compartidas, para mantenerlas al día con tus otros ordenadores | `backup setup --shared` | No |
+| `machine.toml` | El nombre de este ordenador, para sus copias y sesiones remotas | `computer name` | No |
 
 Por qué tantos ficheros: un programa anterior al que añadió un ajuste rechaza un ajuste
 de `config.toml` que no conoce, pero no hace caso de un fichero que no conoce. Así que
@@ -256,7 +257,23 @@ Lo escribe `augmented-brain backup setup --shared <dirección>`. Sin él, se que
 ordenador y viajan en la copia del espacio por defecto. Mira
 [Varios ordenadores](backup.es.md#varios-ordenadores).
 
-Una línea de `guard.toml`, `session.toml` o `shared.toml` que el programa no conoce no se tiene en
+## `machine.toml`
+
+Junto a `config.toml`, `machine.toml` guarda el nombre de este ordenador para augmented
+brain:
+
+```toml
+name = "casa-windows"
+```
+
+Lo escribe `augmented-brain computer name <nombre>`: minúsculas, cifras y guiones, 30
+como mucho. Una copia nueva cuyo repositorio de siempre es de otro ordenador va a
+`augmented-brain-<espacio>-<nombre>`, y las sesiones remotas se llaman
+`<nombre>-<espacio>` salvo que `name_prefix` de `remote.toml` diga otra cosa. Sin el
+fichero se usa el nombre del sistema, como antes. Se queda en este ordenador: ninguna
+copia lo lleva. Mira [augmented-brain computer](commands.es.md#augmented-brain-computer).
+
+Una línea de `guard.toml`, `session.toml`, `shared.toml` o `machine.toml` que el programa no conoce no se tiene en
 cuenta, pero no se rechaza: una versión más nueva puede añadir ajustes ahí, y una anterior
 sigue funcionando. `doctor` y el inicio de una sesión la nombran, con el nombre correcto
 si parece una errata, porque un ajuste mal escrito ahí no hace nada.
@@ -284,7 +301,7 @@ Todos son opcionales:
   defecto, el `default_space`, o el único espacio si solo hay uno.
 - `name_prefix`: las sesiones se llaman `<name_prefix>-<espacio>`, como
   `mi-portatil-personal`. Una palabra sencilla: letras, cifras, punto, guion y guion
-  bajo. Por defecto, el nombre del ordenador.
+  bajo. Por defecto, el nombre del ordenador (`machine.toml`, o si no, el del sistema).
 - `permission_mode`: cuánto puede hacer Claude sin preguntar. Uno de `default`,
   `acceptEdits`, `plan`, `auto`, `dontAsk` y `bypassPermissions`. Por defecto `default`,
   donde Claude pregunta como siempre y el guardia sigue vigente. **No uses

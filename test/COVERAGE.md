@@ -48,6 +48,7 @@ row here with the test that covers it.
 |---|---|
 | `init` | `cmd` `TestInitDefaultSpaces`, `TestInitOneSpace`, `TestInitCustomAsks`, `TestInitRefusesAnUnknownLanguage`, `TestInitWarnsWithoutThePlugin`; `internal/setup` |
 | `space`, `space add` | `cmd` `TestSpaceCommand`, `TestSpaceAdd`; `internal/setup` `TestAddSpaceErrors` |
+| `computer`, `computer name`; `machine.toml` (backup repository name, remote prefix) | `cmd` `TestComputer`; `internal/config` `TestMachineFile`, `TestMachineNames`; `internal/backup` `TestRepoNamesComputer`; `internal/remote` `TestSettings` |
 | `check` | `cmd` `TestCheckUsesTheDefaultSpace`, `TestCheckWarnsOfMissingRepos`, `TestCheckFindsSecretsInDocs`, `TestCheckMakesNotesPrivate` |
 | `doctor` | `internal/doctor` (12 tests), `internal/remote` `TestLingering` (background sessions that keep their process), `cmd` `TestSaysThereIsNoBackup`, `TestConfigRestoreFixesABrokenConfig` |
 | `clean` and its `doctor` line (worktrees of Claude Code: clean, with changes, with commits, locked by a dead or a live session, locked for another reason, used by a running session, on a branch of the user's; records of missing worktrees; scratch folders of running, recent and old sessions) | `internal/leftovers` (3 tests, real git repositories); tried by hand on 12-nov on a real computer (the list only) |

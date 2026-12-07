@@ -58,7 +58,8 @@ type fileSettings struct {
 var safeWord = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,60}$`)
 
 // LoadSettings reads remote.toml of the configuration c (absent: all defaults, not
-// enabled) and checks it. hostname is the computer's name, the default prefix.
+// enabled) and checks it. The default prefix is the computer's name of machine.toml or,
+// when it gives none, hostname, the system's.
 func LoadSettings(c *config.Config, hostname string) (Settings, error) {
 	var f fileSettings
 	path := filepath.Join(c.Dir, SettingsFile)
@@ -81,6 +82,9 @@ func LoadSettings(c *config.Config, hostname string) (Settings, error) {
 		s.Spaces = c.SpaceNames()
 	}
 	if s.NamePrefix == "" {
+		if n := config.MachineName(c.Dir); n != "" {
+			hostname = n
+		}
 		s.NamePrefix = cleanWord(hostname)
 	}
 	if s.PermissionMode == "" {

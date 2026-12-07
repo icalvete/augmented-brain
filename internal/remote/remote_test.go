@@ -348,6 +348,16 @@ func TestSettings(t *testing.T) {
 	if set.Enabled || !slices.Equal(set.Spaces, []string{c.DefaultSpace}) || set.NamePrefix != "Box-Name-.local" || set.PermissionMode != "default" {
 		t.Errorf("defaults = %+v", set)
 	}
+	// The computer's name of machine.toml goes before the system's.
+	if err := config.SaveMachine(f.cfgDir, config.Machine{Name: "box-win"}); err != nil {
+		t.Fatal(err)
+	}
+	if set, err := LoadSettings(c, "Box Name!.local"); err != nil || set.NamePrefix != "box-win" {
+		t.Errorf("machine.toml: %q %v", set.NamePrefix, err)
+	}
+	if err := os.Remove(filepath.Join(f.cfgDir, config.MachineFile)); err != nil {
+		t.Fatal(err)
+	}
 	write := func(text string) error {
 		if err := os.WriteFile(filepath.Join(f.cfgDir, SettingsFile), []byte(text), 0o600); err != nil {
 			t.Fatal(err)

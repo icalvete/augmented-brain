@@ -314,7 +314,7 @@ func pullShared(c *config.Config, cfgDir string) {
 	}
 	_ = os.WriteFile(stamp, nil, 0o600)
 	_ = os.Chtimes(stamp, Now(), Now())
-	host, _ := os.Hostname()
+	host := config.ComputerName(cfgDir)
 	backup.RecordStatusWarning(cfgDir, backup.SharedStatus, backup.PullShared(c, host, SharedPullLimit), "", Now())
 }
 

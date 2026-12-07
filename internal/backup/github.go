@@ -80,12 +80,16 @@ var hostname = os.Hostname
 
 // repoNames are the names GitHubRepo tries for a space: augmented-brain-<space>, then
 // augmented-brain-<space>-<computer>, so two computers that each start a backup of a
-// space with the same name never share one by chance.
-func repoNames(space string) []string {
+// space with the same name never share one by chance. computer is this computer's name
+// of machine.toml; empty, the system's.
+func repoNames(space, computer string) []string {
 	base := "augmented-brain-" + space
-	h, err := hostname()
-	if err != nil {
-		return []string{base}
+	h := computer
+	if h == "" {
+		var err error
+		if h, err = hostname(); err != nil {
+			return []string{base}
+		}
 	}
 	var b strings.Builder
 	for _, r := range strings.ToLower(h) {
@@ -114,7 +118,9 @@ func repoNames(space string) []string {
 // it tries augmented-brain-<space>-<computer>, and says so in Taken. When gh is not
 // logged in and login is given, it starts the login, so the person only has to accept
 // it in the browser, and answers with the code (ErrNoGitHub with Login).
-func GitHubRepo(space string, run Runner, login LoginStarter) (Repo, error) {
+// computer is this computer's name (config.MachineName), for the second name; empty,
+// the system's.
+func GitHubRepo(space, computer string, run Runner, login LoginStarter) (Repo, error) {
 	gh := ghCommand()
 	if gh == "" {
 		return Repo{}, &ErrNoGitHub{Steps: GitHubSteps(false)}
@@ -131,7 +137,7 @@ func GitHubRepo(space string, run Runner, login LoginStarter) (Repo, error) {
 	}
 	var got Repo
 	var taken []string
-	for _, name := range repoNames(space) {
+	for _, name := range repoNames(space, computer) {
 		found, err := viewRepo(gh, name, run)
 		if err != nil {
 			return Repo{}, err
