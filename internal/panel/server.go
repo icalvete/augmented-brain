@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/icalvete/augmented-brain/internal/backup"
+	"github.com/icalvete/augmented-brain/internal/config"
 	"github.com/icalvete/augmented-brain/internal/doctor"
 	"github.com/icalvete/augmented-brain/internal/filelock"
 	"github.com/icalvete/augmented-brain/internal/i18n"
@@ -171,6 +172,9 @@ func New(cfgDir string, port int) (*Server, error) {
 	s.static = http.StripPrefix("/static/", http.FileServer(http.FS(static)))
 	s.mux = s.routes()
 	s.host = hostName()
+	if n := config.MachineName(s.cfgDir); n != "" {
+		s.host = n
+	}
 	s.last.Store(time.Now().UnixNano())
 	return s, nil
 }

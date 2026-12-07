@@ -51,6 +51,30 @@ var cmdHelpMessages = map[string]msg{
 		en: "augmented-brain space add client",
 		es: "augmented-brain space add cliente",
 	},
+	"cmdhelp.computer.what": {
+		en: "Says this computer's name for augmented brain. Its backups and its remote sessions are known by it.",
+		es: "Dice el nombre de este ordenador para augmented brain. Sus copias y sus sesiones remotas se conocen por él.",
+	},
+	"cmdhelp.computer.syntax": {
+		en: "augmented-brain computer",
+		es: "augmented-brain computer",
+	},
+	"cmdhelp.computer.example": {
+		en: "augmented-brain computer",
+		es: "augmented-brain computer",
+	},
+	"cmdhelp.computer name.what": {
+		en: "Gives this computer its own name for augmented brain.",
+		es: "Da a este ordenador un nombre propio para augmented brain.",
+	},
+	"cmdhelp.computer name.syntax": {
+		en: "augmented-brain computer name <name>",
+		es: "augmented-brain computer name <nombre>",
+	},
+	"cmdhelp.computer name.example": {
+		en: "augmented-brain computer name home-windows",
+		es: "augmented-brain computer name casa-windows",
+	},
 	"cmdhelp.check.what": {
 		en: "Checks the notes of this folder's space, and rebuilds its index when they are all valid.",
 		es: "Revisa las notas del espacio de esta carpeta, y rehace su índice si todas son válidas.",

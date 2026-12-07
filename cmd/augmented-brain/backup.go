@@ -110,7 +110,7 @@ func cmdBackup(args []string, out, errOut io.Writer) int {
 // What every space shares goes first, when it has a repository of its own: it belongs
 // to no space, so any backup keeps it in step.
 func backupSpaces(c *config.Config, spaces []*config.Space, out, errOut io.Writer) int {
-	host, _ := os.Hostname()
+	host := config.ComputerName(c.Dir)
 	code := 0
 	if url := backup.SharedBackup(c.Dir); url != "" {
 		backup.RecordStarted(c.Dir, backup.SharedStatus, time.Now())

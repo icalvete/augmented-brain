@@ -140,7 +140,7 @@ func (s *Server) gitHubRepo(space string) (backup.Repo, error) {
 	if s.github != nil {
 		return s.github(space)
 	}
-	return backup.GitHubRepo(space, backup.Exec, backup.GHLogin(s.cfgDir))
+	return backup.GitHubRepo(space, config.MachineName(s.cfgDir), backup.Exec, backup.GHLogin(s.cfgDir))
 }
 
 // backupStarted is where the browser goes after a copy was started.
@@ -276,7 +276,7 @@ func (s *Server) backupBackPage(v *view, r *http.Request) (string, page, error) 
 
 // goBack is what the panel does to go back to a copy. Tests replace it.
 func (s *Server) goBack(c *config.Config, sp *config.Space, rev string) error {
-	host, _ := os.Hostname()
+	host := config.ComputerName(c.Dir)
 	_, err := backup.GoBack(c, sp, rev, host)
 	return err
 }
