@@ -52,10 +52,19 @@ Then:
    computer that saved it, and how long ago), start a new one of this computer only, or
    do not have it here.
 
+5. **Remote access**, offered at the end, as on a first computer (below).
+
 You type no address and edit no file. What a backup does not carry (the guard's lists,
 your secrets' values, remote access) is in
 [What a restore does not bring](backup.md#what-a-restore-does-not-bring). Without `gh`,
 or with no backup in the account, the computer starts on its own, as a first one.
+
+On any computer, the installer then offers [remote access](remote.md): using this
+computer's Claude from your phone or another computer. Say yes and Claude opens once or
+twice, for the two questions it asks only a person: whether it trusts the folder, and
+"Enable Remote Control?". Accept each and it closes by itself; then the service is set
+up under this computer's name. On Linux it also gives the one command an administrator
+runs, for after a reboot.
 
 ## Linux
 

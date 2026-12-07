@@ -27,6 +27,7 @@ var unbounded = map[string]string{
 	"cmd/augmented-brain/watch.go":              "the keeper of watch pr, detached",
 	"cmd/augmented-brain/telegram.go":           "telegram connect: the person scans a QR code; the Telegram program bounds its own waits",
 	"cmd/augmented-brain/removeself_windows.go": "the line that deletes the program after it ends",
+	"cmd/augmented-brain/guidedremote.go":       "claude, once, with the person answering it; acceptOnce bounds it with acceptLimit",
 }
 
 var (

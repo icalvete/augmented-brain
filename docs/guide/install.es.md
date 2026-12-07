@@ -53,11 +53,20 @@ de siempre y contesta **2** a «¿Es tu primer ordenador con augmented brain?».
    (desde el ordenador que lo guardó, y hace cuánto), empezar uno nuevo solo de este
    ordenador, o no tenerlo aquí.
 
+5. **El acceso remoto**, ofrecido al final, como en un primer ordenador (abajo).
+
 No escribes ninguna dirección ni tocas ningún fichero. Lo que una copia no lleva (las
 listas del guardia, los valores de tus secretos, el acceso remoto) está en
 [Lo que no trae una restauración](backup.es.md#lo-que-no-trae-una-restauración). Sin `gh`,
 o sin ninguna copia en la cuenta, el ordenador empieza por su cuenta, como si fuera el
 primero.
+
+En cualquier ordenador, el instalador ofrece después el [acceso remoto](remote.es.md):
+usar el Claude de este ordenador desde el móvil u otro ordenador. Di que sí y Claude se
+abre una o dos veces, para las dos preguntas que solo contesta una persona: si confía en
+la carpeta y «Enable Remote Control?». Acepta cada una y se cierra solo; después se
+prepara el servicio con el nombre de este ordenador. En Linux también te da el único
+comando que lanza un administrador, para después de reiniciar.
 
 ## Linux
 

@@ -50,6 +50,9 @@ of `remote.toml` is in [Configuration](configuration.md#remotetoml).
 
 ## Install it
 
+The installer offers it at the end, and then does the two steps below for you: see
+[Another computer](install.md#another-computer). By hand:
+
 ```bash
 augmented-brain remote install
 ```

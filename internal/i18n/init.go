@@ -110,6 +110,42 @@ var initMessages = map[string]msg{
 		en: "%s, last saved %s",
 		es: "%s, guardada por última vez %s",
 	},
+	"guided.remote.q": {
+		en: "Remote access: use Claude on this computer from your phone or another computer (claude.ai/code or the Claude app), also after a reboot. The guard stays on.",
+		es: "Acceso remoto: usar el Claude de este ordenador desde el móvil u otro ordenador (claude.ai/code o la app de Claude), también tras reiniciar. El guardia sigue activo.",
+	},
+	"guided.remote.ask": {
+		en: "Set it up now? (yes/no)",
+		es: "¿Lo preparo ahora? (sí/no)",
+	},
+	"guided.remote.later": {
+		en: "No remote access for now. Whenever you want it: augmented-brain remote install",
+		es: "Sin acceso remoto por ahora. Cuando lo quieras: augmented-brain remote install",
+	},
+	"guided.remote.noclaude": {
+		en: "Claude Code is not on this computer, so remote access cannot be set up. Install it, then run augmented-brain remote install.",
+		es: "Claude Code no está en este ordenador, así que no se puede preparar el acceso remoto. Instálalo y después lanza augmented-brain remote install.",
+	},
+	"guided.remote.trust": {
+		en: "Claude opens once in %s. It asks whether you trust this folder: accept. It closes by itself.",
+		es: "Claude se abre una vez en %s. Te pregunta si confías en esta carpeta: acepta. Se cierra solo.",
+	},
+	"guided.remote.trusted": {
+		en: "✓ Claude trusts the folder.",
+		es: "✓ Claude confía en la carpeta.",
+	},
+	"guided.remote.enable": {
+		en: "Claude opens once more, for remote access. It asks \"Enable Remote Control?\": answer y. It closes by itself.",
+		es: "Claude se abre una vez más, para el acceso remoto. Pregunta \"Enable Remote Control?\": contesta y. Se cierra solo.",
+	},
+	"guided.remote.enabled": {
+		en: "✓ Remote Control is on for this computer.",
+		es: "✓ Remote Control está activado en este ordenador.",
+	},
+	"guided.remote.notanswered": {
+		en: "Claude closed without the answer, so remote access is not set up. Whenever you want it: augmented-brain remote install",
+		es: "Claude se ha cerrado sin la respuesta, así que el acceso remoto no está preparado. Cuando lo quieras: augmented-brain remote install",
+	},
 	"guided.ago.min": {
 		en: "%d min ago",
 		es: "hace %d min",
