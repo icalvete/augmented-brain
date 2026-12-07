@@ -35,6 +35,9 @@ func TestPowerShellCommand(t *testing.T) {
 		{"Get-Content 'it''s.txt'", Allow},
 		{"Write-Output 'a $b'", Allow}, // single quotes do not expand
 		{"Get-ChildItem -LiteralPath x -- -y", Allow},
+		{"Get-Date;;Get-Date;", Allow},
+		{"Get-Date\r\nGet-Location\r\n", Allow},
+		{`Get-Item "a""b"`, Allow},
 
 		// not readers
 		{"Remove-Item C:\\x", Deny},
@@ -87,6 +90,8 @@ func TestPowerShellCommand(t *testing.T) {
 		{"Get-Item 'x", Deny},
 		{`Get-Item "x`, Deny},
 		{"Get-Date |", Deny},
+		{"Get-Date |; Get-Date", Deny},
+		{"Get-Item 'a\u2019; Remove-Item x'", Deny},
 		{"| Get-Date", Deny},
 		{"Get-Date | | Get-Date", Deny},
 		{"Get-Date\u00a0x", Deny},
@@ -146,6 +151,12 @@ func TestPowerShellSecretsAndPanel(t *testing.T) {
 		if got := p.PowerShellCommand(cmd); got.Verdict != Deny {
 			t.Errorf("%q: %v, want Deny", cmd, got.Verdict)
 		}
+	}
+	if got := p.PowerShellCommand("Get-ChildItem -Path " + cfg); got.Verdict != Deny {
+		t.Errorf("the folder of the token: %v", got.Verdict)
+	}
+	if got := p.PowerShellCommand("Get-Date " + strings.Repeat("a", maxCommand)); got.Verdict != Ask {
+		t.Errorf("too long: %v", got.Verdict)
 	}
 	if got := p.PowerShellCommand("Get-Content notes.txt"); got.Verdict != Allow {
 		t.Errorf("another file: %v (%s)", got.Verdict, got.Reason)
