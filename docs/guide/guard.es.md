@@ -32,7 +32,8 @@ comandos. Un programa empeñado en saltárselo podría hacerlo. Lee el
 - hacerse root (el administrador de la máquina), salvo que abras una excepción;
 - una contraseña, un token o una clave escritos en un comando o en un fichero;
 - borrar tu carpeta personal o el disco entero;
-- PowerShell, que no sabe leer: Claude usa Bash en su lugar.
+- en PowerShell, todo lo que no sea leer: Claude lee el sistema con él, y lo demás lo hace
+  en Bash.
 
 **Te pregunta antes**, y nada se ejecuta sin tu sí:
 
@@ -178,6 +179,16 @@ También puedes añadirla en la página **Guardia** del panel, en este ordenador
 dispositivo la página solo enseña). Te pide escribir otra vez el nombre de la máquina y
 te recuerda que hasta esa fecha Claude podrá lanzar comandos como root allí, después de
 que confirmes cada uno.
+
+**En Windows** la excepción es para el administrador. Claude se hace administrador un
+comando cada vez, con `gsudo <comando>` (o el `sudo` del propio Windows): cada uno te
+pregunta, y el comando se sigue mirando. Windows saca además su propio aviso (UAC) en la
+pantalla de ese ordenador, así que solo funciona si estás delante: desde una sesión que
+sigues en otro dispositivo no lo puedes aceptar. Nada se queda elevado: la caché de
+gsudo, un shell elevado, SYSTEM, `runas` y `Start-Process -Verb RunAs` se paran incluso
+con la excepción. `augmented-brain doctor` avisa si gsudo guarda su elevación
+(`CacheMode Auto`) o si arrancaste desde un terminal abierto como administrador, porque
+entonces el guardia no lo puede ver.
 
 Por cualquiera de los dos caminos, la fecha no puede haber pasado y queda como mucho a 30
 días: ponla cercana, y vuelve a añadir la excepción si el trabajo se alarga. Una máquina
@@ -341,8 +352,9 @@ saber por qué se paró o se preguntó por un comando.
   sin `--user`, `ssh root@…` (también `-o User=root`), un contenedor al que se le da la
   máquina entera (`docker run --privileged`, `-v /:/host`, `--pid=host`, el socket de
   Docker o uno de los discos de la máquina; también con `podman` y `nerdctl`, y `kubectl
-  debug node/…`), y en Windows `gsudo` y `runas`. Claude te da el comando
-  exacto para que lo ejecutes tú. Ejecutar como otro usuario (`sudo -u www-data …`) sí
+  debug node/…`), y en Windows `gsudo`, `sudo`, `runas`, `Start-Process -Verb RunAs` y los
+  comandos que cambian Windows como lo hace su administrador (`schtasks … /RL HIGHEST`,
+  `sc create`, `reg add HKLM\…`). Claude te da el comando exacto para que lo ejecutes tú. Ejecutar como otro usuario (`sudo -u www-data …`) sí
   vale.
 - **Secretos.** Un token o una clave escritos en un comando o en un fichero que escribe
   Claude. Los secretos se leen del llavero del sistema, de una variable de entorno o de un
@@ -351,9 +363,15 @@ saber por qué se paró o se preguntó por un comando.
   después de un `cd` (`cd ~ && rm -rf .`) o con un patrón que se lleva todo lo de dentro
   (`rm -rf ~/*`, `~/.*`), y en Windows se escriba como se escriba la ruta. También
   llevársela a otro sitio (`mv ~ …`) o vaciarla con `rsync --delete`.
-- **PowerShell.** El guardia lee la shell, no PowerShell, así que para cualquier comando
-  de PowerShell, y también `cmd` o `powershell` lanzados desde Bash. Claude lo hace en
-  Bash (Git Bash en Windows). En Windows verás ese bloqueo: es lo esperado.
+- **PowerShell, salvo leer.** El guardia lee una parte pequeña de PowerShell: los cmdlets
+  que solo leen (`Get-ChildItem`, `Get-Content`, `Get-CimInstance`, `Select-Object`,
+  `Where-Object`, `Format-Table`…), unidos con `|`, con palabras, texto entre comillas y
+  parámetros. Lo demás en PowerShell se para, sobre todo lo que podría esconder un comando
+  dentro de uno que lee: `$( )`, `$variables`, bloques `{ }`, llamadas `[IO.File]::`, `&`,
+  redirecciones, el escape `` ` ``. También un cmdlet que llega a otra máquina
+  (`-ComputerName`), el entorno (`Env:`, donde suele haber secretos) y `cmd` desde Bash.
+  `powershell -Command "…"` desde Bash se lee igual que la herramienta PowerShell. Lo que se
+  para, Claude lo hace en Bash (Git Bash en Windows).
 
 ### Lo que te pregunta antes
 
