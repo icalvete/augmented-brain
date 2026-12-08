@@ -158,7 +158,9 @@ que estás, «ábreme una sesión para la tarea de la web». Mira
   programa no cambia tus ajustes de suspensión.
 - **En macOS y Windows, tras reiniciar queda apagado hasta que entras.** Si el ordenador
   se reinicia solo (una actualización, un corte de luz), nadie puede conectarse hasta que
-  alguien entra en la sesión.
+  alguien entra en la sesión. En Windows tiene que ser en la pantalla del ordenador: una
+  sesión por ssh no cuenta. Hasta esa primera entrada, `status` dice que aún no ha
+  arrancado.
 - Si caduca tu acceso a Claude, el servicio sigue en marcha pero nadie puede conectarse.
   `status` y `doctor` lo dicen; lanza `claude` una vez e inicia sesión otra vez.
 - **Si el servidor archiva la sesión** (porque la archivaste en claude.ai, por ejemplo),

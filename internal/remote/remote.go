@@ -594,6 +594,9 @@ type SpaceStatus struct {
 	// Log is the file the service's errors go to (macOS, Windows); "" on Linux, where
 	// they go to the journal.
 	Log string
+	// NotYet is a service that has never run (Windows: its log is not there yet): it
+	// starts when the person logs in at the computer.
+	NotYet bool
 }
 
 // Running is whether the service is up.

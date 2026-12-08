@@ -246,6 +246,10 @@ var remoteMessages = map[string]msg{
 		en: "see why with `journalctl --user -u %[1]s -n 20` (or `systemctl --user status %[1]s`); if Claude's login expired, run `claude` and sign in",
 		es: "mira por qué con `journalctl --user -u %[1]s -n 20` (o `systemctl --user status %[1]s`); si caducó el acceso de Claude, lanza `claude` e inicia sesión",
 	},
+	"remote.fix.notyet": {
+		en: "it has not run yet: it starts when you log in to this computer, at its screen, and keeps running while you stay logged in (locking the screen is fine)",
+		es: "aún no ha arrancado: arranca cuando entras en este ordenador, en su pantalla, y sigue mientras no cierres la sesión (bloquear la pantalla no la cierra)",
+	},
 	"remote.fix.restart.log": {
 		en: "see why in %s; if Claude's login expired, run `claude` and sign in. `augmented-brain remote install` starts it again",
 		es: "mira por qué en %s; si caducó el acceso de Claude, lanza `claude` e inicia sesión. `augmented-brain remote install` lo vuelve a arrancar",

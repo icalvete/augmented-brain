@@ -62,6 +62,8 @@ func (s System) Advice(l string, st SpaceStatus, g Linger) []string {
 		out = append(out, i18n.T(l, "remote.fix.trust.win", st.Folder))
 	case !st.Trusted:
 		out = append(out, i18n.T(l, "remote.fix.trust", st.Folder))
+	case st.NotYet:
+		out = append(out, i18n.T(l, "remote.fix.notyet"))
 	case !st.Running() && st.Log != "":
 		out = append(out, i18n.T(l, "remote.fix.restart.log", st.Log))
 	case !st.Running():

@@ -152,6 +152,8 @@ for the website task". See [A session per task](task-sessions.md).
   program does not change your sleep settings.
 - **On macOS and Windows, a reboot leaves it off until you log in.** If the computer
   restarts by itself (an update, a power cut), nobody can connect until someone logs in.
+  On Windows it must be a login at the computer's screen: an ssh session does not count.
+  Until that first login, `status` says it has not run yet.
 - If your Claude login expires, the service keeps running but nobody can connect. `status`
   and `doctor` say so; run `claude` once and sign in again.
 - **If the server archives the session** (you archived it in claude.ai, say), the service
