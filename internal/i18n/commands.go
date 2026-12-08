@@ -294,6 +294,10 @@ var commandMessages = map[string]msg{
 		en: "%s: repository %s is in none of the work folders (%s). Was it moved, renamed or deleted? Fix repos: in the note.",
 		es: "%s: el repositorio %s no está en ninguna carpeta de trabajo (%s). ¿Se movió, cambió de nombre o se borró? Corrige repos: en la nota.",
 	},
+	"holdback.deleted": {
+		en: "deleted by hand on %s",
+		es: "borrada a mano en %s",
+	},
 	"backup.setup": {
 		en: "Space %s will back up to %s. Run `augmented-brain backup` to make the first copy.",
 		es: "El espacio %s hará sus copias en %s. Lanza `augmented-brain backup` para hacer la primera.",
