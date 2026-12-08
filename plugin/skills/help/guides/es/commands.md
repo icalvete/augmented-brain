@@ -712,7 +712,8 @@ mismo vale para un repositorio bare dado con `--folder`. Mira
   worktree de git es de confianza si lo es su repositorio principal. Una carpeta que no
   es un repositorio es de confianza si lo es una carpeta de arriba. Si Claude aún no
   confía en ella, el comando te dice que abras Claude una vez en esa carpeta y aceptes la
-  pregunta.
+  pregunta. Para un worktree nombra su repositorio principal, donde una respuesta vale
+  para todos sus worktrees.
 - Una tarea por carpeta: una carpeta que ya usa la sesión de otra tarea se rechaza. Dale
   otra con `--folder` (un worktree de git, por ejemplo).
 - Si Claude Code no tiene la sesión iniciada, o le ha caducado, no se abre nada. Espera

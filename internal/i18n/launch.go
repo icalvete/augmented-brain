@@ -184,6 +184,10 @@ var launchMessages = map[string]msg{
 		en: "accept the question, close that Claude with /exit, and ask for the session again.",
 		es: "acepta la pregunta, cierra ese Claude con /exit y vuelve a pedir la sesión.",
 	},
+	"session.untrusted.main": {
+		en: "%s is the repository this folder belongs to: Claude keeps the answer there, so saying yes once covers every worktree of it, this one and the ones to come.",
+		es: "%s es el repositorio al que pertenece esta carpeta: Claude guarda allí la respuesta, así que decir que sí una vez vale para todos sus worktrees, este y los que vengan.",
+	},
 	"session.first.report": {
 		en: "Another Claude session asked for you. When you stop (the task closed or parked, or waiting on the user), tell it in one line where the task stands, with SendMessage to %s. If it no longer answers, carry on.",
 		es: "Te ha pedido otra sesión de Claude. Cuando pares (la tarea cerrada o aparcada, o esperando al usuario), dile en una línea cómo queda la tarea, con SendMessage a %s. Si ya no contesta, sigue.",

@@ -220,8 +220,9 @@ The assistant works in the same account as you, so the guard cannot be a wall. I
 four things so that the lists stay yours:
 
 - **It asks before a write to the guard's files** (`config.toml`, `guard.toml`,
-  `secrets.toml`, `remote.toml`, `session.toml`, the seal below, and Claude Code's
-  and Codex's settings), or to what runs the guard: the plugin as Claude Code keeps it
+  `secrets.toml`, `remote.toml`, `session.toml`, the seal below, Claude Code's
+  and Codex's settings, and `~/.claude.json`, where Claude keeps which folders it
+  trusts), or to what runs the guard: the plugin as Claude Code keeps it
   (`~/.claude/plugins/cache/augmented-brain/`, `installed_plugins.json`) and the
   `augmented-brain` program. Copying, unpacking or syncing into the folder that holds
   one of them asks too (`cp -t`, `tar -C`, `rsync`).
