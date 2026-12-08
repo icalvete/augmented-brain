@@ -226,9 +226,12 @@ env $(reach_home env) AB_YES=1 AB_REACH=spaces AB_LANGUAGE=es AB_NO_DESKTOP=1 \
   sh "$ROOT/install.sh" </dev/null >"$TMP/reach-env.log" 2>&1 || bad "install.sh with AB_REACH exited with an error"
 check "AB_REACH=spaces keeps it to the spaces" grep -q '^reach = "spaces"' "$(reach_guard env)"
 if script --version 2>/dev/null | grep -q util-linux; then
-  reach_run() { # reach_run <name> <answer>: the installer in a terminal, answering where
+  reach_run() { # reach_run <name> <answer>: the installer in a terminal, answering where,
+    # then init's questions as a person would: first computer (1), its name (the one
+    # suggested), remote access (no: this Claude is a fake). An unanswered question
+    # would wait until the job's limit.
     # shellcheck disable=SC2046
-    printf '%s\n' "$2" | env $(reach_home "$1") AB_YES= AB_REACH= AB_LANGUAGE=es AB_NO_DESKTOP=1 \
+    printf '%s\n1\n\nno\n' "$2" | env $(reach_home "$1") AB_YES= AB_REACH= AB_LANGUAGE=es AB_NO_DESKTOP=1 \
       AB_RELEASE_URL="file://$TMP/release" AB_CLAUDE_STABLE_URL="file://$TMP/stable" PATH="$TMP/fakeclaude:$PATH" \
       script -qec "sh '$ROOT/install.sh'" /dev/null >"$TMP/reach-$1.log" 2>&1 || true
   }
@@ -237,6 +240,7 @@ if script --version 2>/dev/null | grep -q util-linux; then
   check "2 keeps it to the spaces" grep -q '^reach = "spaces"' "$(reach_guard two)"
   reach_run enter ""
   check "Enter leaves the whole computer" sh -c "test -f '$TMP/reach-enter/.config/augmented-brain/config.toml' && ! grep -qs '^reach' '$(reach_guard enter)'"
+  check "the guided setup asks, and this computer gets its name" sh -c "grep -q 'primer ordenador' '$TMP/reach-two.log' && test -f '$TMP/reach-two/.config/augmented-brain/machine.toml'"
 fi
 if [ "${AB_CHECK_DESKTOP:-}" = 1 ]; then
   check "desktop app installed" sh -c 'command -v claude-desktop || test -d /Applications/Claude.app || test -d "$HOME/Applications/Claude.app"'
