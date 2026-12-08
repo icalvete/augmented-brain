@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/icalvete/augmented-brain/internal/backup"
+	"github.com/icalvete/augmented-brain/internal/brain"
 	"github.com/icalvete/augmented-brain/internal/config"
 	"github.com/icalvete/augmented-brain/internal/detach"
 	"github.com/icalvete/augmented-brain/internal/i18n"
@@ -48,6 +49,78 @@ type backupData struct {
 	Shared *backupSpace // the shared notes, when they have a repository of their own
 	Remote bool
 	None   int // spaces with no backup at all
+	// Role is this computer's role in the shared notes: "primary", "secondary" or
+	// "none"; Primary, the primary computer's name. Proposals are the changes the
+	// other computers proposed.
+	Role, Primary string
+	Proposals     []proposalView
+}
+
+// proposalView is a proposal as the Backup page shows it.
+type proposalView struct {
+	ID, From, When, What, Detail string
+}
+
+// proposalsOf fills the role of this computer and the proposals waiting for it.
+func proposalsOf(v *view, d *backupData) {
+	role, p, err := v.c.SharedRole()
+	switch {
+	case err != nil || role == config.IsSecondary:
+		d.Role = "secondary"
+	case role == config.IsPrimary:
+		d.Role = "primary"
+	default:
+		d.Role = "none"
+	}
+	d.Primary = p.Name
+	if d.Primary == "" {
+		d.Primary = v.t("backup.primary.unnamed")
+	}
+	list, _ := brain.Proposals(v.c.Dir)
+	for _, p := range list {
+		pv := proposalView{ID: p.ID, From: p.From, When: p.Created.Local().Format(stamp)}
+		var detail strings.Builder
+		switch p.Kind {
+		case brain.ProposeRuleNew:
+			pv.What = v.t("backup.proposal.rulenew", p.Rule.Title)
+			detail.WriteString(p.Rule.Body)
+		case brain.ProposeRuleUpdate:
+			pv.What = v.t("backup.proposal.ruleupdate", p.Rule.ID)
+			if p.Rule.Title != "" {
+				detail.WriteString(p.Rule.Title + "\n\n")
+			}
+			detail.WriteString(p.Rule.Body)
+		case brain.ProposeRuleRetire:
+			pv.What = v.t("backup.proposal.ruleretire", p.Rule.ID)
+			detail.WriteString(p.Rule.Reason)
+		case brain.ProposeProfile:
+			pv.What = v.t("backup.proposal.profile")
+			b, a := p.Profile.Before, p.Profile.After
+			for _, f := range []struct{ key, was, will string }{
+				{"f.name", b.Name, a.Name}, {"f.about", b.About, a.About}, {"f.style", b.WorkStyle, a.WorkStyle},
+				{"f.assistant", b.Assistant, a.Assistant}, {"f.personality", b.Personality, a.Personality},
+			} {
+				if f.was != f.will {
+					detail.WriteString(v.t(f.key) + ":\n" + f.will + "\n\n")
+				}
+			}
+		}
+		pv.Detail = strings.TrimSpace(detail.String())
+		d.Proposals = append(d.Proposals, pv)
+	}
+}
+
+// proposalApply and proposalDrop decide a proposal, on the primary computer.
+func (s *Server) proposalApply(v *view, r *http.Request) (string, error) {
+	_, err := v.b.ApplyProposal(field(r, "id"))
+	return "/backup", err
+}
+
+func (s *Server) proposalDrop(v *view, r *http.Request) (string, error) {
+	if role, p, _ := v.c.SharedRole(); role == config.IsSecondary {
+		return "", errors.New(v.t("backup.proposal.notprimary", p.Name))
+	}
+	return "/backup", brain.DropProposal(v.c.Dir, field(r, "id"))
 }
 
 // copiesOf are the last copies of the notes in memory, newest first, each with what it
@@ -78,6 +151,7 @@ func (s *Server) backupPage(v *view, r *http.Request) (string, page, error) {
 			sh.Time = st.Time.Local().Format(stamp)
 		}
 		d.Shared = sh
+		proposalsOf(v, &d)
 	}
 	type where struct{ name, memory string }
 	var spaces []where

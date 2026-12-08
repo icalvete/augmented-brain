@@ -12,7 +12,21 @@
     {{else}}<li class="warn">{{t "space.backup.never"}}</li>{{end}}
     <li class="sub">{{tf "space.backup.to" .URL}}</li>
     <li class="sub">{{t "backup.shared.hint"}}</li>
+    {{if eq $.D.Role "primary"}}<li class="good">{{t "backup.role.primary"}}</li>
+    {{else if eq $.D.Role "secondary"}}<li class="sub">{{tf "backup.role.secondary" $.D.Primary}}</li>
+    {{else}}<li class="sub">{{t "backup.role.none"}}</li>{{end}}
   </ul>
+  {{if $.D.Proposals}}<h3>{{t "backup.proposals"}}</h3>
+  {{if eq $.D.Role "secondary"}}<p class="hint">{{tf "backup.proposals.there" $.D.Primary}}</p>{{end}}
+  <ul class="cards">{{range $.D.Proposals}}<li class="card">
+    <div class="title">{{.What}}</div>
+    <div class="meta">{{tf "backup.proposal.from" .From}} · <time datetime="{{.When}}" title="{{.When}}">{{day .When}}</time></div>
+    {{if .Detail}}<details class="said"><summary>{{t "backup.proposal.detail"}}</summary><pre class="signature">{{.Detail}}</pre></details>{{end}}
+    {{if ne $.D.Role "secondary"}}
+    <form method="post" action="{{$.Base}}/backup/proposal/apply" class="inline">{{template "fields" (fields $ "id" .ID)}}<button type="submit" class="small">{{t "backup.proposal.apply"}}</button></form>
+    <form method="post" action="{{$.Base}}/backup/proposal/drop" class="inline">{{template "fields" (fields $ "id" .ID)}}<button type="submit" class="small">{{t "backup.proposal.drop"}}</button></form>
+    {{end}}
+  </li>{{end}}</ul>{{end}}
 </section>
 {{end}}
 

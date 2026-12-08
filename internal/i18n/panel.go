@@ -34,6 +34,74 @@ var panelMessages = map[string]msg{
 		en: "Shared notes",
 		es: "Notas compartidas",
 	},
+	"panel.backup.role.primary": {
+		en: "This is your primary computer: the only one that changes your profile and the rules for every space.",
+		es: "Este es tu ordenador principal: el único que cambia tu perfil y las reglas de todos los espacios.",
+	},
+	"panel.backup.role.secondary": {
+		en: "Your primary computer is %s: your profile and the rules for every space change there. Here, a change becomes a proposal.",
+		es: "Tu ordenador principal es %s: tu perfil y las reglas de todos los espacios se cambian allí. Aquí, un cambio pasa a ser una propuesta.",
+	},
+	"panel.backup.role.none": {
+		en: "None of your computers is the primary one: any of them changes your profile and the rules for every space. To have only one do it, run augmented-brain computer primary on it.",
+		es: "Ninguno de tus ordenadores es el principal: cualquiera cambia tu perfil y las reglas de todos los espacios. Para que solo lo haga uno, lanza en él augmented-brain computer primary.",
+	},
+	"panel.backup.primary.unnamed": {
+		en: "another computer",
+		es: "otro ordenador",
+	},
+	"panel.backup.proposals": {
+		en: "Proposals from your other computers",
+		es: "Propuestas de tus otros ordenadores",
+	},
+	"panel.backup.proposals.there": {
+		en: "They are decided on your primary computer, %s.",
+		es: "Se deciden en tu ordenador principal, %s.",
+	},
+	"panel.backup.proposal.rulenew": {
+		en: "New rule for every space: %s",
+		es: "Regla nueva para todos los espacios: %s",
+	},
+	"panel.backup.proposal.ruleupdate": {
+		en: "Change of the rule %s",
+		es: "Cambio de la regla %s",
+	},
+	"panel.backup.proposal.ruleretire": {
+		en: "Retire the rule %s",
+		es: "Retirar la regla %s",
+	},
+	"panel.backup.proposal.profile": {
+		en: "Change of your profile",
+		es: "Cambio de tu perfil",
+	},
+	"panel.backup.proposal.from": {
+		en: "from %s",
+		es: "desde %s",
+	},
+	"panel.backup.proposal.detail": {
+		en: "What it proposes",
+		es: "Qué propone",
+	},
+	"panel.backup.proposal.apply": {
+		en: "Apply",
+		es: "Aplicar",
+	},
+	"panel.backup.proposal.drop": {
+		en: "Drop",
+		es: "Descartar",
+	},
+	"panel.backup.proposal.notprimary": {
+		en: "Proposals are decided on your primary computer, %s, not here.",
+		es: "Las propuestas se deciden en tu ordenador principal, %s, no aquí.",
+	},
+	"panel.ok.backup.proposal.apply": {
+		en: "Applied. The next backup takes it to your other computers.",
+		es: "Aplicada. La próxima copia la lleva a tus otros ordenadores.",
+	},
+	"panel.ok.backup.proposal.drop": {
+		en: "Dropped: nothing changed.",
+		es: "Descartada: no ha cambiado nada.",
+	},
 	"panel.backup.shared.hint": {
 		en: "Your shared notes, your profile and the names of your secrets, kept in step with your other computers through a repository of their own. Every backup syncs them, and every session brings what is new.",
 		es: "Tus notas compartidas, tu perfil y los nombres de tus secretos, al día con tus otros ordenadores a través de un repositorio propio. Cada copia los sincroniza, y cada sesión trae lo nuevo.",

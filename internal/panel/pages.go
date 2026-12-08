@@ -95,6 +95,8 @@ func (s *Server) routes() *http.ServeMux {
 	m.HandleFunc("POST /versions/restore", s.write(s.versionsRestore))
 	m.HandleFunc("POST /hints", s.hintsChange)
 	m.HandleFunc("POST /backup/run", s.write(s.backupRun))
+	m.HandleFunc("POST /backup/proposal/apply", s.write(s.proposalApply))
+	m.HandleFunc("POST /backup/proposal/drop", s.write(s.proposalDrop))
 	m.HandleFunc("POST /backup/setup", s.backupSetup)
 	m.HandleFunc("POST /backup/back", s.backupBack)
 	m.HandleFunc("POST /stop", s.handleStop)
