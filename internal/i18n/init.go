@@ -70,6 +70,10 @@ var initMessages = map[string]msg{
 		en: "✓ Shared notes and profile brought: no interview needed.",
 		es: "✓ Notas compartidas y perfil traídos: no hace falta la entrevista.",
 	},
+	"guided.shared.noprimary": {
+		en: "None of your computers is the primary yet, so any of them changes your profile and your shared rules. On the one that should decide, run: %s",
+		es: "Ninguno de tus ordenadores es todavía el principal, así que cualquiera cambia tu perfil y tus reglas compartidas. En el que deba decidir, lanza: %s",
+	},
 	"guided.shared.failed": {
 		en: "The shared notes could not be joined (%v). Your spaces are here; join them later with: %s",
 		es: "No se han podido unir las notas compartidas (%v). Tus espacios ya están; únelas después con: %s",

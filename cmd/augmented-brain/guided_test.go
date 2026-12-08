@@ -26,6 +26,7 @@ type fakeAccount struct {
 	shared   string
 	fail     map[string]bool // backups whose restore fails
 	gitSetUp bool
+	primary  *config.Primary // the primary computer the shared notes already have
 }
 
 func useFakeAccount(t *testing.T, f *fakeAccount) {
@@ -78,7 +79,16 @@ func useFakeAccount(t *testing.T, f *fakeAccount) {
 		}
 		return c.Spaces[name], nil
 	}
-	joinShared = func(c *config.Config, url, computer string) error { f.shared = url; return nil }
+	joinShared = func(c *config.Config, url, computer string) error {
+		f.shared = url
+		if err := config.SaveShared(c.Dir, config.Shared{Backup: url}); err != nil {
+			return err
+		}
+		if f.primary != nil {
+			return config.SavePrimary(c.SharedDir(), *f.primary)
+		}
+		return nil
+	}
 }
 
 func runGuided(t *testing.T, answers string) (int, string, string) {
@@ -132,7 +142,8 @@ func TestGuidedAnotherComputer(t *testing.T) {
 	}
 	for _, want := range []string{"ABCD-1234", "github.com/login/device", "Signed in to GitHub",
 		"Bring it here: augmented-brain-personal, last saved from lucia-laptop 1 h ago",
-		"augmented-brain-personal-desk, last saved from desk 2 days ago", "Shared notes and profile brought"} {
+		"augmented-brain-personal-desk, last saved from desk 2 days ago", "Shared notes and profile brought",
+		"None of your computers is the primary yet"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("no %q in:\n%s", want, out)
 		}
@@ -149,6 +160,22 @@ func TestGuidedAnotherComputer(t *testing.T) {
 	}
 	if data, _ := os.ReadFile(folderFile); !strings.HasSuffix(strings.TrimSpace(string(data)), filepath.Join("augmented-brain", "personal")) {
 		t.Errorf("folder for the installer: %q", data)
+	}
+}
+
+// Shared notes that have a primary computer already: no word about choosing one.
+func TestGuidedJoinsAPrimary(t *testing.T) {
+	emptyHome(t)
+	t.Setenv("AB_FOLDER_FILE", filepath.Join(t.TempDir(), "folder"))
+	f := &fakeAccount{login: &backup.Login{Code: "ABCD-1234", URL: "https://github.com/login/device"}, copies: twoComputers(),
+		primary: &config.Primary{ID: strings.Repeat("ab", 16), Name: "desk"}}
+	useFakeAccount(t, f)
+	code, out, errOut := runGuided(t, "2\n\n2\n2\n3\n")
+	if code != 0 {
+		t.Fatalf("%d\n%s%s", code, out, errOut)
+	}
+	if !strings.Contains(out, "Shared notes and profile brought") || strings.Contains(out, "computer primary") {
+		t.Errorf("out:\n%s", out)
 	}
 }
 

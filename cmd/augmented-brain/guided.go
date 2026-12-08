@@ -208,6 +208,11 @@ func joinOthers(a *asker, cfgDir, lang, suggested string, out, errOut io.Writer)
 			fmt.Fprintf(errOut, "%s\n", gmsg(lang, "shared.failed", err, "augmented-brain backup setup --shared && augmented-brain backup"))
 		} else {
 			fmt.Fprintf(out, "%s\n", gmsg(lang, "shared.joined"))
+			// Without a primary, any computer changes the profile and the shared rules:
+			// say so, and how to choose the one that decides.
+			if role, _, rerr := c.SharedRole(); rerr == nil && role == config.NoPrimary {
+				fmt.Fprintf(out, "%s\n", gmsg(lang, "shared.noprimary", "augmented-brain computer primary"))
+			}
 		}
 	}
 	return &guidedResult{spaces: spaces}, nil
