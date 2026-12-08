@@ -46,7 +46,8 @@ Then:
 2. **Your backups.** It finds them in your GitHub account by what they hold, whatever
    their names. Your shared notes and your profile come by themselves: no interview.
    If none of your computers is the [primary](backup.md#one-primary-computer) yet, it
-   says so, with the command to choose it.
+   says so, with the command to choose it. This computer keeps the language you chose
+   in the installer, whatever your other computers speak.
 3. **This computer's name.** It suggests one that none of your other computers uses.
    Backups and remote sessions are known by it.
 4. **Each space** of your other computers, one question each: bring it here (from the

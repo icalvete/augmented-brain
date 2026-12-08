@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"errors"
 	"os"
 	"path/filepath"
@@ -27,6 +28,7 @@ type fakeAccount struct {
 	fail     map[string]bool // backups whose restore fails
 	gitSetUp bool
 	primary  *config.Primary // the primary computer the shared notes already have
+	lang     string          // the language of the backups' computer; en when empty
 }
 
 func useFakeAccount(t *testing.T, f *fakeAccount) {
@@ -63,7 +65,7 @@ func useFakeAccount(t *testing.T, f *fakeAccount) {
 				name = c.Space
 			}
 		}
-		o := setup.Options{Space: name, Language: "en", WorkFolder: "~/augmented-brain/" + name, Memory: "~/augmented-brain/" + name + "/notes"}
+		o := setup.Options{Space: name, Language: cmp.Or(f.lang, "en"), WorkFolder: "~/augmented-brain/" + name, Memory: "~/augmented-brain/" + name + "/notes"}
 		var err error
 		if _, serr := os.Stat(filepath.Join(cfgDir, config.FileName)); serr != nil {
 			_, err = setup.InitSpaces(cfgDir, []setup.Options{o}, name)
@@ -160,6 +162,21 @@ func TestGuidedAnotherComputer(t *testing.T) {
 	}
 	if data, _ := os.ReadFile(folderFile); !strings.HasSuffix(strings.TrimSpace(string(data)), filepath.Join("augmented-brain", "personal")) {
 		t.Errorf("folder for the installer: %q", data)
+	}
+}
+
+// Backups from a computer in another language: this one speaks the language chosen
+// here.
+func TestGuidedKeepsTheLanguageChosen(t *testing.T) {
+	_, cfg := emptyHome(t)
+	useFakeAccount(t, &fakeAccount{loggedIn: true, copies: twoComputers(), lang: "es"})
+	code, out, errOut := runGuided(t, "2\n\n1\n3\n3\n")
+	if code != 0 {
+		t.Fatalf("%d\n%s%s", code, out, errOut)
+	}
+	c, err := config.Load(cfg)
+	if err != nil || c.Language != "en" {
+		t.Errorf("language %q %v", c.Language, err)
 	}
 }
 

@@ -160,6 +160,30 @@ func SetDefaultSpace(dir, space string) error {
 	return f.save()
 }
 
+// SetLanguage writes the language in the configuration file in dir, where it is or at
+// the top of the file, changing nothing else.
+func SetLanguage(dir, lang string) error {
+	f, err := openLines(dir)
+	if err != nil {
+		return err
+	}
+	line := fmt.Sprintf("language = %q", lang)
+	_, end, _ := f.table("")
+	if i := f.find(0, end, "language"); i >= 0 {
+		if strings.TrimSpace(f.lines[i]) == line {
+			return nil
+		}
+		f.lines[i] = line
+		return f.save()
+	}
+	at := 0
+	if f.find(0, end, "format") == 0 {
+		at = 1
+	}
+	f.insert(at, line)
+	return f.save()
+}
+
 // SetFormat records the version of the configuration folder, as the first line of the
 // file, keeping everything else as it is. Version 1 is never written: it is what a
 // file that says none means, and releases before versions were written refuse a

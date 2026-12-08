@@ -182,6 +182,13 @@ func joinOthers(a *asker, cfgDir, lang, suggested string, out, errOut io.Writer)
 	if len(spaces) == 0 && len(fresh) == 0 {
 		return nil, errors.New(gmsg(lang, "bring.none"))
 	}
+	if len(spaces) > 0 {
+		// The first backup brought its computer's language: this one speaks the one
+		// the person chose here.
+		if err := config.SetLanguage(cfgDir, lang); err != nil {
+			return nil, err
+		}
+	}
 	if len(fresh) > 0 {
 		if len(spaces) == 0 {
 			if err := createSpaces(fresh, lang, false, out); err != nil {
