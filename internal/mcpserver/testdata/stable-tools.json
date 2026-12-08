@@ -57,6 +57,13 @@
     "name: string",
     "work_style: string"
   ],
+  "proposal_list": [],
+  "proposal_resolve": [
+    "action: string",
+    "id: string",
+    "required action",
+    "required id"
+  ],
   "repo_describe": [
     "repo: string",
     "required repo",

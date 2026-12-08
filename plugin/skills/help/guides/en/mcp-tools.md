@@ -40,6 +40,7 @@ A few things hold for every tool:
   [`rule_new`](#rule_new), [`note_retire`](#note_retire), [`person_save`](#person_save),
   [`repo_describe`](#repo_describe).
 - **You and this machine**: [`profile_save`](#profile_save),
+  [`proposal_list`](#proposal_list), [`proposal_resolve`](#proposal_resolve),
   [`safety_save`](#safety_save), [`root_exception_save`](#root_exception_save),
   [`secret_name_save`](#secret_name_save),
   [`backup_setup`](#backup_setup), [`session_recover`](#session_recover).
@@ -463,6 +464,30 @@ Claude Code tells you, once, which parts changed; or asks you first, if you chos
 On a computer that is not your primary one
 ([One primary computer](backup.md#one-primary-computer)), the profile is not changed: the
 change becomes a proposal, and the primary computer shows it at its next session.
+
+
+## `proposal_list`
+
+**You say:** "what did my other computers propose?" On your primary computer, the session
+start also mentions them.
+
+Lists the changes of your profile and of the rules for every space that your other
+computers proposed, because this one is your primary computer
+([One primary computer](backup.md#one-primary-computer)). Each comes with its id, the
+computer and the time it came from, and what it changes next to what there is now.
+Claude shows them to you one at a time and asks. It takes no parameters.
+
+## `proposal_resolve`
+
+**You say:** "yes, apply it", or "drop it".
+
+Applies or drops one proposal, on your primary computer and with your answer. Applied,
+the change is made as `profile_save`, `rule_new` or `note_retire` would make it; for the
+profile, only the parts that changed on the other computer. Either way, the proposal is
+taken out, and the next backup takes the result to your other computers.
+
+- `id`: the proposal, as `proposal_list` gives it.
+- `action`: `apply` or `drop`.
 
 ## `safety_save`
 

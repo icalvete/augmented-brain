@@ -558,6 +558,35 @@ func New(open Resolver, lockFile string, opts ...Option) *mcp.Server {
 			return "Done: taken out of the inbox.", nil
 		})
 
+	type proposalListIn struct{}
+	tool(s, locked, "proposal_list", "List the changes of the profile and of the rules for every space that the user's other computers proposed, because this one is the primary computer and they are not: each with its id, where and when it came from, and what it changes next to what there is now. Show them to the user one at a time and ask; with the answer, call proposal_resolve.",
+		func(b *brain.Brain, _ proposalListIn) (string, error) {
+			return proposalList(b)
+		})
+
+	type proposalResolveIn struct {
+		ID     string `json:"id" jsonschema:"the proposal, as proposal_list gives it"`
+		Action string `json:"action" jsonschema:"apply (make the change) or drop (take it out without making it)"`
+	}
+	tool(s, locked, "proposal_resolve", "Apply or drop a change of the profile or of a rule for every space that another of the user's computers proposed (proposal_list), only on the primary computer and only with the user's answer. Applied, the change is made as profile_save, rule_new or note_retire would; for the profile, only the parts that changed on the other computer. Either way, the proposal is taken out.",
+		func(b *brain.Brain, in proposalResolveIn) (string, error) {
+			id := strings.TrimSpace(in.ID)
+			switch strings.TrimSpace(in.Action) {
+			case "apply":
+				what, err := b.ApplyProposal(id)
+				if err != nil {
+					return "", err
+				}
+				return fmt.Sprintf("Applied: %s changed, and the proposal taken out. The next backup takes it to the other computers.", what), nil
+			case "drop":
+				if err := brain.DropProposal(b.ConfigDir, id); err != nil {
+					return "", err
+				}
+				return "Dropped: nothing changed, and the proposal taken out.", nil
+			}
+			return "", fmt.Errorf("action must be apply or drop, not %q", in.Action)
+		})
+
 	toolThen(s, locked, "weekly_review", "What the weekly review goes through: the inbox, live tasks untouched for two weeks or more, the dates and deadlines due this week, the important tasks when there are more than 3, and the sessions of tasks no longer going on.",
 		func(b *brain.Brain, _ struct{}) (string, then, error) {
 			r := b.Review()
