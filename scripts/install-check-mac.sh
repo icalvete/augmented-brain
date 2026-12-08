@@ -102,25 +102,25 @@ mkdir -p "$T/home-wait"
 # asks "Open the Claude app now?"). The fake claude makes the installer think Claude
 # Code was already here, AB_REACH answers where augmented brain acts and AB_NO_GH skips
 # the offer of gh. init asks: first computer (1), its name (the one suggested), remote
-# access (no: this Claude is a fake). Last, not opening Claude or its app. A question
-# not listed here waits, and after 120 s it fails with what was printed (exit 142).
+# access (no: this Claude is a fake). Any yes/no of the installer ([Y/n]: open Claude or
+# its app, update Claude) is no. A question not listed here waits, and after 120 s it
+# fails with what was printed (exit 142). Its output is what expect saw (log_file,
+# with log_user off, writes nothing).
 printf '#!/bin/sh\nexec env HOME="%s" PATH="%s" AB_LANGUAGE=en AB_NO_DESKTOP=1 AB_REACH=machine AB_NO_GH=1 sh "%s"\n' \
   "$T/home-wait" "$T/notools:$SYS" "$ROOT/install.sh" >"$T/wait.sh"
 cat >"$T/answers.exp" <<'EXP'
 set timeout 120
-log_user 0
-log_file -noappend [lindex $argv 0]
-spawn sh [lindex $argv 1]
+spawn sh [lindex $argv 0]
 expect {
   -ex "Choose 1-2" { send "1\r"; exp_continue }
   -ex "its remote sessions \[" { send "\r"; exp_continue }
   -ex "Set it up now? (yes/no)" { send "no\r"; exp_continue }
-  -ex "now?" { send "n\r"; exp_continue }
+  -ex "\[Y/n\]" { send "n\r"; exp_continue }
   timeout { exit 142 }
   eof
 }
 EXP
-expect -f "$T/answers.exp" "$T/home-wait.out" "$T/wait.sh" >/dev/null 2>&1
+expect -f "$T/answers.exp" "$T/wait.sh" >"$T/home-wait.out" 2>&1
 rc=$?
 if [ "$rc" -eq 142 ]; then
   bad "with a terminal: still waiting after 120 s (a question nobody answers?)"; cat "$T/home-wait.out"
