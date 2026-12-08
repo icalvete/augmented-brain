@@ -51,7 +51,10 @@ function Fail([string]$msg) { throw "augmented brain: $msg" }
 
 # A person at a terminal can be asked; a script, CI or a remote session cannot.
 # CI runners look interactive to Windows, so CI and a redirected input count as nobody.
-$interactive = [Environment]::UserInteractive -and $Host.Name -eq 'ConsoleHost' -and
+# Over ssh with a terminal (ssh -t) a person types too, but Windows' OpenSSH server is a
+# service and its sessions are never UserInteractive: there, the ssh session itself says
+# so (without a terminal, the input is redirected and it is nobody again).
+$interactive = ([Environment]::UserInteractive -or $env:SSH_CONNECTION) -and $Host.Name -eq 'ConsoleHost' -and
   -not $env:CI -and -not [Console]::IsInputRedirected -and
   -not ([Environment]::GetCommandLineArgs() | Where-Object { $_ -like '-NonI*' })
 # Ask <question>: true when the answer is yes (the default). With nobody to ask, it is
