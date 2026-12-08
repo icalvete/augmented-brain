@@ -162,6 +162,26 @@ var doctorMessages = map[string]msg{
 		en: "shared notes kept in step with %s; last time %s",
 		es: "notas compartidas al día con %s; la última vez, el %s",
 	},
+	"doctor.primary.here": {
+		en: "this is the primary computer: the only one that changes your profile and the rules for every space",
+		es: "este es el ordenador principal: el único que cambia tu perfil y las reglas de todos los espacios",
+	},
+	"doctor.primary.there": {
+		en: "the primary computer is %s: your profile and the rules for every space change there",
+		es: "el ordenador principal es %s: tu perfil y las reglas de todos los espacios se cambian allí",
+	},
+	"doctor.primary.none": {
+		en: "no computer is the primary one: any of them changes your profile and the rules for every space",
+		es: "ningún ordenador es el principal: cualquiera cambia tu perfil y las reglas de todos los espacios",
+	},
+	"doctor.primary.unreadable": {
+		en: "which computer is the primary one cannot be read (%v): this one leaves your profile and the rules for every space alone",
+		es: "no se puede leer cuál es el ordenador principal (%v): este no toca tu perfil ni las reglas de todos los espacios",
+	},
+	"doctor.primary.fix": {
+		en: "on the computer that should be the primary one: augmented-brain computer primary",
+		es: "en el ordenador que deba ser el principal: augmented-brain computer primary",
+	},
 	"doctor.links.shared": {
 		en: "shared notes",
 		es: "notas compartidas",

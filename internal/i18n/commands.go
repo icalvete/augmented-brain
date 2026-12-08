@@ -43,8 +43,52 @@ var commandMessages = map[string]msg{
 		es: "El acceso remoto está instalado: vuelve a lanzar `augmented-brain remote install` para que sus sesiones lleven el nombre nuevo.",
 	},
 	"usage.computer": {
-		en: "Usage: augmented-brain computer (this computer's name) or augmented-brain computer name NAME (give it one)",
-		es: "Uso: augmented-brain computer (el nombre de este ordenador) o augmented-brain computer name NOMBRE (darle uno)",
+		en: "Usage: augmented-brain computer (this computer's name and role), augmented-brain computer name NAME (give it one) or augmented-brain computer primary (make it the primary computer)",
+		es: "Uso: augmented-brain computer (el nombre y el papel de este ordenador), augmented-brain computer name NOMBRE (darle uno) o augmented-brain computer primary (hacerlo el ordenador principal)",
+	},
+	"computer.role.none": {
+		en: "None of your computers is the primary one: any of them changes your profile and the rules for every space. To have only one do it: augmented-brain computer primary, on that one.",
+		es: "Ninguno de tus ordenadores es el principal: cualquiera cambia tu perfil y las reglas de todos los espacios. Para que solo lo haga uno: augmented-brain computer primary, en ese.",
+	},
+	"computer.role.primary": {
+		en: "This is your primary computer: the only one that changes your profile and the rules for every space.",
+		es: "Este es tu ordenador principal: el único que cambia tu perfil y las reglas de todos los espacios.",
+	},
+	"computer.role.secondary": {
+		en: "Your primary computer is %s: your profile and the rules for every space change there, not here.",
+		es: "Tu ordenador principal es %s: tu perfil y las reglas de todos los espacios se cambian allí, no aquí.",
+	},
+	"computer.role.unnamed": {
+		en: "another computer",
+		es: "otro ordenador",
+	},
+	"computer.role.unreadable": {
+		en: "Which computer is the primary one cannot be read (%v): until it is fixed, this one does not change your profile or the rules for every space. Running augmented-brain computer primary on the computer that should be it writes it again.",
+		es: "No se puede leer cuál es el ordenador principal (%v): hasta arreglarlo, este no cambia tu perfil ni las reglas de todos los espacios. Lanzar augmented-brain computer primary en el ordenador que deba serlo lo escribe de nuevo.",
+	},
+	"computer.primary.noshared": {
+		en: "Your shared notes are not kept in step with other computers, so there is no other computer to hold back. Connect them first: augmented-brain backup setup --shared",
+		es: "Tus notas compartidas no se mantienen al día con otros ordenadores, así que no hay otro ordenador al que frenar. Conéctalas primero: augmented-brain backup setup --shared",
+	},
+	"computer.primary.nopull": {
+		en: "What your other computers pushed could not be brought (%v), so this computer was not made the primary one: it could undo a choice made on another. Try again when there is a connection.",
+		es: "No se ha podido traer lo que subieron tus otros ordenadores (%v), así que este no se ha hecho el principal: podría deshacer lo elegido en otro. Vuelve a probar cuando haya conexión.",
+	},
+	"computer.primary.nopush": {
+		en: "This computer is the primary one here, but it could not be pushed to your other computers (%v). The next backup sends it: augmented-brain backup",
+		es: "Este ordenador ya es el principal aquí, pero no se ha podido subir para tus otros ordenadores (%v). La próxima copia lo manda: augmented-brain backup",
+	},
+	"computer.primary.already": {
+		en: "This is already your primary computer.",
+		es: "Este ya es tu ordenador principal.",
+	},
+	"computer.primary.saved": {
+		en: "%s is now your primary computer: from now on, your profile and the rules for every space change only here. Your other computers see it at their next session.",
+		es: "%s es ahora tu ordenador principal: desde ahora, tu perfil y las reglas de todos los espacios solo se cambian aquí. Tus otros ordenadores lo verán en su próxima sesión.",
+	},
+	"computer.primary.taken": {
+		en: "%s is now your primary computer, instead of %s: from now on, your profile and the rules for every space change only here. Your other computers see it at their next session.",
+		es: "%s es ahora tu ordenador principal, en lugar de %s: desde ahora, tu perfil y las reglas de todos los espacios solo se cambian aquí. Tus otros ordenadores lo verán en su próxima sesión.",
 	},
 	"space.none": {
 		en: "%s is not inside any space's work folder.\nSpaces: %s",
@@ -525,7 +569,7 @@ Usage:
   augmented-brain init         set up augmented brain: the work and personal spaces and the plugin (--custom: choose them yourself)
   augmented-brain space        show which space this folder belongs to
   augmented-brain space add    add another space (work, personal…)
-  augmented-brain computer     this computer's name, for its backups and remote sessions (computer name NAME: give it one)
+  augmented-brain computer     this computer's name, for its backups and remote sessions (computer name NAME: give it one) (computer primary: the only one that changes your profile and shared rules)
   augmented-brain check        check the notes of this folder's space and rebuild its index
   augmented-brain doctor       say what is missing, and how to fix it
   augmented-brain import DIR   bring in a memory of Claude Code (--map FILE, --repos-base DIR; --apply to write it)
@@ -558,7 +602,7 @@ Uso:
   augmented-brain init         prepara augmented brain: los espacios trabajo y personal y el plugin (--custom: elígelos tú)
   augmented-brain space        dice de qué espacio es esta carpeta
   augmented-brain space add    añade otro espacio (trabajo, personal…)
-  augmented-brain computer     el nombre de este ordenador, para sus copias y sesiones remotas (computer name NOMBRE: darle uno)
+  augmented-brain computer     el nombre de este ordenador, para sus copias y sesiones remotas (computer name NOMBRE: darle uno) (computer primary: el único que cambia tu perfil y las reglas comunes)
   augmented-brain check        revisa las notas del espacio de esta carpeta y rehace su índice
   augmented-brain doctor       dice qué falta y cómo arreglarlo
   augmented-brain import DIR   trae una memoria de Claude Code (--map FICHERO, --repos-base DIR; --apply para escribirla)

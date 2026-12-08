@@ -233,6 +233,26 @@ Desde entonces:
   vuelve a copiar.
 - **La copia del espacio por defecto deja de llevarlos**: se guardan en un solo sitio.
 
+### Un ordenador principal
+
+Con varios ordenadores, tu perfil o una regla de todos los espacios podrían cambiar en dos
+a la vez. Para evitarlo, haz principal a uno de ellos:
+
+```bash
+augmented-brain computer primary
+```
+
+Desde entonces, solo ese cambia tu perfil y las reglas de todos los espacios. En los
+demás, guardarlos no los cambia: deja una propuesta, y el principal la enseña en su
+próxima sesión, para aplicarla o descartarla. Las lecciones, el conocimiento y los nombres
+de tus secretos siguen llegando desde cualquier ordenador: cada uno es una nota propia, y
+no chocan. `augmented-brain computer` dice cuál es el principal. Lanza el comando en otro
+ordenador para pasarle el papel. Sin principal, todos los ordenadores lo cambian todo,
+como antes.
+
+Un ordenador con una versión de augmented brain anterior al ordenador principal no sabe
+de él, y lo cambia todo: actualízalos todos.
+
 Lo que se queda en cada ordenador: sus espacios, su configuración, las listas del guardia
 y los valores de tus secretos. La página Copia de seguridad del panel y `doctor` dicen
 cómo fue la última sincronización.
