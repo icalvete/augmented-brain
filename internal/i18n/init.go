@@ -94,6 +94,14 @@ var initMessages = map[string]msg{
 		en: "No space chosen: this computer gets a new personal space, to work in.",
 		es: "Ningún espacio elegido: este ordenador tiene un espacio personal nuevo, para trabajar.",
 	},
+	"guided.bring.failed": {
+		en: "%s could not be brought (%v). Bring it later with: %s",
+		es: "No se ha podido traer %s (%v). Tráelo después con: %s",
+	},
+	"guided.bring.none": {
+		en: "No backup could be brought, so this computer is not set up yet. Run the installer again, or answer 1 to start this computer on its own.",
+		es: "No se ha podido traer ninguna copia, así que este ordenador aún no está preparado. Vuelve a lanzar el instalador, o contesta 1 para que empiece por su cuenta.",
+	},
 	"guided.bringing": {
 		en: "Bringing %s…",
 		es: "Trayendo %s…",
