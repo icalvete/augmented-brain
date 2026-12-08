@@ -1048,6 +1048,11 @@ func (b *Brain) NewRule(title, summary, body string) (*memory.Note, error) {
 	if strings.TrimSpace(title) == "" || strings.TrimSpace(body) == "" {
 		return nil, i18n.Errorf("err.rule.body")
 	}
+	if b.isShared() {
+		if held, primary := b.held(); held {
+			return nil, b.propose(Proposal{Kind: ProposeRuleNew, Rule: &RuleChange{Title: title, Summary: summary, Body: body}}, primary)
+		}
+	}
 	id, err := b.freshID("rule", title)
 	if err != nil {
 		return nil, err

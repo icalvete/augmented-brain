@@ -34,6 +34,10 @@ var importMessages = map[string]msg{
 		en: "✓ %[2]s: %[1]d captures added to the inbox.",
 		es: "✓ %[2]s: %[1]d capturas añadidas al buzón.",
 	},
+	"import.proposed": {
+		en: "✓ %d rules for every space saved as proposals: they change only on your primary computer, which shows them at its next session.",
+		es: "✓ %d reglas de todos los espacios guardadas como propuestas: solo se cambian en tu ordenador principal, que las enseñará en su próxima sesión.",
+	},
 	"import.appeared": {
 		en: "%d files appeared after the plan was made and were left as they are: %s",
 		es: "%d ficheros aparecieron después de hacer el plan y se han dejado como estaban: %s",

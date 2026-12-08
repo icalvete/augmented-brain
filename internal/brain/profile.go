@@ -71,6 +71,13 @@ func (b *Brain) SaveProfile(in ProfileInput) (*memory.Note, error) {
 			return nil, errors.New(i18n.T(b.Language, "profile.heading.field", word(strings.TrimPrefix(key, "profile."))))
 		}
 	}
+	if held, primary := b.held(); held {
+		before, err := LoadProfile(b.ConfigDir)
+		if err != nil {
+			return nil, err
+		}
+		return nil, b.propose(Proposal{Kind: ProposeProfile, Profile: &ProfileChange{Before: before, After: in}}, primary)
+	}
 	label := i18n.T(b.Language, "profile.name")
 	created := b.today()
 	if data, err := os.ReadFile(filepath.Join(b.ConfigDir, ProfileFile)); err == nil {

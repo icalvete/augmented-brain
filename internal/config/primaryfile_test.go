@@ -13,6 +13,11 @@ func TestSharedRole(t *testing.T) {
 	if err := os.Symlink(shared, there.SharedDir()); err != nil {
 		t.Skip("no symlinks here:", err)
 	}
+	for _, c := range []*Config{here, there} {
+		if err := SaveShared(c.Dir, Shared{Backup: "git@example.com:lucia/shared.git"}); err != nil {
+			t.Fatal(err)
+		}
+	}
 	if role, _, err := here.SharedRole(); err != nil || role != NoPrimary {
 		t.Fatalf("no file: %v %v", role, err)
 	}
@@ -48,5 +53,12 @@ func TestSharedRole(t *testing.T) {
 	}
 	if err := SavePrimary(shared, Primary{ID: "nope"}); err == nil {
 		t.Error("an invalid id was saved")
+	}
+	// Shared notes no longer kept with other computers: nobody to hold back.
+	if err := os.Remove(filepath.Join(there.Dir, SharedFile)); err != nil {
+		t.Fatal(err)
+	}
+	if role, _, err := there.SharedRole(); err != nil || role != NoPrimary {
+		t.Errorf("no shared.toml: %v %v", role, err)
 	}
 }

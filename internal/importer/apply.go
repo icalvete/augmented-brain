@@ -1,8 +1,11 @@
 package importer
 
 import (
+	"time"
+
 	"errors"
 	"fmt"
+	"github.com/icalvete/augmented-brain/internal/brain"
 	"os"
 	"path/filepath"
 	"sort"
@@ -19,6 +22,9 @@ import (
 // captures added to the inbox.
 type Applied struct {
 	Notes, Copies, Inbox map[string]int
+	// Proposed is how many rules for every space were saved as proposals for the
+	// primary computer instead of written, on a computer that is not it.
+	Proposed int
 }
 
 // Apply writes a plan: each note into its space, each archive file into the space's
@@ -43,9 +49,22 @@ func Apply(p *Plan, c *config.Config, lang string) (Applied, error) {
 			}
 		}
 	}
+	role, primary, err := c.SharedRole()
+	if err != nil {
+		role = config.IsSecondary // when in doubt, the shared rules are left alone
+	}
 	var skipped []string
 	for _, it := range p.Items {
 		if it.Space == "" {
+			continue
+		}
+		if role == config.IsSecondary && it.Space == config.SharedFolder && it.Note != nil && it.Note.Header.Type == "rule" {
+			h := it.Note.Header
+			var held *brain.ProposedError
+			if err := brain.ProposeRule(c.Dir, time.Now(), h.Title, h.Summary, it.Note.Body, primary.Name); !errors.As(err, &held) {
+				return done, err
+			}
+			done.Proposed++
 			continue
 		}
 		mem := memoryOf(c, it.Space)

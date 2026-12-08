@@ -395,6 +395,11 @@ guardarlo.
 
 `title` y `body` hacen falta también con `id`; vacíos ahí, se quedan como estaban.
 
+Con `shared`, en un ordenador que no es tu principal
+([Un ordenador principal](backup.es.md#un-ordenador-principal)), la regla no se guarda ni
+se cambia: pasa a ser una propuesta, y el ordenador principal la enseña en su próxima
+sesión.
+
 ## `note_retire`
 
 **Dices:** "esa regla ya no vale".
@@ -410,6 +415,9 @@ una vez; o te pregunta antes, si lo elegiste
 - `reason`: por qué, en pocas palabras. Se queda con la nota.
 - `replaced_by` (opcional): el id de la nota que la sustituye.
 - `shared` (opcional): `true` cuando la nota está en la capa compartida.
+
+Una regla de todos los espacios, en un ordenador que no es tu principal, no se retira:
+pasa a ser una propuesta para el ordenador principal.
 
 ## `person_save`
 
@@ -466,6 +474,10 @@ antes, si lo elegiste ([`memory_trust`](configuration.es.md#sessiontoml)).
   [Panel, Perfil](panel.es.md#perfil)).
 - `assistant_personality` (opcional): cómo quieres que sea Claude, con tus palabras.
   Solo estilo: nunca cambia las reglas, el guardia ni su honestidad.
+
+En un ordenador que no es tu principal
+([Un ordenador principal](backup.es.md#un-ordenador-principal)), el perfil no cambia: el
+cambio pasa a ser una propuesta, y el ordenador principal la enseña en su próxima sesión.
 
 ## `safety_save`
 
