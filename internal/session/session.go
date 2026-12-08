@@ -533,7 +533,39 @@ func heading(c *config.Config, s *config.Space, m *memory.Memory, problems []mem
 		return head + fmt.Sprintf("\nThis session was opened for task %s. What else comes up in the space (other dates, the weekly review, captures from other spaces) is left to the user's other sessions: do not bring it up here.\n", task) +
 			dueNote(b, task)
 	}
-	return head + arrivedNote(b) + dueNote(b, "") + reviewNote(b)
+	return head + arrivedNote(b) + proposalsNote(c) + dueNote(b, "") + reviewNote(b)
+}
+
+// maxProposals is the most proposals the session start names.
+const maxProposals = 5
+
+// proposalsNote names, on the primary computer, the changes of the profile and of the
+// rules for every space that the person's other computers proposed: they wait for this
+// one, and nobody else will decide them.
+func proposalsNote(c *config.Config) string {
+	if role, _, _ := c.SharedRole(); role == config.IsSecondary {
+		return ""
+	}
+	list, _ := brain.Proposals(c.Dir)
+	if len(list) == 0 {
+		return ""
+	}
+	var out strings.Builder
+	fmt.Fprintf(&out, "\n## Proposals from the user's other computers\n\nThis is the user's primary computer: the only one that changes the profile and the rules for every space. "+
+		"The others proposed %d changes. Mention them in your first answer, briefly, after what is due; when the user wants to go through them, "+
+		"see what each changes with proposal_list, ask one at a time, and apply or drop it with proposal_resolve:\n", len(list))
+	for i, p := range list {
+		if i == maxProposals {
+			fmt.Fprintf(&out, "- and %d more: see proposal_list\n", len(list)-i)
+			break
+		}
+		what := p.Kind
+		if p.Rule != nil {
+			what += " " + memory.OneLine(p.Rule.ID+" "+p.Rule.Title)
+		}
+		fmt.Fprintf(&out, "- %s — %s [from %s]\n", p.ID, shorten(strings.TrimSpace(what), lineBudget), memory.OneLine(p.From))
+	}
+	return out.String()
 }
 
 // maxArrived is the most captures from other spaces the session start lists, and

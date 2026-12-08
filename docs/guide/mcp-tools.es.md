@@ -44,6 +44,7 @@ Hay cosas que valen para todas:
   [`rule_new`](#rule_new), [`note_retire`](#note_retire), [`person_save`](#person_save),
   [`repo_describe`](#repo_describe).
 - **Tú y esta máquina**: [`profile_save`](#profile_save),
+  [`proposal_list`](#proposal_list), [`proposal_resolve`](#proposal_resolve),
   [`safety_save`](#safety_save), [`root_exception_save`](#root_exception_save),
   [`secret_name_save`](#secret_name_save),
   [`backup_setup`](#backup_setup), [`session_recover`](#session_recover).
@@ -478,6 +479,30 @@ antes, si lo elegiste ([`memory_trust`](configuration.es.md#sessiontoml)).
 En un ordenador que no es tu principal
 ([Un ordenador principal](backup.es.md#un-ordenador-principal)), el perfil no cambia: el
 cambio pasa a ser una propuesta, y el ordenador principal la enseña en su próxima sesión.
+
+
+## `proposal_list`
+
+**Dices:** "¿qué han propuesto mis otros ordenadores?". En tu ordenador principal, el
+inicio de la sesión también las menciona.
+
+Lista los cambios de tu perfil y de las reglas de todos los espacios que han propuesto
+tus otros ordenadores, porque este es tu ordenador principal
+([Un ordenador principal](backup.es.md#un-ordenador-principal)). Cada uno viene con su
+id, el ordenador y la hora de los que llegó, y lo que cambia al lado de lo que hay ahora.
+Claude te los enseña de uno en uno y te pregunta. No tiene parámetros.
+
+## `proposal_resolve`
+
+**Dices:** "sí, aplícala", o "descártala".
+
+Aplica o descarta una propuesta, en tu ordenador principal y con tu respuesta. Aplicada,
+el cambio se hace como lo harían `profile_save`, `rule_new` o `note_retire`; en el
+perfil, solo las partes que cambiaron en el otro ordenador. En los dos casos la propuesta
+se quita, y la próxima copia lleva el resultado a tus otros ordenadores.
+
+- `id`: la propuesta, como la da `proposal_list`.
+- `action`: `apply` o `drop`.
 
 ## `safety_save`
 
