@@ -93,21 +93,34 @@ if [ -f "$T/tools-asked" ] && grep -q "Apple's developer tools" "$T/home-git.out
 else
   bad "no terminal: the stub /usr/bin/git was taken for git"; cat "$T/home-git.out"
 fi
-# With a terminal (script(1) gives it one), it waits for the tools and carries on.
+# With a terminal (expect(1) gives it one), it waits for the tools and carries on.
 rm -f "$T/tools-asked" "$T/tools-done"
 mkdir -p "$T/home-wait"
-# script(1) passes its input to the terminal, then one end of file: an answer per line,
-# and the end of file for the last question, whether to open Claude. Anything more would
-# wait for ever. The fake claude makes the installer think Claude Code was already here,
-# AB_REACH answers where augmented brain acts and AB_NO_GH skips the offer of gh. Then
-# init asks, as for a person: first computer (1), its name (the one suggested), remote
-# access (no: this Claude is a fake).
-printf '1\n\nno\n' >"$T/answers"
+# expect(1), which comes with macOS, gives it a terminal and answers each question when
+# it is asked, as a person would: typed ahead, the answers fell on whichever question
+# came first, and which ones come depends on the machine (a Claude app already there
+# asks "Open the Claude app now?"). The fake claude makes the installer think Claude
+# Code was already here, AB_REACH answers where augmented brain acts and AB_NO_GH skips
+# the offer of gh. init asks: first computer (1), its name (the one suggested), remote
+# access (no: this Claude is a fake). Last, not opening Claude or its app. A question
+# not listed here waits, and after 120 s it fails with what was printed (exit 142).
 printf '#!/bin/sh\nexec env HOME="%s" PATH="%s" AB_LANGUAGE=en AB_NO_DESKTOP=1 AB_REACH=machine AB_NO_GH=1 sh "%s"\n' \
   "$T/home-wait" "$T/notools:$SYS" "$ROOT/install.sh" >"$T/wait.sh"
-# A limit, so a new question fails here, with what it printed, instead of reaching
-# the job's limit and being cancelled without a word. macOS has no timeout(1).
-perl -e 'alarm shift; exec @ARGV' 120 script -q "$T/home-wait.out" sh "$T/wait.sh" <"$T/answers" >/dev/null 2>&1
+cat >"$T/answers.exp" <<'EXP'
+set timeout 120
+log_user 0
+log_file -noappend [lindex $argv 0]
+spawn sh [lindex $argv 1]
+expect {
+  -ex "Choose 1-2" { send "1\r"; exp_continue }
+  -ex "its remote sessions \[" { send "\r"; exp_continue }
+  -ex "Set it up now? (yes/no)" { send "no\r"; exp_continue }
+  -ex "now?" { send "n\r"; exp_continue }
+  timeout { exit 142 }
+  eof
+}
+EXP
+expect -f "$T/answers.exp" "$T/home-wait.out" "$T/wait.sh" >/dev/null 2>&1
 rc=$?
 if [ "$rc" -eq 142 ]; then
   bad "with a terminal: still waiting after 120 s (a question nobody answers?)"; cat "$T/home-wait.out"
