@@ -19,7 +19,7 @@ Todo queda en ficheros de texto tuyos, con copia en tu propio git.</p>
 <p align="center"><a href="https://github.com/sponsors/icalvete"><img alt="Patrocina" src="https://img.shields.io/badge/Patrocina-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white"></a></p>
 
 > [!NOTE]
-> **1.0, estable.** Lo que tienes sigue funcionando hasta la 2.0: cada versión que cambia
+> **1.4, estable.** Lo que tienes sigue funcionando hasta la 2.0: cada versión que cambia
 > el formato trae el paso que pone al día tus notas
 > ([lo que no cambia](https://icalvete.github.io/augmented-brain/guide/compatibility.es.html)).
 > Probado por una persona en Ubuntu, macOS y Windows 11, así que lee el
