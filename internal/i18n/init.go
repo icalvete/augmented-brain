@@ -139,16 +139,20 @@ var initMessages = map[string]msg{
 		es: "Claude Code no está en este ordenador, así que no se puede preparar el acceso remoto. Instálalo y después lanza augmented-brain remote install.",
 	},
 	"guided.remote.trust": {
-		en: "Claude opens once in %s. It asks whether you trust this folder: accept. It closes by itself.",
-		es: "Claude se abre una vez en %s. Te pregunta si confías en esta carpeta: acepta. Se cierra solo.",
+		en: "Claude opens once in %s. It asks whether you trust this folder: choose \"Yes, I trust this folder\" and press Enter. It closes by itself.",
+		es: "Claude se abre una vez en %s. Te pregunta si confías en esta carpeta: elige \"Yes, I trust this folder\" y pulsa Enter. Se cierra solo.",
+	},
+	"guided.remote.firstrun": {
+		en: "It is the first time Claude opens on this computer: before that question it asks for a text style and to sign in to your Claude account (open the address it shows and paste back the code it gives).",
+		es: "Es la primera vez que Claude se abre en este ordenador: antes de esa pregunta te pide un estilo de texto y entrar en tu cuenta de Claude (abre la dirección que enseña y pega el código que te da).",
 	},
 	"guided.remote.trusted": {
 		en: "✓ Claude trusts the folder.",
 		es: "✓ Claude confía en la carpeta.",
 	},
 	"guided.remote.enable": {
-		en: "Claude opens once more, for remote access. It asks \"Enable Remote Control?\": answer y. It closes by itself.",
-		es: "Claude se abre una vez más, para el acceso remoto. Pregunta \"Enable Remote Control?\": contesta y. Se cierra solo.",
+		en: "Claude opens once more, for remote access. It asks \"Enable Remote Control?\": type y and press Enter. It closes by itself.",
+		es: "Claude se abre una vez más, para el acceso remoto. Pregunta \"Enable Remote Control?\": escribe y y pulsa Enter. Se cierra solo.",
 	},
 	"guided.remote.enabled": {
 		en: "✓ Remote Control is on for this computer.",
@@ -225,6 +229,14 @@ var initMessages = map[string]msg{
 	"init.later": {
 		en: "To install the Claude Code plugin later:",
 		es: "Para instalar el plugin de Claude Code más adelante:",
+	},
+	"init.interview": {
+		en: "ask who you are and how you like to work",
+		es: "te preguntará quién eres y cómo te gusta trabajar",
+	},
+	"init.known": {
+		en: "already know you: your profile came from your other computer",
+		es: "ya te conocerá: tu perfil ha llegado de tu otro ordenador",
 	},
 	"init.ready": {
 		en: "augmented brain is ready. Your spaces:",

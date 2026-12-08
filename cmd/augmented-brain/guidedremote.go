@@ -41,6 +41,16 @@ func remoteDialogSeen(claudeJSON string) bool {
 	return err == nil && json.Unmarshal(data, &f) == nil && f.Seen
 }
 
+// claudeOnboarded is whether Claude has been opened on this computer already: the first
+// time, it asks for a text style and a sign-in before anything else.
+func claudeOnboarded(claudeJSON string) bool {
+	var f struct {
+		Done bool `json:"hasCompletedOnboarding"`
+	}
+	data, err := os.ReadFile(claudeJSON)
+	return err == nil && json.Unmarshal(data, &f) == nil && f.Done
+}
+
 // guidedRemote offers remote access at the end of the guided setup, for the default
 // space, under this computer's name, and does what it needs with the person there.
 func guidedRemote(a *asker, cfgDir, lang string, out, errOut io.Writer) {
@@ -85,6 +95,9 @@ func guidedRemote(a *asker, cfgDir, lang string, out, errOut io.Writer) {
 			continue
 		}
 		fmt.Fprintf(out, "\n%s\n", gmsg(lang, "remote.trust", svc.Folder))
+		if !claudeOnboarded(sys.ClaudeJSON) {
+			fmt.Fprintf(out, "%s\n", gmsg(lang, "remote.firstrun"))
+		}
 		if !acceptOnce(claude, svc.Folder, nil, func() bool { return sys.FolderTrusted(svc.Folder) }) {
 			fmt.Fprintf(errOut, "%s\n", gmsg(lang, "remote.notanswered"))
 			return

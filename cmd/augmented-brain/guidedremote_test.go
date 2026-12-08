@@ -69,3 +69,21 @@ func TestGuidedRemoteDeclined(t *testing.T) {
 		t.Errorf("declined:\n%s%s", out.String(), errOut.String())
 	}
 }
+
+// Claude opened before has finished its first-run questions; a missing or new
+// ~/.claude.json has not, and the guided setup warns of them.
+func TestClaudeOnboarded(t *testing.T) {
+	dir := t.TempDir()
+	f := filepath.Join(dir, ".claude.json")
+	if claudeOnboarded(f) {
+		t.Error("no file: onboarded")
+	}
+	for data, want := range map[string]bool{`{"hasCompletedOnboarding":true}`: true, `{"numStartups":1}`: false, `not json`: false} {
+		if err := os.WriteFile(f, []byte(data), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if got := claudeOnboarded(f); got != want {
+			t.Errorf("%s: %v", data, got)
+		}
+	}
+}

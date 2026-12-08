@@ -51,6 +51,7 @@ var (
 // order, the first being the one to open.
 type guidedResult struct {
 	spaces []setup.Options
+	known  bool // the profile came with the shared notes: no interview to announce
 }
 
 // guidedInit is init with questions, as the installer runs it with a terminal: is this
@@ -213,6 +214,7 @@ func joinOthers(a *asker, cfgDir, lang, suggested string, out, errOut io.Writer)
 			if role, _, rerr := c.SharedRole(); rerr == nil && role == config.NoPrimary {
 				fmt.Fprintf(out, "%s\n", gmsg(lang, "shared.noprimary", "augmented-brain computer primary"))
 			}
+			return &guidedResult{spaces: spaces, known: true}, nil
 		}
 	}
 	return &guidedResult{spaces: spaces}, nil
