@@ -75,6 +75,18 @@ var cmdHelpMessages = map[string]msg{
 		en: "augmented-brain computer name home-windows",
 		es: "augmented-brain computer name casa-windows",
 	},
+	"cmdhelp.computer primary.what": {
+		en: "Makes this computer your primary one: the only one that changes your profile and the rules for every space.",
+		es: "Hace de este tu ordenador principal: el único que cambia tu perfil y las reglas de todos los espacios.",
+	},
+	"cmdhelp.computer primary.syntax": {
+		en: "augmented-brain computer primary",
+		es: "augmented-brain computer primary",
+	},
+	"cmdhelp.computer primary.example": {
+		en: "augmented-brain computer primary",
+		es: "augmented-brain computer primary",
+	},
 	"cmdhelp.check.what": {
 		en: "Checks the notes of this folder's space, and rebuilds its index when they are all valid.",
 		es: "Revisa las notas del espacio de esta carpeta, y rehace su índice si todas son válidas.",

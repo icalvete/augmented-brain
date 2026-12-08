@@ -168,6 +168,9 @@ Until you give it one, it is the system's name. Two computers of yours with the 
 system name (the same machine with Linux and with Windows, say) would then take the same
 names for their backups and their sessions: give each its own with `computer name`.
 
+When your shared notes are kept in step with other computers, it also says whether this
+one is the primary computer ([`computer primary`](#augmented-brain-computer-primary)).
+
 ## augmented-brain computer name
 
 Gives this computer its own name for augmented brain.
@@ -189,6 +192,24 @@ computer only: no backup carries it. From then on:
 - The panel shows it.
 
 See [Configuration](configuration.md#machinetoml).
+
+## augmented-brain computer primary
+
+Makes this computer your primary one: the only one that changes your profile and the
+rules for every space.
+
+Syntax: `augmented-brain computer primary`
+
+```bash
+augmented-brain computer primary
+```
+
+Only when your shared notes are kept in step with other computers
+(`backup setup --shared`). It first brings what your other computers pushed, and stops
+without a connection: it could undo a choice made on another one. Then it saves the
+choice with the shared notes and pushes it, so every computer sees the same primary. Run
+it on another computer to move the role there. See
+[Several computers](backup.md#several-computers).
 
 ## augmented-brain check
 

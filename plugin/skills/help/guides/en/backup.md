@@ -227,6 +227,26 @@ From then on:
   and back up again.
 - **The default space's backup stops carrying them**: they are kept in one place.
 
+### One primary computer
+
+With several computers, your profile or a rule for every space could change on two of
+them at once. To avoid it, make one of them the primary:
+
+```bash
+augmented-brain computer primary
+```
+
+From then on, only that one changes your profile and the rules for every space. On the
+others, saving them does not change them: it leaves a proposal, and the primary one shows
+it at its next session, to apply it or drop it. Lessons, knowledge and the names of your
+secrets still come from any computer: each one is a note of its own, and they do not
+collide. `augmented-brain computer` says which one is the primary. Run the command on
+another computer to move the role there. Without a primary, every computer changes
+everything, as before.
+
+A computer with a version of augmented brain from before the primary computer does not
+know about it, and changes everything: update them all.
+
 What stays on each computer: its spaces, its configuration, the guard's lists and your
 secrets' values. The panel's Backup page and `doctor` say how the last sync went.
 

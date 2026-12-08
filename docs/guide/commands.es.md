@@ -173,6 +173,9 @@ nombre de sistema (la misma máquina con Linux y con Windows, por ejemplo) lleva
 entonces los mismos nombres en sus copias y sus sesiones: dale a cada uno el suyo con
 `computer name`.
 
+Si tus notas compartidas se mantienen al día con otros ordenadores, dice también si este
+es el ordenador principal ([`computer primary`](#augmented-brain-computer-primary)).
+
 ## augmented-brain computer name
 
 Da a este ordenador un nombre propio para augmented brain.
@@ -195,6 +198,23 @@ ordenador: ninguna copia lo lleva. Desde entonces:
 - El panel lo enseña.
 
 Más en [Configuración](configuration.es.md#machinetoml).
+
+## augmented-brain computer primary
+
+Hace de este tu ordenador principal: el único que cambia tu perfil y las reglas de todos
+los espacios.
+
+Sintaxis: `augmented-brain computer primary`
+
+```bash
+augmented-brain computer primary
+```
+
+Solo si tus notas compartidas se mantienen al día con otros ordenadores
+(`backup setup --shared`). Primero trae lo que subieron tus otros ordenadores, y sin
+conexión se para: podría deshacer lo elegido en otro. Después guarda la elección con las
+notas compartidas y la sube, para que todos vean el mismo principal. Lánzalo en otro
+ordenador para pasarle el papel. Mira [Varios ordenadores](backup.es.md#varios-ordenadores).
 
 ## augmented-brain check
 

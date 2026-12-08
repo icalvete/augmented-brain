@@ -200,6 +200,7 @@ func Run(e Env) []Check {
 	}
 	out = append(out, brokenLinks(c)...)
 	out = append(out, sharedSync(c)...)
+	out = append(out, sharedRole(c)...)
 	out = append(out, asking(e, "doctor.part.remote", func() []Check { return remoteChecks(e, c) })...)
 	out = append(out, asking(e, "doctor.part.codex", func() []Check { return codexChecks(e, c) })...)
 	out = append(out, asking(e, "doctor.part.worktrees", func() []Check { return worktreeChecks(e, c) })...)
@@ -845,6 +846,30 @@ func sharedSync(c *config.Config) []Check {
 		return []Check{{Warning, i18n.T(l, "doctor.shared.failed", st.Time.Format("2006-01-02 15:04"), st.Error), fix}}
 	}
 	return []Check{{OK, i18n.T(l, "doctor.shared.ok", backup.WithoutPassword(sh.Backup), st.Time.Format("2006-01-02 15:04")), ""}}
+}
+
+// sharedRole says which computer is the primary one, when the shared notes are kept in
+// step with other computers: a file that cannot be read leaves the profile and the rules
+// for every space alone on this computer, and is a warning.
+func sharedRole(c *config.Config) []Check {
+	l := c.Language
+	if backup.SharedBackup(c.Dir) == "" {
+		return nil
+	}
+	role, p, err := c.SharedRole()
+	switch {
+	case err != nil:
+		return []Check{{Warning, i18n.T(l, "doctor.primary.unreadable", err), i18n.T(l, "doctor.primary.fix")}}
+	case role == config.IsPrimary:
+		return []Check{{OK, i18n.T(l, "doctor.primary.here"), ""}}
+	case role == config.IsSecondary:
+		name := p.Name
+		if name == "" {
+			name = "?"
+		}
+		return []Check{{OK, i18n.T(l, "doctor.primary.there", name), ""}}
+	}
+	return []Check{{Info, i18n.T(l, "doctor.primary.none"), i18n.T(l, "doctor.primary.fix")}}
 }
 
 // brokenLinks names the [[id]] in the notes of each space, and in the shared notes,
