@@ -19,11 +19,11 @@ func TestNextStepSaysNewTerminal(t *testing.T) {
 		t.Setenv("AB_LAUNCH", "")
 		t.Setenv(env, "1")
 		t.Setenv("AB_NEW_TERMINAL", "1")
-		if got := nextStep("en", "~/augmented-brain/work", false); !strings.Contains(got, newOne) {
+		if got := nextStep("en", "~/augmented-brain/work", false, false); !strings.Contains(got, newOne) {
 			t.Errorf("%s with a new PATH: %q says nothing of a new terminal", env, got)
 		}
 		t.Setenv("AB_NEW_TERMINAL", "")
-		if got := nextStep("es", "~/augmented-brain/trabajo", false); strings.Contains(got, "abre una nueva") {
+		if got := nextStep("es", "~/augmented-brain/trabajo", false, false); strings.Contains(got, "abre una nueva") {
 			t.Errorf("%s with no PATH change: %q asks for a new terminal", env, got)
 		}
 	}
@@ -45,7 +45,7 @@ func TestNextStepTellsTheInterview(t *testing.T) {
 		t.Setenv("AB_NEW_TERMINAL", env[2])
 		for lang, w := range want {
 			for _, pick := range []bool{false, true} {
-				if got := nextStep(lang, "~/augmented-brain/work", pick); !strings.Contains(got, w) {
+				if got := nextStep(lang, "~/augmented-brain/work", pick, false); !strings.Contains(got, w) {
 					t.Errorf("%s (%s): %q says nothing of the first-session questions", name, lang, got)
 				}
 			}
@@ -60,10 +60,10 @@ func TestNextStepDesktopPicksAFolder(t *testing.T) {
 	t.Setenv("AB_LAUNCH", "")
 	t.Setenv("AB_NEW_TERMINAL", "")
 	for lang, without := range map[string]string{"en": "Without choosing a folder", "es": "Sin elegir carpeta"} {
-		if got := nextStep(lang, "~/augmented-brain/work", true); strings.Contains(got, without) || !strings.Contains(got, "~/augmented-brain/work") {
+		if got := nextStep(lang, "~/augmented-brain/work", true, false); strings.Contains(got, without) || !strings.Contains(got, "~/augmented-brain/work") {
 			t.Errorf("%s with pick: %q", lang, got)
 		}
-		if got := nextStep(lang, "~/augmented-brain/work", false); !strings.Contains(got, without) {
+		if got := nextStep(lang, "~/augmented-brain/work", false, false); !strings.Contains(got, without) {
 			t.Errorf("%s without pick: %q", lang, got)
 		}
 	}
@@ -82,9 +82,28 @@ func TestNextStepGivesTheReloadLine(t *testing.T) {
 		t.Setenv("AB_DESKTOP", env[0])
 		t.Setenv("AB_LAUNCH", env[1])
 		for lang, word := range map[string]string{"en": "this", "es": "esto"} {
-			got := nextStep(lang, "~/augmented-brain/work", false)
+			got := nextStep(lang, "~/augmented-brain/work", false, false)
 			if strings.Count(got, "source ~/.bashrc") != 1 || !strings.Contains(got, word) {
 				t.Errorf("%s (%s): %q", name, lang, got)
+			}
+		}
+	}
+}
+
+// With the profile brought from another computer, the closing line does not promise an
+// interview, in any of its forms.
+func TestNextStepKnown(t *testing.T) {
+	for _, env := range []string{"", "AB_DESKTOP", "AB_LAUNCH", "AB_NEW_TERMINAL"} {
+		if env != "" {
+			t.Setenv(env, "1")
+		}
+		for _, lang := range []string{"en", "es"} {
+			got := nextStep(lang, "~/augmented-brain/work", false, true)
+			if strings.Contains(got, msg(lang, "interview")) || !strings.Contains(got, msg(lang, "known")) {
+				t.Errorf("%s %s: %q", env, lang, got)
+			}
+			if got := nextStep(lang, "~/augmented-brain/work", false, false); !strings.Contains(got, msg(lang, "interview")) {
+				t.Errorf("%s %s, first computer: %q", env, lang, got)
 			}
 		}
 	}
