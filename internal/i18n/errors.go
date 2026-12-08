@@ -214,6 +214,26 @@ var errorMessages = map[string]msg{
 		en: "a note needs a title",
 		es: "una nota necesita un título",
 	},
+	"err.proposed.rule": {
+		en: "Not changed here: the rules for every space change only on your primary computer, %s. Saved as proposal %s: that computer shows it at its next session, to apply it or drop it.",
+		es: "No se ha cambiado aquí: las reglas de todos los espacios solo se cambian en tu ordenador principal, %s. Guardado como la propuesta %s: ese ordenador la enseñará en su próxima sesión, para aplicarla o descartarla.",
+	},
+	"err.proposed.profile": {
+		en: "Not changed here: the profile changes only on your primary computer, %s. Saved as proposal %s: that computer shows it at its next session, to apply it or drop it.",
+		es: "No se ha cambiado aquí: el perfil solo se cambia en tu ordenador principal, %s. Guardado como la propuesta %s: ese ordenador la enseñará en su próxima sesión, para aplicarla o descartarla.",
+	},
+	"err.proposed.unnamed": {
+		en: "another computer",
+		es: "otro ordenador",
+	},
+	"err.proposal.missing": {
+		en: "there is no proposal %s",
+		es: "no hay ninguna propuesta %s",
+	},
+	"err.proposal.notprimary": {
+		en: "proposals are applied on your primary computer, %s, not here",
+		es: "las propuestas se aplican en tu ordenador principal, %s, no aquí",
+	},
 	"err.rule.body": {
 		en: "a rule needs a title and a body: what to do, and why",
 		es: "una regla necesita un título y un cuerpo: qué hacer, y por qué",

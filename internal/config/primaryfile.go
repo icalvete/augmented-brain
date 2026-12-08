@@ -85,10 +85,15 @@ func SavePrimary(sharedDir string, p Primary) error {
 }
 
 // SharedRole is what this computer may change in the shared notes, and the primary
-// computer when there is one. A PrimaryFile that cannot be read, or this computer's id
-// that cannot be made, is an error, and the role is IsSecondary: when in doubt, the
-// profile and the rules for every space are left alone.
+// computer when there is one. Shared notes no longer kept in step with other computers
+// (no shared.toml) have no primary: there is nobody to hold back. A PrimaryFile that
+// cannot be read, or this computer's id that cannot be made, is an error, and the role
+// is IsSecondary: when in doubt, the profile and the rules for every space are left
+// alone.
 func (c *Config) SharedRole() (Role, Primary, error) {
+	if s, err := LoadShared(c.Dir); err == nil && s.Backup == "" {
+		return NoPrimary, Primary{}, nil
+	}
 	p, err := LoadPrimary(c.SharedDir())
 	if err != nil {
 		return IsSecondary, Primary{}, err

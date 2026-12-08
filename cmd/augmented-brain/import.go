@@ -101,6 +101,9 @@ func cmdImport(args []string, out, errOut io.Writer) int {
 			fmt.Fprintln(out, i18n.T(lang, "import.inbox", n, spaceName(lang, sp)))
 		}
 	}
+	if done.Proposed > 0 {
+		fmt.Fprintln(out, i18n.T(lang, "import.proposed", done.Proposed))
+	}
 	if err != nil {
 		fmt.Fprintln(errOut, err)
 		return 1

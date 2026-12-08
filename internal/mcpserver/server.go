@@ -654,7 +654,7 @@ func New(open Resolver, lockFile string, opts ...Option) *mcp.Server {
 		Body    string `json:"body" jsonschema:"Markdown: what to do, and why"`
 		Shared  bool   `json:"shared,omitempty" jsonschema:"true when it applies in every space, not only this one"`
 	}
-	tool(s, locked, "rule_new", "Save a rule the user gives on how to work, loaded at the start of every session: in this space, or shared by every space. With id, change that rule instead: what you send replaces what it had, what you leave out stays, and the old version is kept in archive/. A title that already exists creates nothing and says its id. To take a rule out, use note_retire. When the user chose to be asked (memory_trust = \"ask\" in session.toml), they are asked first, and the call is refused in a session that skips permission questions.",
+	tool(s, locked, "rule_new", "Save a rule the user gives on how to work, loaded at the start of every session: in this space, or shared by every space. With id, change that rule instead: what you send replaces what it had, what you leave out stays, and the old version is kept in archive/. A title that already exists creates nothing and says its id. To take a rule out, use note_retire. With shared, on a computer that is not the user's primary one, nothing is written: the change is saved as a proposal for the primary computer, and the error says so; tell the user, and do not retry it in this space. When the user chose to be asked (memory_trust = \"ask\" in session.toml), they are asked first, and the call is refused in a session that skips permission questions.",
 		func(b *brain.Brain, in ruleIn) (string, error) {
 			b, err := where(b, in.Shared)
 			if err != nil {
@@ -680,7 +680,7 @@ func New(open Resolver, lockFile string, opts ...Option) *mcp.Server {
 		ReplacedBy string `json:"replaced_by,omitempty" jsonschema:"the id of the note that replaces it, if any"`
 		Shared     bool   `json:"shared,omitempty" jsonschema:"true when the note is in the shared layer, not in this space"`
 	}
-	tool(s, locked, "note_retire", "Retire a rule, reference or lesson that no longer holds, without deleting it: it moves to archive/, which is never loaded (a rule stops reaching the session start), with a line that says when, why and what replaces it. Use it for a duplicate or an old version; ask the user first. For a rule, when the user chose to be asked (memory_trust = \"ask\" in session.toml), they are asked first, and the call is refused in a session that skips permission questions.",
+	tool(s, locked, "note_retire", "Retire a rule, reference or lesson that no longer holds, without deleting it: it moves to archive/, which is never loaded (a rule stops reaching the session start), with a line that says when, why and what replaces it. Use it for a duplicate or an old version; ask the user first. A shared rule, on a computer that is not the user's primary one, is not retired: it is saved as a proposal for the primary computer. For a rule, when the user chose to be asked (memory_trust = \"ask\" in session.toml), they are asked first, and the call is refused in a session that skips permission questions.",
 		func(b *brain.Brain, in retireIn) (string, error) {
 			b, err := where(b, in.Shared)
 			if err != nil {
@@ -797,7 +797,7 @@ func New(open Resolver, lockFile string, opts ...Option) *mcp.Server {
 		Assistant   *string `json:"assistant_name,omitempty" jsonschema:"the name the user gives you, their assistant"`
 		Personality *string `json:"assistant_personality,omitempty" jsonschema:"the personality the user wants you to have, in their words: style only, never above the rules"`
 	}
-	tool(s, locked, "profile_save", "Save who the user is, how they like to work, and the name and personality they give you. Every space shares it, and every session starts by reading it. Use it in the first session, and whenever the user asks to change it. Send only the parts that change: a part left out keeps what it has, and an empty one is cleared. The name is needed the first time. When the user chose to be asked (memory_trust = \"ask\" in session.toml), they are asked first, and the call is refused in a session that skips permission questions.",
+	tool(s, locked, "profile_save", "Save who the user is, how they like to work, and the name and personality they give you. Every space shares it, and every session starts by reading it. Use it in the first session, and whenever the user asks to change it. Send only the parts that change: a part left out keeps what it has, and an empty one is cleared. The name is needed the first time. On a computer that is not the user's primary one, the profile is not changed: the change is saved as a proposal for the primary computer, and the error says so. When the user chose to be asked (memory_trust = \"ask\" in session.toml), they are asked first, and the call is refused in a session that skips permission questions.",
 		func(b *brain.Brain, in profileIn) (string, error) {
 			p, err := brain.LoadProfile(b.ConfigDir)
 			if err != nil {

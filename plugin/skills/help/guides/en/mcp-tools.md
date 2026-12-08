@@ -385,6 +385,10 @@ saved.
 
 `title` and `body` are needed also with `id`; empty there, they stay as they were.
 
+With `shared`, on a computer that is not your primary one
+([One primary computer](backup.md#one-primary-computer)), the rule is not saved or
+changed: it becomes a proposal, and the primary computer shows it at its next session.
+
 ## `note_retire`
 
 **You say:** "that rule no longer holds."
@@ -399,6 +403,9 @@ asks you first, if you chose that ([`memory_trust`](configuration.md#sessiontoml
 - `reason`: why, in a few words. It stays with the note.
 - `replaced_by` (optional): the id of the note that replaces it.
 - `shared` (optional): `true` when the note is in the shared layer.
+
+A rule for every space, on a computer that is not your primary one, is not retired: it
+becomes a proposal for the primary computer.
 
 ## `person_save`
 
@@ -452,6 +459,10 @@ Claude Code tells you, once, which parts changed; or asks you first, if you chos
   [Panel, Profile](panel.md#profile)).
 - `assistant_personality` (optional): how you want Claude to be, in your words. Style
   only: it never changes the rules, the guard or its honesty.
+
+On a computer that is not your primary one
+([One primary computer](backup.md#one-primary-computer)), the profile is not changed: the
+change becomes a proposal, and the primary computer shows it at its next session.
 
 ## `safety_save`
 

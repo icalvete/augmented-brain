@@ -27,6 +27,11 @@ func (b *Brain) UpdateNote(id, typ, title, summary, area, body string) (*memory.
 	if err != nil {
 		return nil, err
 	}
+	if b.isShared() && (old.Header.Type == "rule" || typ == "rule") {
+		if held, primary := b.held(); held {
+			return nil, b.propose(Proposal{Kind: ProposeRuleUpdate, Rule: &RuleChange{ID: id, Title: title, Summary: summary, Body: body}}, primary)
+		}
+	}
 	if area != "" {
 		if typ == "rule" {
 			return nil, i18n.Errorf("err.rule.area")
@@ -72,6 +77,11 @@ func (b *Brain) RetireNote(id, reason, replacedBy string) (string, error) {
 	}
 	if strings.TrimSpace(reason) == "" {
 		return "", i18n.Errorf("err.retire.why")
+	}
+	if b.isShared() && old.Header.Type == "rule" {
+		if held, primary := b.held(); held {
+			return "", b.propose(Proposal{Kind: ProposeRuleRetire, Rule: &RuleChange{ID: id, Reason: reason, ReplacedBy: replacedBy}}, primary)
+		}
 	}
 	if replacedBy != "" {
 		if replacedBy == id {
