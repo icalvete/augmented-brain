@@ -24,14 +24,17 @@ type fakeAccount struct {
 	copies   []backup.Found
 	brought  []string
 	shared   string
+	fail     map[string]bool // backups whose restore fails
+	gitSetUp bool
 }
 
 func useFakeAccount(t *testing.T, f *fakeAccount) {
 	t.Helper()
-	oldIn, oldGH, oldLogin, oldFind, oldRestore, oldShared, oldPoll := ghLoggedIn, backupGH, ghLogin, findCopies, restoreSpace, joinShared, loginPoll
+	oldIn, oldGH, oldLogin, oldFind, oldRestore, oldShared, oldPoll, oldGit := ghLoggedIn, backupGH, ghLogin, findCopies, restoreSpace, joinShared, loginPoll, ghSetupGit
 	t.Cleanup(func() {
-		ghLoggedIn, backupGH, ghLogin, findCopies, restoreSpace, joinShared, loginPoll = oldIn, oldGH, oldLogin, oldFind, oldRestore, oldShared, oldPoll
+		ghLoggedIn, backupGH, ghLogin, findCopies, restoreSpace, joinShared, loginPoll, ghSetupGit = oldIn, oldGH, oldLogin, oldFind, oldRestore, oldShared, oldPoll, oldGit
 	})
+	ghSetupGit = func() error { f.gitSetUp = true; return nil }
 	ghLoggedIn = func() bool { return f.loggedIn }
 	backupGH = func() string { return "gh" }
 	loginPoll = time.Millisecond
@@ -42,8 +45,16 @@ func useFakeAccount(t *testing.T, f *fakeAccount) {
 		f.loggedIn = true // accepted in the browser right away
 		return f.login, nil
 	}
-	findCopies = func() ([]backup.Found, error) { return f.copies, nil }
+	findCopies = func() ([]backup.Found, error) {
+		if !f.gitSetUp {
+			return nil, errors.New("git cannot use the GitHub login yet")
+		}
+		return f.copies, nil
+	}
 	restoreSpace = func(cfgDir, url string) (*config.Space, error) {
+		if f.fail[url] {
+			return nil, errors.New("could not read Username")
+		}
 		f.brought = append(f.brought, url)
 		var name string
 		for _, c := range f.copies {
@@ -138,6 +149,37 @@ func TestGuidedAnotherComputer(t *testing.T) {
 	}
 	if data, _ := os.ReadFile(folderFile); !strings.HasSuffix(strings.TrimSpace(string(data)), filepath.Join("augmented-brain", "personal")) {
 		t.Errorf("folder for the installer: %q", data)
+	}
+}
+
+// A backup that cannot be brought is said, with the command to bring it later, and the
+// others are still brought; with none brought, nothing is set up and the person is told.
+func TestGuidedBringFails(t *testing.T) {
+	_, cfg := emptyHome(t)
+	t.Setenv("AB_FOLDER_FILE", filepath.Join(t.TempDir(), "folder"))
+	f := &fakeAccount{loggedIn: true, copies: twoComputers(),
+		fail: map[string]bool{"https://github.com/lucia/augmented-brain-personal.git": true}}
+	useFakeAccount(t, f)
+	// personal: 1 (fails); work: 1 (brought); club: 3.
+	code, out, errOut := runGuided(t, "2\n\n1\n1\n3\n")
+	if code != 0 {
+		t.Fatalf("%d\n%s%s", code, out, errOut)
+	}
+	if !strings.Contains(errOut, "personal could not be brought") || !strings.Contains(errOut, "augmented-brain restore https://github.com/lucia/augmented-brain-personal.git") {
+		t.Errorf("no word of the failure:\n%s", errOut)
+	}
+	if c, err := config.Load(cfg); err != nil || !slices.Equal(c.SpaceNames(), []string{"work"}) {
+		t.Fatalf("spaces %v %v", c.SpaceNames(), err)
+	}
+
+	_, cfg = emptyHome(t)
+	f.fail["https://github.com/lucia/augmented-brain-work.git"] = true
+	code, out, errOut = runGuided(t, "2\n\n1\n1\n3\n")
+	if code == 0 || !strings.Contains(out+errOut, "No backup could be brought") {
+		t.Errorf("%d\n%s%s", code, out, errOut)
+	}
+	if _, err := os.Stat(filepath.Join(cfg, config.MachineFile)); err == nil {
+		t.Error("a computer set up with nothing brought")
 	}
 }
 

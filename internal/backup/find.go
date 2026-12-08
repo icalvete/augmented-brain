@@ -220,6 +220,10 @@ func SharedRepo(run Runner, login LoginStarter) (url string, found bool, err err
 	return strings.TrimSuffix(url, "/") + ".git", false, setupGit(run)
 }
 
+// SetupGit lets git use gh's login, for the clones and the pushes that follow: a person
+// signed in to GitHub with gh has nothing else for git to clone a private repository.
+func SetupGit() error { return setupGit(Exec) }
+
 // setupGit lets git use gh's login, for the clone and the pushes that follow.
 func setupGit(run Runner) error {
 	if out, err := run(ghCommand(), "auth", "setup-git"); err != nil {

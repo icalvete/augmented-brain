@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -30,6 +31,7 @@ var (
 	}
 	backupGH     = backup.GHCommand
 	ghLogin      = func(cfgDir string) (*backup.Login, error) { return backup.GHLogin(cfgDir)() }
+	ghSetupGit   = backup.SetupGit
 	findCopies   = func() ([]backup.Found, error) { return backup.FindCopies(backup.Exec, nil) }
 	restoreSpace = func(cfgDir, url string) (*config.Space, error) {
 		return backup.Restore(cfgDir, backup.RestoreOptions{URL: url})
@@ -82,6 +84,13 @@ func guidedInit(a *asker, cfgDir, lang string, out, errOut io.Writer) (*guidedRe
 // backups): the caller goes on as for a first computer.
 func joinOthers(a *asker, cfgDir, lang, suggested string, out, errOut io.Writer) (*guidedResult, error) {
 	if !githubReady(cfgDir, lang, out) {
+		fmt.Fprintf(out, "%s\n", gmsg(lang, "asfirst"))
+		return nil, nil
+	}
+	// Signed in to gh is not yet signed in for git: without this, cloning a backup
+	// fails asking a username nobody can type.
+	if err := ghSetupGit(); err != nil {
+		fmt.Fprintf(errOut, "%v\n", err)
 		fmt.Fprintf(out, "%s\n", gmsg(lang, "asfirst"))
 		return nil, nil
 	}
@@ -158,13 +167,19 @@ func joinOthers(a *asker, cfgDir, lang, suggested string, out, errOut io.Writer)
 		fmt.Fprintf(out, "%s\n", gmsg(lang, "bringing", p.space))
 		s, err := restoreSpace(cfgDir, p.url)
 		if err != nil {
-			return nil, fmt.Errorf("%s: %w", p.space, err)
+			// One backup that cannot be brought does not stop the others: said, with
+			// the command that brings it later.
+			fmt.Fprintf(errOut, "%s\n", gmsg(lang, "bring.failed", p.space, err, "augmented-brain restore "+p.url))
+			continue
 		}
 		work := s.Memory
 		if len(s.WorkFolders) > 0 {
 			work = s.WorkFolders[0]
 		}
 		spaces = append(spaces, setup.Options{Space: s.Name, WorkFolder: paths.Tilde(work), Memory: paths.Tilde(s.Memory)})
+	}
+	if len(spaces) == 0 && len(fresh) == 0 {
+		return nil, errors.New(gmsg(lang, "bring.none"))
 	}
 	if len(fresh) > 0 {
 		if len(spaces) == 0 {
