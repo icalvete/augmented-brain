@@ -232,6 +232,11 @@ func LoadProfile(cfgDir string) (ProfileInput, error) {
 	if err != nil {
 		return ProfileInput{}, err
 	}
+	return ParseProfile(data)
+}
+
+// ParseProfile reads the text of a profile as LoadProfile does.
+func ParseProfile(data []byte) (ProfileInput, error) {
 	n, err := memory.Parse(ProfileFile, data)
 	if err != nil {
 		return ProfileInput{}, err

@@ -61,7 +61,7 @@ func Apply(p *Plan, c *config.Config, lang string) (Applied, error) {
 		if role == config.IsSecondary && it.Space == config.SharedFolder && it.Note != nil && it.Note.Header.Type == "rule" {
 			h := it.Note.Header
 			var held *brain.ProposedError
-			if err := brain.ProposeRule(c.Dir, time.Now(), h.Title, h.Summary, it.Note.Body, primary.Name); !errors.As(err, &held) {
+			if err := brain.Propose(c.Dir, time.Now(), brain.Proposal{Kind: brain.ProposeRuleNew, Rule: &brain.RuleChange{Title: h.Title, Summary: h.Summary, Body: it.Note.Body}}, primary.Name); !errors.As(err, &held) {
 				return done, err
 			}
 			done.Proposed++

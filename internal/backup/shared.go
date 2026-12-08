@@ -105,7 +105,13 @@ func sharedTree(c *config.Config, url string) *tree {
 	dir := c.SharedDir()
 	return &tree{
 		cfgDir: c.Dir, dir: dir, url: url, lang: c.Language, join: true,
-		writeMeta: func() error { return copyToShared(c.Dir, dir) },
+		writeMeta: func() error {
+			keepProfile, err := holdBack(c, dir, time.Now())
+			if err != nil {
+				return err
+			}
+			return copyToShared(c.Dir, dir, keepProfile)
+		},
 		load:      func() (*memory.Memory, []memory.Problem, error) { return memory.LoadShared(dir) },
 		generated: func(rel string) bool { return rel == memory.IndexFile },
 	}
@@ -209,13 +215,19 @@ func (t *tree) settleShared(host string) error {
 // as the repository has it: it may hold what another computer wrote, or what the person
 // chose by hand after a collision. A profile nobody filled in and an empty list of
 // secrets are never copied: a new computer that joins must not blank the others'.
-func copyToShared(cfgDir, dir string) error {
+//
+// With keepProfile (a computer that is not the primary one), the profile is not copied:
+// holdBack made a proposal of it.
+func copyToShared(cfgDir, dir string, keepProfile bool) error {
 	meta := filepath.Join(dir, MetaDir)
 	if err := os.MkdirAll(meta, 0o700); err != nil {
 		return err
 	}
 	sums := readSums(dir)
 	for _, name := range sharedFiles {
+		if keepProfile && name == brain.ProfileFile {
+			continue
+		}
 		data, err := os.ReadFile(filepath.Join(cfgDir, name))
 		if err != nil || blank(cfgDir, name) {
 			continue

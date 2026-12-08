@@ -106,11 +106,12 @@ func (b *Brain) propose(p Proposal, primary string) error {
 	return propose(b.ConfigDir, b.Now(), p, primary)
 }
 
-// ProposeRule saves a new rule for every space as a proposal for the primary computer,
-// as NewRule does on a computer that is not the primary one, for what writes rules
-// without a Brain (import). It answers the ProposedError that says so.
-func ProposeRule(cfgDir string, now time.Time, title, summary, body, primary string) error {
-	return propose(cfgDir, now, Proposal{Kind: ProposeRuleNew, Rule: &RuleChange{Title: title, Summary: summary, Body: body}}, primary)
+// Propose saves p as a proposal for the primary computer, named primary, as the
+// changes held back on a computer that is not the primary one are, for what changes
+// the profile or the rules without a Brain (import, the sync of what was changed by
+// hand). It answers the ProposedError that says so.
+func Propose(cfgDir string, now time.Time, p Proposal, primary string) error {
+	return propose(cfgDir, now, p, primary)
 }
 
 func propose(cfgDir string, now time.Time, p Proposal, primary string) error {
