@@ -241,7 +241,7 @@ augmented-brain computer primary
 
 From then on, only that one changes your profile and the rules for every space. On the
 others, saving them does not change them: it leaves a proposal, and the primary one shows
-it at its next session, to apply it or drop it. Lessons, knowledge and the names of your
+it at its next session and on the panel's [Backup](panel.md#backup) page, to apply it or drop it. Lessons, knowledge and the names of your
 secrets still come from any computer: each one is a note of its own, and they do not
 collide. `augmented-brain computer` says which one is the primary. Run the command on
 another computer to move the role there. Without a primary, every computer changes

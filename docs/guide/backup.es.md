@@ -247,7 +247,7 @@ augmented-brain computer primary
 
 Desde entonces, solo ese cambia tu perfil y las reglas de todos los espacios. En los
 demás, guardarlos no los cambia: deja una propuesta, y el principal la enseña en su
-próxima sesión, para aplicarla o descartarla. Las lecciones, el conocimiento y los nombres
+próxima sesión y en la página [Copia de seguridad](panel.es.md#copia-de-seguridad) del panel, para aplicarla o descartarla. Las lecciones, el conocimiento y los nombres
 de tus secretos siguen llegando desde cualquier ordenador: cada uno es una nota propia, y
 no chocan. `augmented-brain computer` dice cuál es el principal. Lanza el comando en otro
 ordenador para pasarle el papel. Sin principal, todos los ordenadores lo cambian todo,
