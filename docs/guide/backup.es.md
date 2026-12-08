@@ -237,7 +237,9 @@ Desde entonces:
 ### Un ordenador principal
 
 Con varios ordenadores, tu perfil o una regla de todos los espacios podrían cambiar en dos
-a la vez. Para evitarlo, haz principal a uno de ellos:
+a la vez. Para evitarlo, uno de ellos es el principal. El ordenador en el que
+`backup setup --shared` crea el repositorio lo es solo. Para notas compartidas conectadas
+antes, o para elegir otro, lanza en ese ordenador:
 
 ```bash
 augmented-brain computer primary

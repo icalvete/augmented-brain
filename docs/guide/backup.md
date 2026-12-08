@@ -231,7 +231,9 @@ From then on:
 ### One primary computer
 
 With several computers, your profile or a rule for every space could change on two of
-them at once. To avoid it, make one of them the primary:
+them at once. To avoid it, one of them is the primary. The computer where
+`backup setup --shared` makes the repository becomes it by itself. For shared notes
+connected before, or to choose another, run on that computer:
 
 ```bash
 augmented-brain computer primary
