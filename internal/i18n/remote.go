@@ -10,8 +10,8 @@ var remoteMessages = map[string]msg{
 	// Said by `session start | stop | list`, which needs systemd; `remote` itself works on
 	// Linux, macOS and Windows.
 	"remote.unsupported": {
-		en: "this is not available on this system yet (Linux only for now).",
-		es: "esto aún no está disponible en este sistema (por ahora solo en Linux).",
+		en: "this is not available on this system yet.",
+		es: "esto aún no está disponible en este sistema.",
 	},
 	"remote.unsupported.os": {
 		en: "remote access is available on Linux, macOS and Windows only.",

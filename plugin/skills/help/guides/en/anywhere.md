@@ -53,10 +53,10 @@ problems are in [Troubleshooting](troubleshooting.md#remote-access-does-not-work
 
 ## A session for each task
 
-On Linux, the session behind a space's door can open another one for a task ("open me a
+On Linux and Windows, the session behind a space's door can open another one for a task ("open me a
 session for the website task"). It shows up in your list within a minute, named after
-the task, in its folder, already reading it. Open as many as you have tasks. On macOS
-and Windows it is not available yet. See [A session per task](task-sessions.md).
+the task, in its folder, already reading it. Open as many as you have tasks. On macOS it
+is not available yet. See [A session per task](task-sessions.md).
 
 ## Keep it safe
 

@@ -316,8 +316,8 @@ var cmdHelpMessages = map[string]msg{
 		es: "augmented-brain codex status",
 	},
 	"cmdhelp.session.what": {
-		en: "Opens a session of its own for one task, so that from another computer you can work on several tasks at once, each in its own session. It is four commands, start, stop, restart and list, each with its own section. start, stop and list work on Linux only for now: they have been tried only there. restart works on Linux and macOS. Without a subcommand, or with another, session prints its usage. Why and how to use them: A session per task.",
-		es: "Abre una sesión propia para una tarea, para que desde otro ordenador puedas trabajar en varias tareas a la vez, cada una en su sesión. Son cuatro comandos, start, stop, restart y list, cada uno con su apartado. start, stop y list funcionan por ahora solo en Linux: solo se han probado ahí. restart funciona en Linux y macOS. Sin subcomando, o con otro, session muestra su uso. Para qué sirven y cómo usarlos: Una sesión por tarea.",
+		en: "Opens a session of its own for one task, so that from another computer you can work on several tasks at once, each in its own session. It is four commands, start, stop, restart and list, each with its own section. start, stop and list work on Linux and Windows, not yet on macOS. restart works on Linux and macOS, and on Windows for a task's own session. Without a subcommand, or with another, session prints its usage. Why and how to use them: A session per task.",
+		es: "Abre una sesión propia para una tarea, para que desde otro ordenador puedas trabajar en varias tareas a la vez, cada una en su sesión. Son cuatro comandos, start, stop, restart y list, cada uno con su apartado. start, stop y list funcionan en Linux y Windows, todavía no en macOS. restart funciona en Linux y macOS, y en Windows con la sesión propia de una tarea. Sin subcomando, o con otro, session muestra su uso. Para qué sirven y cómo usarlos: Una sesión por tarea.",
 	},
 	"cmdhelp.session start.what": {
 		en: "Opens a session for a task, in the task's folder.",

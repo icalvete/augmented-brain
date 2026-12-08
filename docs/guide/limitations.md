@@ -50,7 +50,8 @@ Code, and augmented brain cannot change them.
 
 `augmented-brain remote` (reaching your computer from claude.ai or Claude Desktop) works
 on Linux, macOS and Windows. `augmented-brain session start` (a remote session for one
-task) works on Linux only for now: on macOS and Windows it says so and changes nothing.
+task) works on Linux and Windows; on macOS it says it is not available yet and changes
+nothing.
 
 - **On a Mac and on Windows, remote access starts when you log in**, not before. After a
   restart, including one the computer does by itself (an update, a power cut), nobody

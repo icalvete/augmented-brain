@@ -142,8 +142,8 @@ tell you to run `augmented-brain remote install` again, which brings it up to da
 2. Choose the environment named `<computer name>-<space>`, the name `status` shows.
 3. Start a session. Start as many as you like: each one begins in that space's folder.
 
-The door's sessions all start in the space's folder. On Linux, a task can also get a
-session of its own, in its own folder: ask the session you are in, "open me a session
+The door's sessions all start in the space's folder. On Linux and Windows, a task can also
+get a session of its own, in its own folder: ask the session you are in, "open me a session
 for the website task". See [A session per task](task-sessions.md).
 
 ## Good to know

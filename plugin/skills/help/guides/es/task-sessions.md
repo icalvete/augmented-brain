@@ -10,17 +10,18 @@ móvil, sin que ninguna pise a otra.
 
 | Comando | Linux | macOS | Windows |
 |---|---|---|---|
-| `session start`, `stop`, `list` | sí | todavía no | todavía no |
-| `session restart` | sí | sí | no |
+| `session start`, `stop`, `list` | sí | todavía no | sí |
+| `session restart` | sí | sí | solo la sesión de una tarea |
 | `watch pr`, `clean` | sí | sí | sí |
 
-`session start`, `stop` y `list` solo se han probado en Linux. En macOS y Windows
-`session start` dice que no está disponible, y no crea nada.
+En macOS `session start` dice que no está disponible, y no crea nada. En Windows, una
+sesión que paró el límite de uso de Claude no se despierta sola cuando vuelve el límite:
+`session start` con su tarea la trae de vuelta.
 
 ## Abre una sesión para una tarea
 
 Pídeselo a la sesión en la que estás: «ábreme una sesión para la tarea de la web». Toda
-sesión en Linux sabe hacerlo, en el ordenador o [desde otro](remote.md), porque el
+sesión en Linux y Windows sabe hacerlo, en el ordenador o [desde otro](remote.md), porque el
 inicio de cada sesión se lo cuenta. Lanza
 
 ```bash
@@ -160,8 +161,8 @@ El primero reinicia una sesión, con la misma conversación; `--old` pone al dí
 que están quietas y siguen con una versión anterior sin reiniciarlas (solo arranca otra
 vez su augmented brain), y `update` lo lanza solo. La sesión de una tarea sigue con su
 augmented brain anterior, que funciona, y sale nombrada con el comando que la reinicia. Una
-sesión que está respondiendo nunca se corta. Funciona en Linux y macOS; en Windows,
-cierra la sesión y ábrela otra vez tú. Los detalles, en
+sesión que está respondiendo nunca se corta. Funciona en Linux y macOS; en Windows solo con la sesión
+propia de una tarea: cualquier otra, ciérrala y ábrela otra vez tú. Los detalles, en
 [`session restart`](commands.md#augmented-brain-session-restart).
 
 ## Esperar a una pull request
