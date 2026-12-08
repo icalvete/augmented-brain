@@ -57,10 +57,10 @@ están en [Si algo falla](troubleshooting.md#el-acceso-remoto-no-funciona).
 
 ## Una sesión para cada tarea
 
-En Linux, la sesión de la puerta de un espacio puede abrir otra para una tarea («ábreme
+En Linux y Windows, la sesión de la puerta de un espacio puede abrir otra para una tarea («ábreme
 una sesión para la tarea de la web»). En menos de un minuto sale en tu lista, con el
 nombre de la tarea, en su carpeta y ya leyéndola. Abre tantas como tareas tengas. En
-macOS y Windows todavía no está. Mira [Una sesión por tarea](task-sessions.md).
+macOS todavía no está. Mira [Una sesión por tarea](task-sessions.md).
 
 ## Con seguridad
 

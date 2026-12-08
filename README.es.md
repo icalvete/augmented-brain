@@ -166,7 +166,7 @@ En el día a día le hablas a Claude. Estos son para preparar y revisar:
 | `augmented-brain restore <url>` | Recupera un espacio en una máquina nueva |
 | `augmented-brain panel` | Abre el panel en el navegador (`panel remote` también desde el móvil, `panel stop` lo para) |
 | `augmented-brain remote install` | Deja Claude al alcance del móvil o de otro ordenador |
-| `augmented-brain session start <tarea>` | Abre una sesión propia para una tarea (Linux) |
+| `augmented-brain session start <tarea>` | Abre una sesión propia para una tarea (Linux, Windows) |
 | `augmented-brain config history` | Lista las últimas versiones de tu configuración (`config restore <n>` vuelve a una) |
 | `augmented-brain clean` | Limpia lo que deja Claude Code (worktrees viejos y similares) |
 | `augmented-brain update` | Actualiza el programa y el plugin |

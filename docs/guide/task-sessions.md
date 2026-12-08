@@ -11,17 +11,18 @@ from your phone, and none of them steps on another.
 
 | Command | Linux | macOS | Windows |
 |---|---|---|---|
-| `session start`, `stop`, `list` | yes | not yet | not yet |
-| `session restart` | yes | yes | no |
+| `session start`, `stop`, `list` | yes | not yet | yes |
+| `session restart` | yes | yes | a task's session only |
 | `watch pr`, `clean` | yes | yes | yes |
 
-`session start`, `stop` and `list` have been tried only on Linux. On macOS and Windows
-`session start` says it is not available, and makes nothing.
+On macOS `session start` says it is not available, and makes nothing. On Windows a
+session stopped by Claude's usage limit is not woken by itself when the limit resets:
+`session start` with its task brings it back.
 
 ## Open a session for a task
 
 Ask the session you are in: "open me a session for the website task". Every session on
-Linux knows how, at the computer or [from another one](remote.md), because the start of
+Linux and Windows knows how, at the computer or [from another one](remote.md), because the start of
 each session tells it. It runs
 
 ```bash
@@ -155,8 +156,8 @@ The first restarts one session, with the same conversation; `--old` updates ever
 one still running an earlier version without restarting it (only its augmented brain
 starts again), and `update` runs it by itself. A task's session keeps its old augmented
 brain, which still works, and is named with the command that restarts it. A session that is
-answering is never cut off. It works on Linux and macOS; on Windows, close the session
-and open it again yourself. Details in
+answering is never cut off. It works on Linux and macOS; on Windows only for a task's
+own session: close any other and open it again yourself. Details in
 [`session restart`](commands.md#augmented-brain-session-restart).
 
 ## Waiting on a pull request

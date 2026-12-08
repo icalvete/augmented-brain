@@ -252,7 +252,7 @@ var launchMessages = map[string]msg{
 		en: "  %s · %s · %s",
 		es: "  %s · %s · %s",
 	},
-	// SessionStart, in every session on Linux: the launcher exists and how to use it.
+	// SessionStart, in every session on Linux and Windows: the launcher exists and how to use it.
 	"hook.launcher": {
 		en: "To give a task a session of its own (also from a remote session), run `augmented-brain session start <task>` (Bash; `--folder <dir>` when the task names no folder), not Claude Desktop's start_session; `session list` and `session stop <task>` too, and task_close closes its session.",
 		es: "Para dar a una tarea una sesión propia (también desde una sesión remota), lanza `augmented-brain session start <tarea>` (Bash; `--folder <dir>` si la tarea no nombra carpeta), no start_session de Claude Desktop; también `session list` y `session stop <tarea>`, y task_close cierra su sesión.",

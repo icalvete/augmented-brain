@@ -662,7 +662,8 @@ salvo que todo esté en su sitio.
 Abre una sesión propia para una tarea, para que desde otro ordenador puedas trabajar en
 varias tareas a la vez, cada una en su sesión. Son cuatro comandos, `start`, `stop`,
 `restart` y `list`, cada uno con su apartado. `start`, `stop` y `list` funcionan
-por ahora solo en Linux: solo se han probado ahí. `restart` funciona en Linux y macOS.
+en Linux y Windows, todavía no en macOS. `restart` funciona en Linux y macOS, y en
+Windows con la sesión propia de una tarea.
 Sin subcomando, o con otro, `session` muestra su uso. Para qué sirven y cómo usarlos:
 [Una sesión por tarea](task-sessions.md).
 
@@ -845,7 +846,8 @@ Nombrada por sí sola, cada tipo de sesión se reinicia a su manera:
 
 Una sesión que está respondiendo, o esperando un permiso, nunca se reinicia: se vuelve a
 mirar justo antes. Tampoco la sesión desde la que se lanza el comando: esa necesita
-`--when-idle`. Una que falla no para las demás.
+`--when-idle`. Si el comando no puede saber desde qué sesión se lanza, no reinicia
+ninguna y lo dice. Una que falla no para las demás.
 
 ## augmented-brain session list
 
@@ -865,7 +867,7 @@ augmented-brain session list
   no hace nada hasta que alguien le escriba. La línea da el error y qué hacer.
 - **en espera** quiere decir que la paró el límite de uso de Claude. La línea da la hora
   a la que vuelve el límite, que es cuando el vigilante la despierta (mira `remote
-  watch` arriba).
+  watch` arriba). En Windows no hay vigilante: `session start` con su tarea la despierta.
 
 ## augmented-brain watch
 
@@ -1118,7 +1120,7 @@ Mira en cada carpeta en la que se abrió Claude Code, y en su carpeta temporal:
   que haya ahí también. En Linux eso incluye las sesiones de otra carpeta de Claude
   (`CLAUDE_CONFIG_DIR`); en otros sistemas solo cuentan las de tu carpeta de Claude de
   siempre, y el comando te lo recuerda.
-- **Sesiones de tareas que ya no siguen** (Linux): la sesión propia de una tarea
+- **Sesiones de tareas que ya no siguen** (Linux y Windows): la sesión propia de una tarea
   (`session start`) cuya tarea está aparcada, para algún día, cerrada o ya no existe.
   Claude guarda en su lista una sesión que paró, en Claude Desktop y en claude.ai, y
   puede volver a levantarla cuando arranque. Se cierra como hace

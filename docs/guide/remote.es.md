@@ -147,8 +147,8 @@ pone al día.
 3. Empieza una sesión. Empieza las que quieras: cada una arranca en la carpeta de ese
    espacio.
 
-Las sesiones de la puerta empiezan todas en la carpeta del espacio. En Linux, una tarea
-puede tener además una sesión propia, en su propia carpeta: pídeselo a la sesión en la
+Las sesiones de la puerta empiezan todas en la carpeta del espacio. En Linux y Windows, una
+tarea puede tener además una sesión propia, en su propia carpeta: pídeselo a la sesión en la
 que estás, «ábreme una sesión para la tarea de la web». Mira
 [Una sesión por tarea](task-sessions.es.md).
 

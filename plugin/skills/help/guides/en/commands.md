@@ -647,8 +647,8 @@ unless everything is in place.
 Opens a session of its own for one task, so that from another computer you can work on
 several tasks at once, each in its own session. It is four commands, `start`, `stop`,
 `restart` and `list`, each with its own section. `start`, `stop` and `list` work
-on Linux only for now: they have been tried only there. `restart` works on Linux and
-macOS. Without a subcommand, or with another, `session` prints its usage. Why and how to
+on Linux and Windows, not yet on macOS. `restart` works on Linux and macOS, and on
+Windows for a task's own session. Without a subcommand, or with another, `session` prints its usage. Why and how to
 use them: [A session per task](task-sessions.md).
 
 ## augmented-brain session start
@@ -827,7 +827,8 @@ Named by itself, each kind of session restarts its own way:
 
 A session that is answering, or waiting for a permission, is never restarted: it is
 looked at again right before. Nor is the session the command runs in: that one needs
-`--when-idle`. One that fails leaves the others going.
+`--when-idle`. Where the command cannot tell which session it runs in, it restarts none
+and says so. One that fails leaves the others going.
 
 ## augmented-brain session list
 
@@ -846,7 +847,8 @@ augmented-brain session list
 - **failed** means its last answer was an error, such as an expired login: it does
   nothing until someone writes to it. The line gives the error and what to do.
 - **waiting** means Claude's usage limit stopped it. The line gives the hour the limit
-  resets, which is when the watch wakes it (see `remote watch` above).
+  resets, which is when the watch wakes it (see `remote watch` above). On Windows there is
+no watch: `session start` with its task wakes it.
 
 ## augmented-brain watch
 
@@ -1096,7 +1098,7 @@ It looks in every folder Claude Code was opened in, and in its scratch folder:
   for over a day. Those of running sessions stay, and so does anything else there. On
   Linux that includes sessions of another Claude folder (`CLAUDE_CONFIG_DIR`); elsewhere
   only those of your usual Claude folder count, and the command reminds you.
-- **Sessions of tasks no longer going on** (Linux): a task's own session
+- **Sessions of tasks no longer going on** (Linux and Windows): a task's own session
   (`session start`) whose task is parked, put off, closed or gone. Claude keeps a
   session it stopped in its list, in Claude Desktop and in claude.ai, and may bring it
   back when it starts again. It is closed as `session stop --keep-worktrees` does: out of
