@@ -717,9 +717,9 @@ var GOOS = runtime.GOOS
 
 // launcherNote tells every session that `augmented-brain session start` exists and how
 // to use it, so it never tells the user there is no way to open a session for a task.
-// Only on Linux: the launcher is Linux only.
+// Only where the launcher runs: Linux and Windows (remote.System.CanLaunch).
 func launcherNote(c *config.Config) string {
-	if GOOS != "linux" {
+	if GOOS != "linux" && GOOS != "windows" {
 		return ""
 	}
 	return "\n" + i18n.T(c.Language, "hook.launcher") + "\n"

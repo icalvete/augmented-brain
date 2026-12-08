@@ -155,6 +155,7 @@ const (
 	ServerRestarted         // Claude Desktop or a terminal: its augmented brain server only
 	Busy                    // answering (or waiting for a permission): left as it is
 	Self                    // the session, or the service, this process runs in
+	SelfUnknown             // whether it is the session this process runs in cannot be told: left as it is
 	SharedBusy              // its remote service holds another session that is answering
 	Unsupported             // Claude Desktop or a terminal whose server cannot be found
 	Gone                    // it no longer runs: it starts with the new program when opened
@@ -275,6 +276,21 @@ func (s System) FindSession(claude, cfgDir, key string) (Session, error) {
 	return Session{}, ErrAmbiguous
 }
 
+// selfUnknown says that this process cannot see its own parent: then no session can be
+// told apart from the one it runs in (8-dic-2026: before procParent read Windows, a
+// session there would have restarted itself in the middle of its answer).
+func (s System) selfUnknown() bool {
+	return s.PID > 0 && s.Parent != nil && s.Parent(s.PID) == 0
+}
+
+// selfOutcome is Self, or SelfUnknown when this process cannot tell.
+func (s System) selfOutcome() Outcome {
+	if s.selfUnknown() {
+		return SelfUnknown
+	}
+	return Self
+}
+
 // ancestors are pid and the processes above it, nearest first (at most 16).
 func (s System) ancestors(pid int) []int {
 	out := []int{pid}
@@ -296,6 +312,9 @@ func (s System) ancestors(pid int) []int {
 func (s System) isSelf(se Session, mains map[int]string) bool {
 	if s.PID <= 0 {
 		return false
+	}
+	if s.selfUnknown() {
+		return true // never restart what may be this very session
 	}
 	for _, p := range s.ancestors(s.PID) {
 		if p == se.PID || (se.Kind == KindRemote && mains[p] == se.Unit) {
@@ -337,7 +356,7 @@ func (s System) restartOne(claude string, t Session) RestartResult {
 		// Its old one keeps working until it is restarted by name.
 		r.Outcome = LeftOld
 		if s.isSelf(Session{PID: t.PID}, nil) {
-			r.Outcome = Self
+			r.Outcome = s.selfOutcome()
 		}
 		return r
 	}
@@ -355,7 +374,7 @@ func (s System) restartOne(claude string, t Session) RestartResult {
 		self.Kind = KindOther
 	}
 	if s.isSelf(self, mains) {
-		r.Outcome = Self
+		r.Outcome = s.selfOutcome()
 		return r
 	}
 	// Looked at again now: it may have started answering since the list was made.
@@ -474,10 +493,12 @@ func (s System) RestartWhenIdle(claude string, t Session, max time.Duration) Res
 	return s.restartOne(claude, t)
 }
 
-// procParent is the parent of pid: /proc on Linux, ps on macOS, 0 elsewhere or when
-// it cannot tell.
+// procParent is the parent of pid: /proc on Linux, ps on macOS, a snapshot of the
+// processes on Windows; 0 when it cannot tell.
 func procParent(pid int) int {
 	switch runtime.GOOS {
+	case "windows":
+		return windowsParent(pid)
 	case "linux":
 		data, err := os.ReadFile("/proc/" + strconv.Itoa(pid) + "/stat")
 		if err != nil {

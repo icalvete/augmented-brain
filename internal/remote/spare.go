@@ -62,7 +62,7 @@ func liveStatus(status string) bool {
 // SpareSessions are the sessions left over (Spare): first the tasks' own, then the
 // others, each in Claude's order.
 func (s System) SpareSessions(cfgDir string, live TaskLive) ([]Spare, error) {
-	if s.GOOS != "linux" {
+	if !s.CanLaunch() {
 		return nil, ErrUnsupported
 	}
 	claude, err := s.FindClaude()

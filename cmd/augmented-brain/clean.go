@@ -198,7 +198,7 @@ func spareSessions(c *config.Config, lang string, errOut io.Writer) (remote.Syst
 		return remote.System{}, nil, nil
 	}
 	sys, err := remoteSystem()
-	if err != nil || sys.GOOS != "linux" {
+	if err != nil || !sys.CanLaunch() {
 		return sys, nil, nil
 	}
 	if _, err := sys.FindClaude(); err != nil {

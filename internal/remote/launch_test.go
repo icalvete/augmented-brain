@@ -184,6 +184,43 @@ func TestStartRunsAndStops(t *testing.T) {
 	}
 }
 
+// On Windows a task's session starts, is listed and stops the same way: Claude's own
+// --bg and agents (measured on 8-dic-2026, 2.1.339). Earlier versions' systemd units
+// are never looked for there.
+func TestStartRunsAndStopsOnWindows(t *testing.T) {
+	f, repo := launchFake(t)
+	f.sys.GOOS = "windows"
+	c, set := f.load()
+	f.trust(repo)
+	if !f.sys.CanLaunch() {
+		t.Fatal("Windows cannot launch")
+	}
+	if err := f.sys.Start(c, set, Launch{Task: "task-site", Name: "box · Site", Folder: repo}, "go"); err != nil {
+		t.Fatal(err)
+	}
+	got, err := f.sys.Launches(c.Dir)
+	if err != nil || len(got) != 1 || got[0].Task != "task-site" || got[0].Active != "active" {
+		t.Fatalf("launches: %+v %v", got, err)
+	}
+	if !f.sys.LaunchRunning(c.Dir, "task-site") {
+		t.Error("its session does not count as running")
+	}
+	if err := f.sys.Stop(c.Dir, "task-site"); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := f.sys.Launches(c.Dir); len(got) != 0 {
+		t.Errorf("after stop: %+v", got)
+	}
+	if err := f.sys.Stop(c.Dir, "task-site"); !errors.Is(err, ErrNoSession) {
+		t.Errorf("stopping a task with no session: %v", err)
+	}
+	for _, call := range append(f.calls, f.ranIn...) {
+		if strings.Contains(call, "systemctl") {
+			t.Errorf("Windows asked systemd: %s", call)
+		}
+	}
+}
+
 // --model goes to claude before the first message; a name that could be an option is
 // refused before anything runs.
 func TestStartModel(t *testing.T) {

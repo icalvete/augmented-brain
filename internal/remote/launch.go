@@ -336,7 +336,7 @@ func (s System) agentIDs(claude string, running bool) (map[string]bool, error) {
 // Launches are the launched sessions known on this machine, running or not, sorted by
 // task: those in state/sessions, and the systemd units of earlier versions.
 func (s System) Launches(cfgDir string) ([]LaunchStatus, error) {
-	if s.GOOS != "linux" {
+	if !s.CanLaunch() {
 		return nil, ErrUnsupported
 	}
 	var res []LaunchStatus
@@ -389,9 +389,19 @@ func (s System) Launches(cfgDir string) ([]LaunchStatus, error) {
 	return res, nil
 }
 
+// CanLaunch says whether tasks get sessions of their own on this system: Linux and
+// Windows. Measured on 8-dic-2026 with claude 2.1.339 in the Windows VM: `claude --bg
+// --remote-control` starts its daemon on its own (named pipes \\.\pipe\cc-daemon-*),
+// prints the same "backgrounded" line, and agents --json, stop, rm and respawn answer
+// as on Linux. macOS is not measured yet.
+func (s System) CanLaunch() bool { return s.GOOS == "linux" || s.GOOS == "windows" }
+
 // unitLaunches are the sessions earlier versions launched as transient systemd units.
-// Without systemd there are none.
+// Without systemd there are none: only Linux had them.
 func (s System) unitLaunches() []LaunchStatus {
+	if s.GOOS != "linux" {
+		return nil
+	}
 	out, err := s.Run("systemctl", "--user", "list-units", "--all", "--plain", "--no-legend", "--type=service", launchPrefix+"*")
 	if err != nil {
 		return nil
@@ -434,7 +444,7 @@ var backgrounded = regexp.MustCompile(`backgrounded\s+·\s+([0-9A-Za-z]+)`)
 // waits a few seconds to see it stay up; when it ends at once, the error holds the
 // last lines it wrote.
 func (s System) Start(c *config.Config, set Settings, l Launch, first string) error {
-	if s.GOOS != "linux" {
+	if !s.CanLaunch() {
 		return ErrUnsupported
 	}
 	if l.Model != "" && !ValidModel(l.Model) {
@@ -565,7 +575,7 @@ func (s System) Start(c *config.Config, set Settings, l Launch, first string) er
 // task has a session on record that Claude still lists: Wake and Start look after
 // that one.
 func (s System) Adopt(cfgDir string, l Launch) (id string, running bool, err error) {
-	if s.GOOS != "linux" {
+	if !s.CanLaunch() {
 		return "", false, ErrUnsupported
 	}
 	claude, err := s.FindClaude()
@@ -661,7 +671,7 @@ const wakeWait = 20 * time.Second
 // there is nothing to bring back or Claude refused; Start then opens a new one, which
 // replaces it.
 func (s System) Wake(cfgDir string, l Launch) (woke bool, err error) {
-	if s.GOOS != "linux" {
+	if !s.CanLaunch() {
 		return false, ErrUnsupported
 	}
 	r, ok := readLaunch(cfgDir, l.Task)
@@ -855,7 +865,7 @@ func (e *LeftInClaude) Error() string {
 // a *LeftInClaude. When Claude cannot say whether the session still runs, the record
 // stays and the error is ErrCannotTell.
 func (s System) Stop(cfgDir, task string) error {
-	if s.GOOS != "linux" {
+	if !s.CanLaunch() {
 		return ErrUnsupported
 	}
 	if r, ok := readLaunch(cfgDir, task); ok {
@@ -943,7 +953,7 @@ func (s System) wakeDaemon(claude string) {
 // LaunchRunning says whether the task has a session of its own whose process runs now.
 func (s System) LaunchRunning(cfgDir, task string) bool {
 	r, ok := readLaunch(cfgDir, task)
-	if !ok || s.GOOS != "linux" {
+	if !ok || !s.CanLaunch() {
 		return false
 	}
 	claude, err := s.FindClaude()

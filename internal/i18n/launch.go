@@ -271,6 +271,10 @@ var launchMessages = map[string]msg{
 		en: "\"%s\" is the session this command runs in: it cannot restart in the middle of its own answer. To restart it once the answer ends: augmented-brain session restart %s --when-idle",
 		es: "«%s» es la sesión desde la que se lanza esta orden: no puede reiniciarse a mitad de su propia respuesta. Para reiniciarla cuando acabe la respuesta: augmented-brain session restart %s --when-idle",
 	},
+	"restart.selfunknown": {
+		en: "\"%s\" left as it is: this system does not say which session this command runs in, and it might be this one, in the middle of its answer. To restart it once its answer ends: augmented-brain session restart %s --when-idle",
+		es: "«%s» se queda como está: este sistema no dice desde qué sesión se lanza esta orden, y podría ser esta, a mitad de su respuesta. Para reiniciarla cuando acabe su respuesta: augmented-brain session restart %s --when-idle",
+	},
 	"restart.shared": {
 		en: "\"%s\" shares its remote service (%s) with a session that is answering: left as it is. Try again when it finishes.",
 		es: "«%s» comparte su servicio remoto (%s) con una sesión que está respondiendo: se queda como está. Prueba otra vez cuando acabe.",
