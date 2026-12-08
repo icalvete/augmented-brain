@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -32,6 +33,33 @@ func TestBackupSetupSharedWithoutAddress(t *testing.T) {
 	}
 	if s, _ := config.LoadShared(cfg); s.Backup != "https://github.com/lucia/augmented-brain-shared.git" || !strings.Contains(out.String(), "augmented-brain-shared") {
 		t.Errorf("shared.toml %+v\n%s", s, out.String())
+	}
+	// Found: another computer keeps them; this one does not become the primary.
+	oldMake := makePrimary
+	t.Cleanup(func() { makePrimary = oldMake })
+	made := 0
+	makePrimary = func(*config.Config, string) (config.Primary, bool, error) {
+		made++
+		return config.Primary{}, false, nil
+	}
+	out.Reset()
+	if code := run([]string{"backup", "setup", "--shared"}, nil, &out, &errOut); code != 0 || made != 0 {
+		t.Errorf("found: %d, made primary %d times", code, made)
+	}
+	// Made here: the first computer becomes the primary one, and a failure only says so.
+	sharedRepo = func(backup.Runner, backup.LoginStarter) (string, bool, error) {
+		return "https://github.com/lucia/augmented-brain-shared.git", false, nil
+	}
+	out.Reset()
+	if code := run([]string{"backup", "setup", "--shared"}, nil, &out, &errOut); code != 0 || made != 1 || !strings.Contains(out.String(), "computer primary") || strings.Contains(out.String(), "offline") {
+		t.Errorf("made: %d, made primary %d times\n%s", code, made, out.String())
+	}
+	makePrimary = func(*config.Config, string) (config.Primary, bool, error) {
+		return config.Primary{}, false, errors.New("offline")
+	}
+	out.Reset()
+	if code := run([]string{"backup", "setup", "--shared"}, nil, &out, &errOut); code != 0 || !strings.Contains(out.String(), "(offline)") {
+		t.Errorf("made, offline: %d\n%s", code, out.String())
 	}
 	sharedRepo = func(backup.Runner, backup.LoginStarter) (string, bool, error) {
 		return "", false, &backup.ErrNoGitHub{Steps: "sign in to GitHub first"}

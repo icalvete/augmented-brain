@@ -34,6 +34,9 @@ func backupFlags(errOut io.Writer) (fs *flag.FlagSet, all *bool, only *string, a
 // sharedRepo finds or makes the repository of the shared notes. Tests replace it.
 var sharedRepo = backup.SharedRepo
 
+// makePrimary is backup.MakePrimary, which tests replace.
+var makePrimary = backup.MakePrimary
+
 // cmdBackup: `backup` saves the current space (or every space with --all);
 // `backup setup <url>` connects the current space to a private repository.
 func cmdBackup(args []string, out, errOut io.Writer) int {
@@ -51,6 +54,7 @@ func cmdBackup(args []string, out, errOut io.Writer) int {
 			if !ok {
 				return 1
 			}
+			made := false // the repository was made here: this is the first computer
 			if len(rest) == 0 {
 				// No address: the repository the other computers keep them in, or a
 				// new one, found or made with gh.
@@ -58,6 +62,7 @@ func cmdBackup(args []string, out, errOut io.Writer) int {
 					return 1
 				}
 				url, found, err := sharedRepo(backup.Exec, nil)
+				made = !found
 				var steps *backup.ErrNoGitHub
 				if errors.As(err, &steps) {
 					fmt.Fprintln(errOut, i18n.T(c.Language, "backup.shared.nogh"))
@@ -77,6 +82,16 @@ func cmdBackup(args []string, out, errOut io.Writer) int {
 				return 1
 			}
 			fmt.Fprintln(out, i18n.T(c.Language, "backup.shared.setup", backup.WithoutPassword(rest[0])))
+			if made {
+				// The first computer of the shared notes is their primary one: it has the
+				// profile and the rules the others join.
+				host := config.ComputerName(c.Dir)
+				if _, _, err := makePrimary(c, host); err != nil {
+					fmt.Fprintln(out, i18n.T(c.Language, "backup.shared.primary.later", i18n.Message(c.Language, err)))
+				} else {
+					fmt.Fprintln(out, i18n.T(c.Language, "backup.shared.primary", host))
+				}
+			}
 			return 0
 		}
 		c, s, ok := currentSpace(errOut)

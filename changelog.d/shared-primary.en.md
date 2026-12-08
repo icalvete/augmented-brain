@@ -1,5 +1,6 @@
-- **One primary computer for your shared notes.** With several computers, run
-  `augmented-brain computer primary` on one: from then on, only that one changes your
+- **One primary computer for your shared notes.** The computer where
+  `backup setup --shared` makes their repository is the primary; for shared notes
+  connected before, run `augmented-brain computer primary` on one. Only that one changes your
   profile and the rules for every space. On the others, such a change (by Claude, the
   panel, `import` or by hand) is not made: it becomes a proposal, and the primary
   computer shows it at its next session and on the panel's Backup page, to apply it or drop it. Lessons, knowledge and
