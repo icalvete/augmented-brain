@@ -46,6 +46,8 @@ de siempre y contesta **2** a «¿Es tu primer ordenador con augmented brain?».
    da, escribe el código y acepta. El instalador te espera.
 2. **Tus copias.** Las encuentra en tu cuenta de GitHub por lo que tienen dentro, se
    llamen como se llamen. Tus notas compartidas y tu perfil vienen solos: sin entrevista.
+   Si ninguno de tus ordenadores es todavía el [principal](backup.md#un-ordenador-principal),
+   te lo dice, con el comando para elegirlo.
 3. **El nombre de este ordenador.** Te propone uno que no usa ninguno de tus otros
    ordenadores. Las copias y las sesiones remotas se conocen por él.
 4. **Cada espacio** de tus otros ordenadores, una pregunta por espacio: traerlo aquí
