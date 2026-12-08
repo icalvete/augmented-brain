@@ -12,7 +12,9 @@ were. The release branch gathers them:
 
 writes a section `## <version>` under `## Unreleased` in both changelogs, with every
 entry of changelog.d/ (the newest first, by when git added it; an entry still written
-under `## Unreleased`, the old way, goes after them) and removes the files.
+under `## Unreleased`, the old way, goes after them) and removes the files. It also
+writes the version's major.minor in the banner of the website's home and the note at
+the top of the README (BANNERS), so they never show an old version.
 
   python3 -I scripts/changelog.py check                   # the files of changelog.d/
   python3 -I scripts/changelog.py check --base origin/main
@@ -117,6 +119,36 @@ def check(base):
     return 1 if problems else 0
 
 
+# The version people read first: the banner of the website's home and the note at the top
+# of the README. The release writes its own, so they never stay at an old one.
+BANNERS = {
+    "docs/index.html": re.compile(r"(<b>)\d+\.\d+(</b> ·)"),
+    "docs/es/index.html": re.compile(r"(<b>)\d+\.\d+(</b> ·)"),
+    "README.md": re.compile(r"(\*\*)\d+\.\d+(, stable\.\*\*)"),
+    "README.es.md": re.compile(r"(\*\*)\d+\.\d+(, estable\.\*\*)"),
+}
+
+
+def banner(version):
+    """Writes the release's major.minor in BANNERS; returns what it could not find."""
+    m = re.match(r"(\d+\.\d+)\.\d+$", version)
+    if not m:  # a pre-release (-beta, -rc) does not change what the home says
+        return []
+    problems = []
+    for file, pattern in BANNERS.items():
+        path = os.path.join(ROOT, file)
+        text = read(path)
+        new, n = pattern.subn(lambda x: x.group(1) + m.group(1) + x.group(2), text)
+        if not n:
+            problems.append(f"{file}: no version banner found to update")
+            continue
+        if new != text:
+            with open(path + ".tmp", "w", encoding="utf-8") as fh:
+                fh.write(new)
+            os.replace(path + ".tmp", path)
+    return problems
+
+
 def release(version, date):
     names, problems = entries()
     if problems:
@@ -156,6 +188,8 @@ def release(version, date):
     for n in names:
         for lang in LANGS:
             os.remove(os.path.join(DIR, f"{n}.{lang}.md"))
+    for problem in banner(version):
+        print(problem, file=sys.stderr)
     print(f"changelog: {len(names)} entr{'y' if len(names) == 1 else 'ies'} gathered "
           f"under ## {version}; changelog.d/ emptied")
     # The guides' sidebar shows the version last released (build-guides.py reads it
