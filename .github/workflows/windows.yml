@@ -46,8 +46,11 @@ jobs:
       # process left (14-nov-2026, #228). A CI run starts with an empty cache anyway.
       # -timeout well below the job's 10 minutes, so a test that does hang fails with
       # every goroutine's stack instead of the job being cancelled with nothing to go on.
+      # 5m, not 3m: internal/backup runs git hundreds of times (two computers kept in
+      # step), slow to start on Windows; it took 118 s on a usual day and 177 s on a slow
+      # runner (8-dec-2026, #321).
       - name: Test
-        run: go test -count=1 -timeout 3m ./...
+        run: go test -count=1 -timeout 5m ./...
       - name: Build
         run: go build -o augmented-brain.exe ./cmd/augmented-brain
       - name: The program runs
