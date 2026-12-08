@@ -224,6 +224,10 @@ survive if this computer breaks. A space with no backup says so in red.
   backup) is left alone: the copy goes to one named after this computer, and the page says
   so.
   **I already have a private repository** takes its address instead.
+- For your shared notes, when they have a backup: how their last copy went, and which
+  computer is the [primary](backup.md#one-primary-computer). Below, the proposals from
+  your other computers, with **What it proposes**. On the primary one, each has
+  **Apply** and **Drop**; on the others, they are only shown.
 - **Bring the notes back on another computer** shows the command to run there. Restoring
   is never done from the panel: it is for a computer that does not have the notes yet.
 

@@ -229,6 +229,10 @@ para que sobrevivan si este ordenador se rompe. Un espacio sin copia lo dice en 
   github.com/login/device; después pulsa otra vez el botón. Un repositorio con ese nombre y
   notas dentro (la copia de otro ordenador) no se toca: la copia va a uno con el nombre de
   este ordenador, y la página te lo dice. **Ya tengo un repositorio privado** toma su dirección en su lugar.
+- Para tus notas compartidas, cuando tienen copia: cómo fue su última copia y qué
+  ordenador es el [principal](backup.es.md#un-ordenador-principal). Debajo, las propuestas
+  de tus otros ordenadores, con **Qué propone**. En el principal, cada una tiene
+  **Aplicar** y **Descartar**; en los demás, solo se ven.
 - **Recuperar las notas en otro ordenador** enseña el comando que hay que ejecutar allí.
   Recuperar nunca se hace desde el panel: es para un ordenador que aún no tiene las notas.
 
