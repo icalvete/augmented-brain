@@ -177,6 +177,7 @@ in the shapes of real commands: this repository is public, so no real paths or n
 | No Claude Code | `faults-check.py`, `cmd` `TestInitWarnsWithoutThePlugin` | CI, Go |
 | No Tailscale | `faults-check.py`, `internal/tailnet` `TestMissing` | CI, Go |
 | No keychain, or one that does not answer | `internal/keyring` `TestClassify`, `cmd` `TestRestoreNamesTheSecrets` | Go |
+| A locked Linux keychain (no desktop, after a reboot): never "missing", said at every session start, in `doctor`, the Secrets page, `restore` and Telegram, with the line that opens it | `internal/keyring` `TestReadLocked`, `TestCheckFallsBackToGdbus`, `TestLockedError`; `internal/session` `TestContextKeychainLocked`; `internal/doctor` `TestKeychainCheck`; `internal/panel` `TestSecretsPageLocked`; `cmd` `TestRestoreNamesTheSecrets`. Against a real gnome-keyring, locked and opened: by hand in a private D-Bus (`dbus-run-session`) | Go; by hand |
 | A locked macOS keychain: no password dialog, never "missing" | `scripts/mac-check.py` (only the secret's attributes are read, which needs no unlocking) | CI: macOS |
 | No systemd, no launchctl, no Task Scheduler | `faults-check.py` (Linux, macOS), `internal/remote` `TestInstallErrors`, `TestLaunchdErrors`, `TestTasksErrors` | CI, Go |
 | A configuration that does not load | `faults-check.py`, `cmd` `TestConfigRestoreFixesABrokenConfig` | CI, Go |

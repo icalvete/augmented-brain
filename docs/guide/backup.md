@@ -186,7 +186,7 @@ Some things are left out on purpose:
 - **Your secrets' values.** Only their names travel. `restore` names the secrets this
   machine's keychain does not have yet, each with the command to store it, and those it
   could not check when the keychain does not answer, or on Windows, where it cannot be
-  asked.
+  asked. When the keychain is locked, it says so, with a line that opens it.
 - **This machine's choices**: the model you expect and whether Claude asks before it
   saves a rule (`session.toml`), and remote access (`remote.toml`). Choose them again on
   the new machine.

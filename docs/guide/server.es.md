@@ -96,8 +96,9 @@ read -rsp 'Llavero: ' P; echo; printf '%s' "$P" | gnome-keyring-daemon --unlock 
 
 Escribe un par de líneas, como `Replacing daemon…` y `GNOME_KEYRING_CONTROL=…`: es
 normal. Una contraseña equivocada escribe lo mismo, y el llavero se queda cerrado. Para
-comprobar que está abierto, guarda un valor de prueba y vuelve a quitarlo; un error
-quiere decir que está cerrado:
+comprobar que está abierto, lanza `augmented-brain doctor` (su línea del llavero dice
+abierto o cerrado), o guarda un valor de prueba y vuelve a quitarlo; un error quiere decir
+que está cerrado:
 
 ```bash
 printf x | secret-tool store --label=test service test name test && secret-tool clear service test name test && echo abierto
@@ -105,8 +106,8 @@ printf x | secret-tool store --label=test service test name test && secret-tool 
 
 Elige una contraseña solo para este llavero y guárdala en tu gestor de contraseñas: hace
 falta tras cada reinicio. Mientras el llavero está cerrado, augmented brain no da un
-secreto por perdido: `restore` y la página Secretos del panel dicen que no han podido
-preguntarle.
+secreto por perdido: cada sesión nueva de Claude, `doctor`, `restore` y la página
+Secretos del panel dicen que está cerrado, con una línea que lo abre.
 
 ### 5. Tus espacios
 
@@ -193,8 +194,8 @@ expiry) del servidor, o sale de la tailnet a los 180 días.
 
 El acceso remoto vuelve solo, gracias al linger. El llavero no: en una máquina sin
 escritorio nadie teclea su contraseña al arrancar. Tras un reinicio, entra por SSH y
-vuelve a lanzar el comando del paso 4, aunque `augmented-brain doctor` parezca bien: no
-distingue un llavero cerrado. Las sesiones de fondo abiertas con `claude --bg`
+vuelve a lanzar el comando del paso 4. Hasta que lo hagas, cada sesión nueva de Claude
+te lo dice, y también `augmented-brain doctor`, con una línea que hace lo mismo. Las sesiones de fondo abiertas con `claude --bg`
 tampoco vuelven: reanúdalas desde su carpeta.
 
 ## Conviene saber

@@ -197,7 +197,9 @@ because a locked keychain asks you for its password. When the keychain lacks one
 page shows the command that stores it (that command asks you for the value). When the
 keychain cannot be asked (on Linux with no desktop session, or a locked keychain on
 macOS), the secret shows "cannot tell here", not missing: check it there before storing
-it again.
+it again. When the keychain is locked (a Linux computer with no desktop, after a reboot),
+the page says so at the top, with a line that opens it, and checking marks each secret
+"keychain locked": open it, then check again.
 
 You can add a name, or take one off the list (the secret stays in the keychain). Anything
 that looks like a value is refused. The list is the same in every space, and lives in

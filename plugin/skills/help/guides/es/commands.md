@@ -283,6 +283,8 @@ algo que falla. Debajo de una línea que pide arreglo, `→` dice qué hacer. Re
   puesto con `remote install` (un aviso si su servicio no está en marcha, Claude aún no
   confía en su carpeta o, en Linux, el linger está apagado); el panel desde otro
   dispositivo, si lo has usado (Tailscale, HTTPS y una dirección que se quedó publicada).
+- **El llavero:** en Linux, si el llavero del sistema está abierto, cerrado (con una
+  línea que pide su contraseña y lo abre) o aún sin crear.
 - **Codex:** si Codex está en el ordenador, si augmented brain está instalado allí y, si
   lo está, si Codex ejecuta sus hooks y `unified_exec_tty` está apagado (ver
   `codex status`).
@@ -381,8 +383,9 @@ Con el espacio llegan, si esta máquina aún no tiene los suyos: el perfil (solo
 copia del espacio por defecto), las notas compartidas y los nombres de tus secretos (nunca
 sus valores). Después nombra lo que no ha traído: las listas del guardia, los repositorios
 donde Claude puede hacer commit y los secretos que faltan en el llavero de esta máquina,
-cada uno con el comando para guardarlo. Si no puede preguntar al llavero (no hay, o está
-bloqueado), nombra los secretos que no ha podido comprobar.
+cada uno con el comando para guardarlo. Si no puede preguntar al llavero (no hay, o uno
+de macOS bloqueado), nombra los secretos que no ha podido comprobar. Si el llavero está
+cerrado en Linux, lo dice, con una línea que lo abre, y nombra los secretos.
 
 Una carpeta que nombra la copia solo se usa si está dentro de tu home: no el home mismo,
 ni una carpeta oculta en su primer nivel (`~/.config`), ni las del sistema (`~/Library`,
@@ -1037,6 +1040,9 @@ nunca instrucciones; la tarea vuelve a esperarte a ti y su siguiente paso es lee
 espera termina. Una sesión que trabaje en esa tarea se entera del cambio antes de su
 siguiente respuesta; si no, quien abra la tarea la encuentra. Una espera cuya tarea está
 cerrada o ya no existe se quita.
+
+Mientras el llavero del sistema está cerrado, no puede leer la sesión de Telegram: lo
+dice, con una línea que abre el llavero, y termina con error.
 
 Una línea por respuesta llevada. Acaba con `0`, también si Telegram no está conectado (las
 esperas se quedan); con `1` si no pudo leer un chat o escribir una tarea.

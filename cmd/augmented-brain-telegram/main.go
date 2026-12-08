@@ -41,6 +41,7 @@ import (
 
 	"github.com/icalvete/augmented-brain/internal/config"
 	"github.com/icalvete/augmented-brain/internal/i18n"
+	"github.com/icalvete/augmented-brain/internal/keyring"
 	"github.com/icalvete/augmented-brain/internal/telegram"
 	"github.com/icalvete/augmented-brain/internal/termqr"
 	"github.com/icalvete/augmented-brain/internal/version"
@@ -123,6 +124,8 @@ func code(err error) string {
 		return "no_app"
 	case errors.Is(err, telegram.ErrNoKeychain):
 		return "no_keychain"
+	case keyring.IsLocked(err):
+		return "keychain_locked"
 	case errors.Is(err, context.DeadlineExceeded):
 		return "timeout"
 	case errors.Is(err, telegram.ErrBusy):

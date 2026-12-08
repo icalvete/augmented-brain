@@ -513,6 +513,25 @@ func secretNames(cfgDir string) string {
 	return section("Secrets in the keychain (names only)", how+"\n"+strings.Join(lines, "\n"))
 }
 
+// keychainState says whether this computer's keychain is open. A variable, for tests.
+var keychainState = keyring.Check
+
+// keychainNote warns, while the keychain is locked (a computer without a desktop, after
+// a restart), that no secret can be read, and gives the line that opens it, in the
+// person's language. A locked keychain answers a lookup as a missing secret: without
+// this, the assistant tells the person to store again a secret they have.
+func keychainNote(lang string) string {
+	if keychainState() != keyring.KeychainLocked {
+		return ""
+	}
+	note := "\nWarning: this computer's keychain is locked, so no secret can be read from it: secret-tool lookup answers as if the secret were not there. " +
+		"Never say a secret is missing while it is locked. Tell the user in your first answer"
+	if line := keyring.HowToUnlock(lang); line != "" {
+		return note + ", and give them this line to run in a terminal of this computer, in a block of its own; it asks for the password without showing it:\n\n    " + line + "\n"
+	}
+	return note + ": they open it in the program that keeps it.\n"
+}
+
 // heading is what always goes whole: where the memory is, the caller's note, broken
 // files, and either the first-session interview or what comes up today. A session
 // opened for a task hears only what is due on that task: the rest of the space (other
@@ -520,7 +539,7 @@ func secretNames(cfgDir string) string {
 func heading(c *config.Config, s *config.Space, m *memory.Memory, problems []memory.Problem, note, task string) string {
 	head := fmt.Sprintf("# augmented brain · space %s\n\nThis session works in space %q. Its memory is in %s; use the augmented-brain tools to work with it.\n",
 		s.Name, s.Name, s.Memory)
-	head += note
+	head += note + keychainNote(c.Language)
 	if len(problems) > 0 {
 		head += "\nWarning: " + brain.ProblemsNote(problems, 3)
 	}

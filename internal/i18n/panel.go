@@ -1228,6 +1228,22 @@ var panelMessages = map[string]msg{
 		en: "cannot tell here",
 		es: "aquí no se puede saber",
 	},
+	"panel.secrets.locked": {
+		en: "This computer's keychain is locked: no secret can be read from it, and a lookup answers as if the secret were not there. Telegram reads as not connected until it opens.",
+		es: "El llavero de este ordenador está cerrado: no se puede leer ningún secreto, y al buscar uno responde como si no estuviera. Telegram sale como no conectado hasta que se abra.",
+	},
+	"panel.secrets.locked.how": {
+		en: "Open it in a terminal of this computer with this line, which asks for its password without showing it:",
+		es: "Ábrelo en una terminal de este ordenador con esta línea, que pide su contraseña sin enseñarla:",
+	},
+	"panel.secrets.locked.other": {
+		en: "Open it in the program that keeps it, then reload this page.",
+		es: "Ábrelo en el programa que lo guarda y vuelve a cargar esta página.",
+	},
+	"panel.secrets.lockedbadge": {
+		en: "keychain locked",
+		es: "llavero cerrado",
+	},
 	"panel.secrets.how": {
 		en: "To store it here (it asks for the value):",
 		es: "Para guardarlo aquí (te pide el valor):",

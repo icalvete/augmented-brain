@@ -94,7 +94,8 @@ read -rsp 'Keychain: ' P; echo; printf '%s' "$P" | gnome-keyring-daemon --unlock
 
 It prints a couple of lines, such as `Replacing daemon…` and `GNOME_KEYRING_CONTROL=…`:
 that is normal. A wrong password prints the same, and the keychain stays closed. To check
-that it is open, store a test value and take it out again; an error means it is closed:
+that it is open, run `augmented-brain doctor` (its keychain line says open or locked), or
+store a test value and take it out again; an error means it is closed:
 
 ```bash
 printf x | secret-tool store --label=test service test name test && secret-tool clear service test name test && echo open
@@ -102,7 +103,8 @@ printf x | secret-tool store --label=test service test name test && secret-tool 
 
 Choose a password just for this keychain, and keep it in your password manager: it is
 needed after every reboot. While the keychain is closed, augmented brain does not take a
-secret for missing: `restore` and the panel's Secrets page say they could not ask it.
+secret for missing: every new Claude session, `doctor`, `restore` and the panel's Secrets
+page say it is locked, with a line that opens it.
 
 ### 5. Your spaces
 
@@ -186,8 +188,8 @@ the tailnet after 180 days.
 
 Remote access comes back by itself, thanks to linger. The keychain does not: nobody types
 its password at boot on a machine with no desktop. After a reboot, open an SSH session
-and run the command of step 4 again, even if `augmented-brain doctor` looks fine: it
-does not tell a closed keychain. Background sessions started with `claude --bg` do
+and run the command of step 4 again. Until you do, every new Claude session tells you,
+and so does `augmented-brain doctor`, with a line that does the same. Background sessions started with `claude --bg` do
 not come back either: resume them from their folder.
 
 ## Good to know

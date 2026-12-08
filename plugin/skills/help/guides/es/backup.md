@@ -191,7 +191,7 @@ Algunas cosas se quedan fuera a propósito:
 - **El valor de tus secretos.** Solo viajan sus nombres. `restore` nombra los secretos
   que el llavero de esta máquina aún no tiene, cada uno con el comando para guardarlo, y
   los que no ha podido comprobar cuando el llavero no responde, o en Windows, donde no se
-  le puede preguntar.
+  le puede preguntar. Si el llavero está cerrado, lo dice, con una línea que lo abre.
 - **Lo que elegiste en esta máquina**: el modelo que esperas y si Claude pregunta antes
   de guardar una regla (`session.toml`), y el acceso remoto (`remote.toml`). Vuelve a
   elegirlos en la máquina nueva.

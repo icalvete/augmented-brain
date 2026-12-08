@@ -273,6 +273,8 @@ something that fails. Under a line that needs work, `→` says what to do. It ch
   `remote install` (a warning when its service is not running, Claude does not trust its
   folder yet, or, on Linux, linger is off); the panel from another device, once you have
   used it (Tailscale, HTTPS, and an address left published).
+- **The keychain:** on Linux, whether the system keychain is open, locked (with a line
+  that asks for its password and opens it) or not made yet.
 - **Codex:** when Codex is on the computer, whether augmented brain is installed there
   and, if it is, whether Codex runs its hooks and `unified_exec_tty` is off (see
   `codex status`).
@@ -369,8 +371,9 @@ With the space come, when this machine has none of its own yet: the profile (onl
 default space's backup carries it), the shared notes, and the names of your secrets
 (never their values). Then it names what it did not bring: the guard's lists, the
 repositories where Claude may commit, and the secrets this machine's keychain lacks,
-each with the command to store it. When it cannot ask the keychain (there is none, or it
-is locked), it names the secrets it could not check.
+each with the command to store it. When it cannot ask the keychain (there is none, or a
+locked one on macOS), it names the secrets it could not check. When the keychain is
+locked on Linux, it says so, with a line that opens it, and names the secrets.
 
 A folder the backup names is used only inside your home: not the home itself, not a
 hidden folder at its top (`~/.config`), not the system's (`~/Library`, `~/AppData`) and
@@ -1017,6 +1020,9 @@ A reply goes to the task's journal, marked as someone else's text, which is data
 instructions; the task waits on you again and its next step is to read it. The wait ends.
 A session working on that task hears of the change before its next answer; otherwise,
 whoever opens the task finds it. A wait whose task is closed or gone is taken out.
+
+While the system keychain is locked, it cannot read Telegram's session: it says so, with
+a line that opens the keychain, and ends with an error.
 
 One line per reply brought. Ends with `0`, also when Telegram is not connected (the waits
 stay); `1` when a chat could not be read or a task not written.
