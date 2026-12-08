@@ -66,7 +66,9 @@ Two rules keep it safe:
   own settings and hooks never run unasked: trusting a folder above it is not enough.
   A folder that is not a repository is trusted when a folder above it is, as Claude
   itself does. When Claude does not trust it yet, the command says what to do: on the computer (or through `ssh`), go to the folder, run
-  `claude`, accept the question and close it with `/exit`. Then ask again.
+  `claude`, accept the question and close it with `/exit`. Then ask again. For a
+  worktree, the folder it names is the main repository (a bare one too): Claude keeps
+  the answer there, so saying yes once covers every worktree of it, the next ones too.
 - **One task per folder.** Two tasks in one folder would step on each other's changes,
   so a folder another task's session uses is refused. Give it another one with
   `--folder`, such as a worktree (below).

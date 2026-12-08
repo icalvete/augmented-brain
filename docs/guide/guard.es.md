@@ -228,8 +228,9 @@ El asistente trabaja en la misma cuenta que tú, así que el guardia no puede se
 Hace cuatro cosas para que las listas sigan siendo tuyas:
 
 - **Pregunta antes de escribir en los ficheros del guardia** (`config.toml`,
-  `guard.toml`, `secrets.toml`, `remote.toml`, `session.toml`, el sello de abajo y los
-  ajustes de Claude Code y de Codex), o en lo que hace funcionar al guardia: el plugin tal como lo
+  `guard.toml`, `secrets.toml`, `remote.toml`, `session.toml`, el sello de abajo, los
+  ajustes de Claude Code y de Codex, y `~/.claude.json`, donde Claude guarda en qué
+  carpetas confía), o en lo que hace funcionar al guardia: el plugin tal como lo
   guarda Claude Code (`~/.claude/plugins/cache/augmented-brain/`,
   `installed_plugins.json`) y el programa `augmented-brain`. Copiar, desempaquetar o
   sincronizar en la carpeta que guarda uno de ellos también pregunta (`cp -t`, `tar

@@ -255,9 +255,15 @@ func cmdSession(args []string, out, errOut io.Writer) int {
 	if err != nil {
 		switch {
 		case errors.Is(err, remote.ErrUntrusted):
+			// The answer counts where Claude keeps it: for a worktree, its main
+			// repository, so one answer there covers every worktree, the next ones too.
+			target := remote.TrustTarget(dir)
 			fmt.Fprintln(out, i18n.T(l, "session.untrusted", tilde(dir), host, host))
-			fmt.Fprintln(out, i18n.T(l, "session.untrusted.cmd", dir))
+			fmt.Fprintln(out, i18n.T(l, "session.untrusted.cmd", target))
 			fmt.Fprintln(out, i18n.T(l, "session.untrusted.after"))
+			if real, err := filepath.EvalSymlinks(dir); err == nil && real != target {
+				fmt.Fprintln(out, i18n.T(l, "session.untrusted.main", tilde(target)))
+			}
 			return 1
 		case errors.Is(err, remote.ErrServed):
 			fmt.Fprintln(errOut, i18n.T(l, "session.served", tilde(dir)))
