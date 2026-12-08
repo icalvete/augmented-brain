@@ -207,6 +207,10 @@ func (s System) statusTasks(c *config.Config, set Settings) (*Status, error) {
 				x.Active, x.Enabled = "activating", "enabled"
 			case "Ready":
 				x.Active, x.Enabled = "inactive", "enabled"
+				// Its log is made when it first runs, at the person's login.
+				if _, err := os.Stat(x.Log); errors.Is(err, os.ErrNotExist) {
+					x.NotYet = true
+				}
 			default: // Disabled, or not registered at all
 				x.Active, x.Enabled = "inactive", "disabled"
 			}

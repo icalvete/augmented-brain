@@ -306,6 +306,26 @@ func TestTasksInstallStatusUninstall(t *testing.T) {
 	if !x.Installed || !x.Running() || x.Enabled != "enabled" || !x.Trusted || x.Unit != task {
 		t.Errorf("status: %+v", x)
 	}
+	// Ready, and no log yet: it never ran, so it waits for the person to log in.
+	f.loaded[task] = "Ready"
+	st, _ = f.sys.Status(c, set)
+	if x = st.Spaces[0]; !x.NotYet || x.Running() {
+		t.Errorf("never ran: %+v", x)
+	}
+	if adv := strings.Join(f.sys.Advice("en", x, st.Linger), " "); !strings.Contains(adv, "it has not run yet") || strings.Contains(adv, "see why") {
+		t.Errorf("advice before it first runs: %q", adv)
+	}
+	// Ready with a log: it ran and stopped, so the log says why.
+	if err := os.MkdirAll(filepath.Dir(x.Log), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(x.Log, []byte("Claude stopped\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	st, _ = f.sys.Status(c, set)
+	if x = st.Spaces[0]; x.NotYet || !strings.Contains(strings.Join(f.sys.Advice("en", x, st.Linger), " "), "see why in") {
+		t.Errorf("ran and stopped: %+v", x)
+	}
 	f.loaded[task] = "Disabled"
 	st, _ = f.sys.Status(c, set)
 	if x = st.Spaces[0]; x.Running() || x.Enabled != "disabled" {
