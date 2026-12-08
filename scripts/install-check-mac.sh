@@ -96,15 +96,18 @@ fi
 # With a terminal (script(1) gives it one), it waits for the tools and carries on.
 rm -f "$T/tools-asked" "$T/tools-done"
 mkdir -p "$T/home-wait"
-# script(1) with nothing on its input answers one question at most (an end of file),
-# and a second one waits for ever. So only the last question is left, whether to open
-# Claude: the fake claude makes the installer think Claude Code was already here, and
-# AB_REACH answers where augmented brain acts; AB_NO_GH skips the offer of gh.
+# script(1) passes its input to the terminal, then one end of file: an answer per line,
+# and the end of file for the last question, whether to open Claude. Anything more would
+# wait for ever. The fake claude makes the installer think Claude Code was already here,
+# AB_REACH answers where augmented brain acts and AB_NO_GH skips the offer of gh. Then
+# init asks, as for a person: first computer (1), its name (the one suggested), remote
+# access (no: this Claude is a fake).
+printf '1\n\nno\n' >"$T/answers"
 printf '#!/bin/sh\nexec env HOME="%s" PATH="%s" AB_LANGUAGE=en AB_NO_DESKTOP=1 AB_REACH=machine AB_NO_GH=1 sh "%s"\n' \
   "$T/home-wait" "$T/notools:$SYS" "$ROOT/install.sh" >"$T/wait.sh"
 # A limit, so a new question fails here, with what it printed, instead of reaching
 # the job's limit and being cancelled without a word. macOS has no timeout(1).
-perl -e 'alarm shift; exec @ARGV' 120 script -q "$T/home-wait.out" sh "$T/wait.sh" </dev/null >/dev/null 2>&1
+perl -e 'alarm shift; exec @ARGV' 120 script -q "$T/home-wait.out" sh "$T/wait.sh" <"$T/answers" >/dev/null 2>&1
 rc=$?
 if [ "$rc" -eq 142 ]; then
   bad "with a terminal: still waiting after 120 s (a question nobody answers?)"; cat "$T/home-wait.out"
@@ -112,6 +115,12 @@ elif grep -q "I wait here" "$T/home-wait.out" && grep -q "git installed" "$T/hom
   ok "with a terminal: it waits for the tools, then installs"
 else
   bad "with a terminal: it did not wait and carry on"; cat "$T/home-wait.out"
+fi
+if grep -q "Is this your first computer" "$T/home-wait.out" && [ -f "$T/home-wait/.config/augmented-brain/machine.toml" ] &&
+   [ -f "$T/home-wait/.config/augmented-brain/config.toml" ]; then
+  ok "with a terminal: the guided setup asks, and this computer gets its name"
+else
+  bad "with a terminal: no guided setup (first computer, its name)"; cat "$T/home-wait.out"
 fi
 
 echo
