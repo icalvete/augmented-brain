@@ -15,7 +15,7 @@
 #
 # Settings: AB_YES=1 answers yes to every question, AB_LANGUAGE=en|es sets the language,
 # AB_REACH=machine|spaces where augmented brain acts (asked only when Claude Code was
-# there), AB_NO_DESKTOP=1 does not offer the desktop app, AB_NO_GH=1 does not offer gh,
+# there), AB_NO_DESKTOP=1 does not offer the desktop app, AB_NO_GH=1 does not offer gh, AB_NO_GUIDED=1 skips init's questions,
 # GitHub's program, used to make the backup. For testing: AB_VERSION, AB_RELEASE_URL,
 # AB_MARKETPLACE, AB_NO_INIT=1, AB_API_URL and AB_RETRY_DELAY, as in install.sh.
 # AB_EXIT_CODE=1 (set by `augmented-brain update`) ends with exit 1 when it fails.
@@ -431,7 +431,7 @@ try {
   # augmented brain on another one already (then it brings their notes from GitHub)? It
   # says in AB_FOLDER_FILE the folder of the space to open, which is not always work.
   $folderFile = $null
-  if ($interactive -and $env:AB_YES -ne '1') {
+  if ($interactive -and $env:AB_YES -ne '1' -and $env:AB_NO_GUIDED -ne '1') {
     $initArgs += '--guided'
     $folderFile = [System.IO.Path]::GetTempFileName()
     $env:AB_FOLDER_FILE = $folderFile

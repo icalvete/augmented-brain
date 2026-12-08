@@ -24,6 +24,8 @@
 # no checks, no init), AB_API_URL (stands in for GitHub's API of the repository, the second way to
 # download) and AB_RETRY_DELAY (seconds between two tries of a download, default 5).
 # AB_NO_GH=1 does not offer gh, GitHub's program, used to make the backup.
+# AB_NO_GUIDED=1 sets up without init's questions (first computer or another one), even
+# with a terminal: the usual spaces, as with AB_YES=1.
 # AB_ALLOW_ROOT=1 installs even as root, which it refuses otherwise.
 set -eu
 
@@ -733,7 +735,7 @@ has_desktop && desktop=1
 # augmented brain on another one already (then it brings their notes from GitHub)? It
 # says in AB_FOLDER_FILE the folder of the space to open, which is not always work.
 folder_file=""
-if [ "$launch" = 1 ] && [ "${AB_YES:-}" != 1 ]; then
+if [ "$launch" = 1 ] && [ "${AB_YES:-}" != 1 ] && [ "${AB_NO_GUIDED:-}" != 1 ]; then
   set -- "$@" --guided
   folder_file=$(mktemp "${TMPDIR:-/tmp}/augmented-brain-folder.XXXXXX")
   AB_NEW_TERMINAL="$new_terminal" AB_RELOAD="$reload" AB_LAUNCH="$launch" AB_DESKTOP="$desktop" AB_FOLDER_FILE="$folder_file" \

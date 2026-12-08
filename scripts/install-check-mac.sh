@@ -99,8 +99,9 @@ mkdir -p "$T/home-wait"
 # script(1) with nothing on its input answers one question at most (an end of file),
 # and a second one waits for ever. So only the last question is left, whether to open
 # Claude: the fake claude makes the installer think Claude Code was already here, and
-# AB_REACH answers where augmented brain acts; AB_NO_GH skips the offer of gh.
-printf '#!/bin/sh\nexec env HOME="%s" PATH="%s" AB_LANGUAGE=en AB_NO_DESKTOP=1 AB_REACH=machine AB_NO_GH=1 sh "%s"\n' \
+# AB_REACH answers where augmented brain acts; AB_NO_GH skips the offer of gh;
+# AB_NO_GUIDED skips init's questions (first computer or another one, and the rest).
+printf '#!/bin/sh\nexec env HOME="%s" PATH="%s" AB_LANGUAGE=en AB_NO_DESKTOP=1 AB_REACH=machine AB_NO_GH=1 AB_NO_GUIDED=1 sh "%s"\n' \
   "$T/home-wait" "$T/notools:$SYS" "$ROOT/install.sh" >"$T/wait.sh"
 # A limit, so a new question fails here, with what it printed, instead of reaching
 # the job's limit and being cancelled without a word. macOS has no timeout(1).
