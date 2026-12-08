@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/icalvete/augmented-brain/internal/i18n"
+	"github.com/icalvete/augmented-brain/internal/keyring"
 	"github.com/icalvete/augmented-brain/internal/runlimit"
 )
 
@@ -47,6 +48,9 @@ type Secrets interface {
 type Keychain struct{}
 
 const keychainTimeout = 10 * time.Second
+
+// keyringCheck says whether the keychain is locked. A variable, for tests.
+var keyringCheck = keyring.Check
 
 // Supported says whether this computer has a keychain Keychain can use.
 func Supported() bool {
@@ -89,6 +93,11 @@ func (Keychain) Get(name string) (string, error) {
 		out, stderr, err := run("", "secret-tool", "lookup", "service", Service, "name", name)
 		if err != nil {
 			if exitCode(err) == 1 && strings.TrimSpace(stderr) == "" {
+				// A locked keychain answers as a secret that is not there: telling
+				// them apart keeps a locked keychain from reading "not connected".
+				if keyringCheck() == keyring.KeychainLocked {
+					return "", keyring.LockedError()
+				}
 				return "", ErrNotFound
 			}
 			return "", fmt.Errorf("secret-tool: %s", strings.TrimSpace(stderr+" "+err.Error()))
@@ -116,6 +125,9 @@ func (Keychain) Set(name, value string) error {
 	case "linux", "freebsd", "openbsd":
 		_, stderr, err := run(value, "secret-tool", "store", "--label=augmented brain: "+name,
 			"service", Service, "name", name)
+		if err != nil && strings.Contains(stderr, "locked collection") {
+			return keyring.LockedError()
+		}
 		if err != nil {
 			return fmt.Errorf("secret-tool: %s", strings.TrimSpace(stderr+" "+err.Error()))
 		}

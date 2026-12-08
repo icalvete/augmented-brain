@@ -248,6 +248,9 @@ no sabe usarlo. La página Telegram del panel y `augmented-brain telegram` lo di
 - **«Telegram necesita el llavero del sistema…»** En Linux, instala `secret-tool`
   (paquete `libsecret-tools` en Ubuntu y Debian). En un ordenador sin escritorio, puede
   que el llavero no esté en marcha: usa uno con sesión de escritorio.
+- **«El llavero está cerrado…»** Un ordenador sin escritorio, tras un reinicio: nadie ha
+  tecleado su contraseña. Ábrelo con la línea que sale y vuelve a probar. Hasta entonces
+  Telegram no puede leer su sesión, y no se buscan las respuestas que esperan tus tareas.
 - **«ERROR» en my.telegram.org.** Cambia el short name, o prueba con otro navegador sin
   bloqueadores de anuncios.
 - **«Telegram does not accept this api_id and api_hash».** Cópialos otra vez de

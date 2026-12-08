@@ -25,6 +25,7 @@ import (
 	"github.com/icalvete/augmented-brain/internal/config"
 	"github.com/icalvete/augmented-brain/internal/hostmem"
 	"github.com/icalvete/augmented-brain/internal/i18n"
+	"github.com/icalvete/augmented-brain/internal/keyring"
 	"github.com/icalvete/augmented-brain/internal/leftovers"
 	"github.com/icalvete/augmented-brain/internal/memory"
 	"github.com/icalvete/augmented-brain/internal/paths"
@@ -86,6 +87,8 @@ type Env struct {
 	Elevated func() bool
 	// GsudoCacheMode returns gsudo's CacheMode setting; nil means ask gsudo, on Windows.
 	GsudoCacheMode func() (string, error)
+	// Keychain says whether the system keychain is open; nil means ask it (Linux).
+	Keychain func() keyring.Keychain
 	// Budget is how long the checks that ask Claude Code or the system (the plugin,
 	// remote access, worktrees, lingering sessions) may take in all; 0 means
 	// DefaultBudget. Each call has its own limit too; this one keeps their sum short.
@@ -206,6 +209,7 @@ func Run(e Env) []Check {
 	out = append(out, asking(e, "doctor.part.worktrees", func() []Check { return worktreeChecks(e, c) })...)
 	out = append(out, leftoverChecks(e, l)...)
 	out = append(out, asking(e, "doctor.part.lingering", func() []Check { return lingeringChecks(e, c) })...)
+	out = append(out, asking(e, "doctor.part.keychain", func() []Check { return keychainCheck(e, l) })...)
 	out = append(out, telegramWaits(e, c)...)
 	out = append(out, panelRemote(e, c)...)
 	out = append(out, configHistory(c)...)
@@ -759,6 +763,33 @@ func telegramWaits(e Env, c *config.Config) []Check {
 		return []Check{{Warning, i18n.T(l, "doctor.telegram.notimer", len(waits)), i18n.T(l, "doctor.telegram.notimer.fix")}}
 	}
 	return []Check{{OK, i18n.T(l, "doctor.telegram.waits", len(waits)), ""}}
+}
+
+// keychainCheck says whether the system keychain is open. A computer without a desktop
+// starts with it locked, and then no secret can be read: lookups answer as if each
+// were missing, Telegram reads as not connected. Said only where it can be known.
+func keychainCheck(e Env, l string) []Check {
+	state := e.Keychain
+	if state == nil {
+		state = keyring.Check
+	}
+	switch state() {
+	case keyring.KeychainOpen:
+		return []Check{{OK, i18n.T(l, "doctor.keychain.open"), ""}}
+	case keyring.KeychainLocked:
+		fix := i18n.T(l, "doctor.keychain.locked.other")
+		if line := keyring.HowToUnlock(l); line != "" {
+			fix = i18n.T(l, "doctor.keychain.locked.fix", line)
+		}
+		return []Check{{Warning, i18n.T(l, "doctor.keychain.locked"), fix}}
+	case keyring.KeychainNone:
+		fix := ""
+		if line := keyring.HowToUnlock(l); line != "" {
+			fix = i18n.T(l, "doctor.keychain.none.fix", line)
+		}
+		return []Check{{Info, i18n.T(l, "doctor.keychain.none"), fix}}
+	}
+	return nil
 }
 
 // panelRemote is one line about the remote panel, once `panel remote` has worked on this

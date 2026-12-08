@@ -292,6 +292,16 @@ copia de seguridad» en una carpeta del espacio. O lanza allí `augmented-brain 
 <dirección de un repositorio privado>`, y después `augmented-brain backup`. Lo tienes en
 [Copia de seguridad y restauración](backup.md).
 
+### «El llavero está cerrado»
+
+En un Linux sin escritorio nadie teclea la contraseña del llavero al arrancar, así que
+tras cada reinicio está cerrado. Mientras lo está, no se puede leer ningún secreto: al
+buscar uno responde como si no estuviera, y Telegram sale como no conectado. Cada sesión
+nueva de Claude, `doctor`, `restore`, `telegram check` y el panel lo dicen, con una línea
+que pide la contraseña sin enseñarla y abre el llavero. Lánzala en una terminal de ese
+ordenador. Con una contraseña equivocada sigue cerrado sin dar error: `doctor` lo dice.
+Lo tienes en [Un servidor sin escritorio](server.md).
+
 ### Después de recuperar una copia, nada pregunta antes de tocar producción, o Claude no puede hacer push
 
 Las copias de seguridad no llevan las listas del guardia. Abre una sesión de Claude: se

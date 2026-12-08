@@ -270,13 +270,27 @@ func cmdRestore(args []string, out, errOut io.Writer) int {
 // have, and how to store each: the backup brings their names, never their values.
 func missingSecrets(lang, dir string, out io.Writer) {
 	names, _ := brain.SecretNames(dir)
-	var missing, unknown []brain.SecretName
+	var missing, unknown, locked []brain.SecretName
 	for _, n := range names {
 		switch keyring.Has(n.Service, n.Name) {
 		case keyring.Missing:
 			missing = append(missing, n)
 		case keyring.Unknown:
 			unknown = append(unknown, n)
+		case keyring.Locked:
+			locked = append(locked, n)
+		}
+	}
+	// A locked keychain cannot say which it has: name them, say how to open it, and
+	// never tell to store again what may be there.
+	if len(locked) > 0 {
+		fmt.Fprintln(out, i18n.T(lang, "restore.secrets.locked", len(locked), i18n.Message(lang, keyring.LockedError())))
+		for _, n := range locked {
+			line := "  " + n.Key()
+			if n.What != "" {
+				line += " · " + n.What
+			}
+			fmt.Fprintln(out, line)
 		}
 	}
 	if len(missing) > 0 {

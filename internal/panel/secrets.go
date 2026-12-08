@@ -14,10 +14,13 @@ import (
 // system ask for its password), and the tasks that name it.
 type secretRow struct {
 	brain.SecretName
-	State string // "", "present", "missing", "unknown"
+	State string // "", "present", "missing", "unknown", "locked"
 	How   string // when missing: the command that stores it, asking for its value
 	Used  []taskLink
 }
+
+// keychainState says whether this computer's keychain is open. A variable, for tests.
+var keychainState = keyring.Check
 
 // secrets lists the secrets the user keeps, by name. Values are never read here: the
 // check asks the keychain whether it has each one and throws the answer's text away.
@@ -47,13 +50,21 @@ func (s *Server) secrets(v *view, r *http.Request) (string, page, error) {
 			notes = append(notes, noteText{taskLink{name, h.ID, h.Title, h.Status}, h.Summary + "\n" + h.Next + "\n" + n.Body})
 		}
 	}
-	if check {
-		v.unlock() // the keychain can take seconds: not with the notes locked
+	v.unlock() // the keychain can take seconds: not with the notes locked
+	// Reading whether the keychain is locked never asks for its password, so it is
+	// said on every visit. A locked one answers a lookup as a missing secret: then
+	// nothing is asked, and no row says to store again what is there.
+	locked := keychainState() == keyring.KeychainLocked
+	unlockLine := ""
+	if locked {
+		unlockLine = keyring.HowToUnlock(v.lang)
 	}
 	for _, sn := range names {
 		row := secretRow{SecretName: sn}
-		if check {
-			row.State = map[keyring.State]string{keyring.Present: "present", keyring.Missing: "missing", keyring.Unknown: "unknown"}[keyring.Has(sn.Service, sn.Name)]
+		if check && locked {
+			row.State = "locked"
+		} else if check {
+			row.State = map[keyring.State]string{keyring.Present: "present", keyring.Missing: "missing", keyring.Unknown: "unknown", keyring.Locked: "locked"}[keyring.Has(sn.Service, sn.Name)]
 			if row.State == "missing" {
 				row.How = keyring.HowToStore(sn.Service, sn.Name)
 			}
@@ -70,7 +81,9 @@ func (s *Server) secrets(v *view, r *http.Request) (string, page, error) {
 		Rows    []secretRow
 		Checked bool
 		Bad     int
-	}{rows, check, bad}
+		Locked  bool
+		Unlock  string // the line that opens the keychain, or "" where it is not known
+	}{rows, check, bad, locked, unlockLine}
 	return "secrets", p, nil
 }
 

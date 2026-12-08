@@ -16,6 +16,7 @@ import (
 	"github.com/icalvete/augmented-brain/internal/config"
 	"github.com/icalvete/augmented-brain/internal/filelock"
 	"github.com/icalvete/augmented-brain/internal/i18n"
+	"github.com/icalvete/augmented-brain/internal/keyring"
 	"github.com/icalvete/augmented-brain/internal/replywait"
 	"github.com/icalvete/augmented-brain/internal/telegramprog"
 )
@@ -63,6 +64,11 @@ func telegramCheck(c *config.Config, out, errOut io.Writer) int {
 		msgs, err := telegramRead(context.Background(), path, w.Chat, w.After)
 		if errors.Is(err, telegramprog.ErrNotConnected) {
 			return 0 // logged out: nothing can be read until it connects again
+		}
+		if keyring.IsLocked(err) {
+			// Nothing can be read until it opens: say so once, not once a wait.
+			fmt.Fprintln(errOut, i18n.Message(l, err))
+			return 1
 		}
 		if err != nil {
 			fmt.Fprintf(errOut, "%s (%s): %v\n", w.Task, w.Chat, err)

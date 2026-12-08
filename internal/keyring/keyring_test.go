@@ -4,8 +4,12 @@ import (
 	"errors"
 	"os"
 	"os/exec"
+	"runtime"
 	"strconv"
+	"strings"
 	"testing"
+
+	"github.com/icalvete/augmented-brain/internal/i18n"
 )
 
 // TestMain doubles as a program that ends with the exit code in AB_TEST_EXIT, to make
@@ -53,6 +57,79 @@ func TestClassify(t *testing.T) {
 	for _, c := range cases {
 		if got := classify(c.goos, c.err, c.stderr); got != c.want {
 			t.Errorf("%s: %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
+// What busctl and gdbus answered when asked for Locked, measured with gnome-keyring 50
+// on 5 and 8 December 2026: open, locked after a restart, and before any keychain was made.
+func TestReadLocked(t *testing.T) {
+	one := exitWith(t, 1)
+	cases := []struct {
+		name, out, errOut string
+		err               error
+		want              Keychain
+	}{
+		{"busctl open", "b false\n", "", nil, KeychainOpen},
+		{"busctl locked", "b true\n", "", nil, KeychainLocked},
+		{"gdbus open", "(<false>,)\n", "", nil, KeychainOpen},
+		{"gdbus locked", "(<true>,)\n", "", nil, KeychainLocked},
+		{"none yet", "", "Failed to get property Locked on interface org.freedesktop.Secret.Collection: Object does not exist at path “/org/freedesktop/secrets/collection/login”", one, KeychainNone},
+		{"no service", "", "Failed to get property Locked: The name org.freedesktop.secrets was not provided by any .service files", one, KeychainUnknown},
+		{"no bus", "", "", errors.New("exec: not found"), KeychainUnknown},
+		{"odd answer", "s \"x\"", "", nil, KeychainUnknown},
+	}
+	for _, c := range cases {
+		if got := readLocked(c.out, c.errOut, c.err); got != c.want {
+			t.Errorf("%s: %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
+// Without busctl, Check asks gdbus.
+func TestCheckFallsBackToGdbus(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("the Secret Service is Linux's")
+	}
+	old := ask
+	t.Cleanup(func() { ask = old })
+	var asked []string
+	ask = func(name string, _ ...string) (string, string, error) {
+		asked = append(asked, name)
+		if name == "busctl" {
+			return "", "", &exec.Error{Name: name, Err: exec.ErrNotFound}
+		}
+		return "(<true>,)\n", "", nil
+	}
+	if got := Check(); got != KeychainLocked {
+		t.Errorf("Check() = %v, want locked", got)
+	}
+	if strings.Join(asked, ",") != "busctl,gdbus" {
+		t.Errorf("asked %v", asked)
+	}
+}
+
+// The line that opens the keychain never holds the password, and hands it to
+// gnome-keyring-daemon on its standard input.
+func TestHowToUnlock(t *testing.T) {
+	line := HowToUnlock("en")
+	if line == "" {
+		t.Skip("no gnome-keyring-daemon here")
+	}
+	for _, want := range []string{"stty -echo", "read -r p", `printf %s "$p" | gnome-keyring-daemon --unlock`, "unset p"} {
+		if !strings.Contains(line, want) {
+			t.Errorf("%q lacks %q", line, want)
+		}
+	}
+}
+
+// The error carries the same line, in each language.
+func TestLockedError(t *testing.T) {
+	err := LockedError()
+	for _, l := range []string{"en", "es"} {
+		msg := i18n.Message(l, err)
+		if line := HowToUnlock(l); line != "" && !strings.HasSuffix(msg, line) {
+			t.Errorf("%s: %q does not end with %q", l, msg, line)
 		}
 	}
 }

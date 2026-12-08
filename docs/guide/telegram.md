@@ -243,6 +243,9 @@ say so.
 - **"Telegram needs the system keychain…"** On Linux, install `secret-tool` (package
   `libsecret-tools` on Ubuntu and Debian). On a computer with no desktop, the keychain may
   not be running: use one with a desktop session.
+- **"The keychain is locked…"** A computer with no desktop, after a reboot: nobody typed
+  its password. Open it with the line shown, then try again. Until then Telegram cannot
+  read its session, and the replies your tasks wait for are not looked for.
 - **"ERROR" at my.telegram.org.** Change the short name, or try another browser without
   ad blockers.
 - **"Telegram does not accept this api_id and api_hash".** Copy them again from

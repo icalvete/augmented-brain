@@ -202,7 +202,9 @@ pregunta cuando pulsas, porque un llavero bloqueado te pide su contraseña. Si a
 le falta uno, la página enseña el comando que lo guarda (ese comando te pide el valor). Si no se
 puede preguntar al llavero (en Linux sin sesión de escritorio, o con el llavero de macOS
 bloqueado), el secreto sale «aquí no se puede saber», no como que falta: compruébalo
-antes de guardarlo otra vez.
+antes de guardarlo otra vez. Si el llavero está cerrado (un Linux sin escritorio, tras un
+reinicio), la página lo dice arriba, con una línea que lo abre, y al comprobar cada
+secreto sale «llavero cerrado»: ábrelo y vuelve a comprobar.
 
 Puedes apuntar un nombre, o quitar uno de la lista (el secreto sigue en el llavero). Lo
 que parezca un valor se rechaza. La lista es la misma en todos los espacios, y vive en

@@ -10,6 +10,7 @@ import (
 
 	"github.com/icalvete/augmented-brain/internal/config"
 	"github.com/icalvete/augmented-brain/internal/i18n"
+	"github.com/icalvete/augmented-brain/internal/keyring"
 	"github.com/icalvete/augmented-brain/internal/remote"
 	"github.com/icalvete/augmented-brain/internal/telegramprog"
 )
@@ -84,7 +85,9 @@ func cmdTelegram(args []string, in io.Reader, out, errOut io.Writer) int {
 		if rest[0] != "connect" {
 			// Without the program nothing can reach Telegram, but a session in the
 			// keychain still means connected: connect brings the program, with no QR.
-			if telegramprog.SessionSaved() {
+			if keyring.Check() == keyring.KeychainLocked {
+				fmt.Fprintln(out, i18n.Message(l, keyring.LockedError()))
+			} else if telegramprog.SessionSaved() {
 				fmt.Fprintln(out, i18n.T(l, "telegram.status.noprogram"))
 			} else {
 				fmt.Fprintln(out, i18n.T(l, "telegram.status.off"))

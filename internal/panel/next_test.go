@@ -1,6 +1,7 @@
 package panel
 
 import (
+	"html"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/icalvete/augmented-brain/internal/brain"
 	"github.com/icalvete/augmented-brain/internal/config"
+	"github.com/icalvete/augmented-brain/internal/keyring"
 )
 
 func saved(t *testing.T, w *httptest.ResponseRecorder, what string) string {
@@ -298,5 +300,29 @@ func TestTodayOnlyWorkFolders(t *testing.T) {
 	}
 	if page := s.get(t, "/today?s=work").Body.String(); strings.Contains(page, "elsewhere") {
 		t.Errorf("a repository outside the work folders was read:\n%s", page)
+	}
+}
+
+// A locked keychain is said on the page, with the line that opens it, and checking marks
+// every secret "keychain locked": never "not on this computer" nor how to store it again.
+func TestSecretsPageLocked(t *testing.T) {
+	s, _ := fixture(t, "es")
+	saved(t, s.post(t, "/secret", url.Values{"s": {"work"}, "service": {"telegram"}, "name": {"alerts-bot"}}), "add")
+	if page := s.get(t, "/secrets?s=work").Body.String(); strings.Contains(page, "llavero de este ordenador está cerrado") {
+		t.Error("an open keychain was said locked")
+	}
+	keychainState = func() keyring.Keychain { return keyring.KeychainLocked }
+	t.Cleanup(func() { keychainState = func() keyring.Keychain { return keyring.KeychainOpen } })
+	page := s.get(t, "/secrets?s=work&check=1").Body.String()
+	for _, want := range []string{"llavero de este ordenador está cerrado", "llavero cerrado"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("page lacks %q", want)
+		}
+	}
+	if line := keyring.HowToUnlock("es"); line != "" && !strings.Contains(page, html.EscapeString(line)) {
+		t.Error("page lacks the line that opens the keychain")
+	}
+	if strings.Contains(page, "no está en este ordenador") || strings.Contains(page, "secret-tool store") {
+		t.Error("a locked keychain read as a missing secret")
 	}
 }

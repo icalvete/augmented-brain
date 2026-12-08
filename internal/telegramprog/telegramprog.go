@@ -226,6 +226,9 @@ func Call(ctx context.Context, path string, args []string, stdin string, v any) 
 		if e.Code == "not_connected" || e.Code == "no_app" {
 			return ErrNotConnected
 		}
+		if e.Code == "keychain_locked" {
+			return keyring.LockedError()
+		}
 		return &i18n.Said{EN: e.Error, ES: e.ES}
 	}
 	if runErr != nil {
