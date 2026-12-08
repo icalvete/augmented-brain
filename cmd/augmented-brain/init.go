@@ -118,6 +118,7 @@ func cmdInit(args []string, in io.Reader, out, errOut io.Writer) int {
 		return 2
 	}
 	var spaces []setup.Options
+	known := false // the profile is here already: Claude has no interview to do
 	if guided {
 		dir, err := config.Dir()
 		if err != nil {
@@ -133,7 +134,7 @@ func cmdInit(args []string, in io.Reader, out, errOut io.Writer) int {
 			fmt.Fprintln(errOut, err)
 			return 1
 		}
-		spaces = r.spaces
+		spaces, known = r.spaces, r.known
 	} else {
 		oneSpace := *custom || o.Space != "" || o.WorkFolder != "" || o.Memory != ""
 		spaces = initSpaces(a, o, *lang, oneSpace)
@@ -177,7 +178,7 @@ func cmdInit(args []string, in io.Reader, out, errOut io.Writer) int {
 	// The desktop app with no folder chosen works in the default space: there is none
 	// with a single space, and with reach spaces no space acts outside its folders.
 	pick := len(spaces) == 1 || opts.reach == config.ReachSpaces
-	fmt.Fprintf(out, "\n%s\n", nextStep(*lang, spaces[0].WorkFolder, pick))
+	fmt.Fprintf(out, "\n%s\n", nextStep(*lang, spaces[0].WorkFolder, pick, known))
 	return 0
 }
 
@@ -288,8 +289,9 @@ func createSpaces(spaces []setup.Options, lang string, verbose bool, out io.Writ
 
 // nextStep is init's last message: how to start working in the folder work. The
 // installer says, through the environment, what fits this machine. pick: the desktop
-// app must be pointed at a space's folder, since none acts without one.
-func nextStep(lang, work string, pick bool) string {
+// app must be pointed at a space's folder, since none acts without one. known: the
+// profile came from another computer, so the first session asks nothing about the person.
+func nextStep(lang, work string, pick, known bool) string {
 	next := "now"
 	switch {
 	case os.Getenv("AB_DESKTOP") == "1": // install.sh found the Claude desktop app
@@ -303,6 +305,9 @@ func nextStep(lang, work string, pick bool) string {
 		next = "newterm"
 	}
 	text := fmt.Sprintf(msg(lang, next), work)
+	if known {
+		text = strings.Replace(text, msg(lang, "interview"), msg(lang, "known"), 1)
+	}
 	if os.Getenv("AB_NEW_TERMINAL") == "1" {
 		text += newTerminalNote(lang, next)
 	}

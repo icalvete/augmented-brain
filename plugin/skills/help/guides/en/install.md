@@ -49,8 +49,8 @@ Then:
    Backups and remote sessions are known by it.
 4. **Each space** of your other computers, one question each: bring it here (from the
    computer that saved it, and how long ago), start a new one of this computer only, or
-   do not have it here.
-
+   do not have it here. A backup that cannot be brought is said, with the command that
+   brings it later (`augmented-brain restore <address>`); the others still come.
 5. **Remote access**, offered at the end, as on a first computer (below).
 
 You type no address and edit no file. What a backup does not carry (the guard's lists,
@@ -60,9 +60,12 @@ or with no backup in the account, the computer starts on its own, as a first one
 
 On any computer, the installer then offers [remote access](remote.md): using this
 computer's Claude from your phone or another computer. Say yes and Claude opens once or
-twice, for the two questions it asks only a person: whether it trusts the folder, and
-"Enable Remote Control?". Accept each and it closes by itself; then the service is set
-up under this computer's name. On Linux it also gives the one command an administrator
+twice, for the two questions it asks only a person: whether it trusts the folder
+(choose "Yes, I trust this folder"), and "Enable Remote Control?" (type `y` and press
+Enter). Each time it closes by itself; then the service is set up under this computer's
+name. If Claude has never opened on this computer, it first asks for a text style and to
+sign in to your Claude account: open the address it shows and paste back the code it
+gives. On Linux it also gives the one command an administrator
 runs, for after a reboot.
 
 ## Linux

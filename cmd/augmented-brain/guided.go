@@ -51,6 +51,7 @@ var (
 // order, the first being the one to open.
 type guidedResult struct {
 	spaces []setup.Options
+	known  bool // the profile came with the shared notes: no interview to announce
 }
 
 // guidedInit is init with questions, as the installer runs it with a terminal: is this
@@ -208,6 +209,7 @@ func joinOthers(a *asker, cfgDir, lang, suggested string, out, errOut io.Writer)
 			fmt.Fprintf(errOut, "%s\n", gmsg(lang, "shared.failed", err, "augmented-brain backup setup --shared && augmented-brain backup"))
 		} else {
 			fmt.Fprintf(out, "%s\n", gmsg(lang, "shared.joined"))
+			return &guidedResult{spaces: spaces, known: true}, nil
 		}
 	}
 	return &guidedResult{spaces: spaces}, nil

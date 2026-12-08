@@ -50,8 +50,9 @@ de siempre y contesta **2** a «¿Es tu primer ordenador con augmented brain?».
    ordenadores. Las copias y las sesiones remotas se conocen por él.
 4. **Cada espacio** de tus otros ordenadores, una pregunta por espacio: traerlo aquí
    (desde el ordenador que lo guardó, y hace cuánto), empezar uno nuevo solo de este
-   ordenador, o no tenerlo aquí.
-
+   ordenador, o no tenerlo aquí. Si una copia no se puede traer, te lo dice, con el
+   comando que la trae después (`augmented-brain restore <dirección>`); las demás llegan
+   igual.
 5. **El acceso remoto**, ofrecido al final, como en un primer ordenador (abajo).
 
 No escribes ninguna dirección ni tocas ningún fichero. Lo que una copia no lleva (las
@@ -63,8 +64,11 @@ primero.
 En cualquier ordenador, el instalador ofrece después el [acceso remoto](remote.md):
 usar el Claude de este ordenador desde el móvil u otro ordenador. Di que sí y Claude se
 abre una o dos veces, para las dos preguntas que solo contesta una persona: si confía en
-la carpeta y «Enable Remote Control?». Acepta cada una y se cierra solo; después se
-prepara el servicio con el nombre de este ordenador. En Linux también te da el único
+la carpeta (elige «Yes, I trust this folder») y «Enable Remote Control?» (escribe `y` y
+pulsa Enter). Cada vez se cierra solo; después se prepara el servicio con el nombre de
+este ordenador. Si Claude no se ha abierto nunca en este ordenador, antes te pide un
+estilo de texto y entrar en tu cuenta de Claude: abre la dirección que enseña y pega el
+código que te da. En Linux también te da el único
 comando que lanza un administrador, para después de reiniciar.
 
 ## Linux
