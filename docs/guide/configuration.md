@@ -25,7 +25,7 @@ program keeps them when it changes the file, also inside a list that takes many 
 | File | What it holds | Who writes it | In the backup |
 |---|---|---|---|
 | `config.toml` | Your spaces, the language and the guard's lists | The installer, `space add`, `backup setup`, the Guard page, `safety_save` (only adds) | Each space's own section, in that space's backup. The lists for the whole computer, never |
-| `guard.toml` | Repositories Claude never touches, and where augmented brain acts | The Guard page, and the installer the first time (`reach`) | No |
+| `guard.toml` | Repositories Claude never touches, where augmented brain acts, and the folders whose repositories Claude may trust | The Guard page, and the installer the first time (`reach`) | No |
 | `session.toml` | The model you expect and whether Claude asks before saving a rule | The Guard page | No |
 | `secrets.toml` | The names of your secrets, never their values | `secret_name_save`, the Secrets page | Yes, in the default space's backup, or in the shared notes' repository when they have one |
 | `remote.toml` | Remote access | `remote install` and `remote uninstall` | No |
@@ -181,6 +181,7 @@ Next to `config.toml`, `guard.toml` holds what the guard never allows:
 ```toml
 untouchable_repos = ["~/work/core", "~/work/cli-*"]
 reach = "spaces"
+trust_roots = ["~/projects"]
 ```
 
 - `untouchable_repos`: repositories where Claude never commits, pushes or merges,
@@ -193,6 +194,13 @@ reach = "spaces"
   [Outside every space](spaces.md#outside-every-space). Change it on the panel's Guard
   page: written here by hand, it counts only once you accept it there, and until then
   augmented brain acts on the whole computer.
+- `trust_roots`: folders of yours where Claude may trust every repository. Claude asks
+  once per repository whether to trust it, and a
+  [task's session](task-sessions.md) cannot answer. Under these folders,
+  `session start` answers yes for you: it writes the answer into Claude's own file
+  (`~/.claude.json`), as Claude itself does when you accept. Elsewhere, nothing changes.
+  Change it on the panel's Guard page: written here by hand, it counts only once you
+  accept it there. The guard asks you before the assistant writes `~/.claude.json`.
 
 The panel's Guard page writes it. If the file is missing, nothing is untouchable. If it
 cannot be read, the guard does not know which repositories are untouchable, nor whether

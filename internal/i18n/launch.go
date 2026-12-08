@@ -184,6 +184,18 @@ var launchMessages = map[string]msg{
 		en: "accept the question, close that Claude with /exit, and ask for the session again.",
 		es: "acepta la pregunta, cierra ese Claude con /exit y vuelve a pedir la sesión.",
 	},
+	"session.trust.done": {
+		en: "Claude now trusts %s: it is under one of your trust roots (trust_roots in guard.toml), so augmented brain accepted Claude's question for you.",
+		es: "Claude ya confía en %s: está bajo una de tus raíces de confianza (trust_roots en guard.toml), así que augmented brain ha aceptado por ti la pregunta de Claude.",
+	},
+	"session.trust.hint": {
+		en: "To skip this step for every repository under a folder of yours (~/projects, say), add that folder to the trust roots on the panel's Guard page.",
+		es: "Para saltarte este paso en todos los repositorios bajo una carpeta tuya (~/proyectos, por ejemplo), añade esa carpeta a las raíces de confianza en la página Guardia del panel.",
+	},
+	"session.trust.unsealed": {
+		en: "Your trust roots were not used: the guard's lists changed since you last saw them. Look at them on the panel's Guard page and save them, and the next session start uses them.",
+		es: "No se han usado tus raíces de confianza: las listas del guardia han cambiado desde la última vez que las viste. Revísalas en la página Guardia del panel y guárdalas; el siguiente session start ya las usa.",
+	},
 	"session.first.report": {
 		en: "Another Claude session asked for you. When you stop (the task closed or parked, or waiting on the user), tell it in one line where the task stands, with SendMessage to %s. If it no longer answers, carry on.",
 		es: "Te ha pedido otra sesión de Claude. Cuando pares (la tarea cerrada o aparcada, o esperando al usuario), dile en una línea cómo queda la tarea, con SendMessage a %s. Si ya no contesta, sigue.",

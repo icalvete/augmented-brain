@@ -619,6 +619,34 @@ var panelMessages = map[string]msg{
 		en: "AWS profiles that need your confirmation before the assistant uses them.",
 		es: "Perfiles de AWS que necesitan tu confirmación antes de que el asistente los use.",
 	},
+	"panel.guard.trustroots": {
+		en: "Trust roots",
+		es: "Raíces de confianza",
+	},
+	"panel.guard.trustroots.hint": {
+		en: "Folders of yours where Claude may trust every repository. Claude asks once per repository whether to trust it, and a session that opens on its own cannot answer. Under these folders, session start answers yes for you, so a new repository or worktree needs no Claude opened by hand. Elsewhere, nothing changes.",
+		es: "Carpetas tuyas en cuyos repositorios Claude puede confiar. Claude pregunta una vez por repositorio si confía en él, y una sesión que se abre sola no puede contestar. Bajo estas carpetas, session start contesta que sí por ti, así que un repositorio o un worktree nuevos no necesitan que abras Claude a mano. En el resto, nada cambia.",
+	},
+	"panel.guard.trustroots.warn": {
+		en: "A repository Claude trusts can run its own settings and hooks in your sessions. Add only folders where everything is yours or comes from people you trust.",
+		es: "Un repositorio en el que Claude confía puede ejecutar sus propios ajustes y hooks en tus sesiones. Añade solo carpetas donde todo es tuyo o viene de gente de confianza.",
+	},
+	"panel.guard.trustroots.confirm": {
+		en: "I understand: Claude will trust every repository under this folder",
+		es: "Lo entiendo: Claude confiará en todos los repositorios bajo esta carpeta",
+	},
+	"panel.guard.err.trustconfirm": {
+		en: "to trust every repository under a folder, tick the box that says you understand",
+		es: "para confiar en todos los repositorios bajo una carpeta, marca la casilla que dice que lo entiendes",
+	},
+	"panel.guard.add.trustroot": {
+		en: "Add a folder",
+		es: "Añadir una carpeta",
+	},
+	"panel.guard.folder": {
+		en: "Folder",
+		es: "Carpeta",
+	},
 	"panel.guard.hosts": {
 		en: "Untouchable machines",
 		es: "Máquinas intocables",

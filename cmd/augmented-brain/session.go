@@ -229,6 +229,19 @@ func cmdSession(args []string, out, errOut io.Writer) int {
 			fmt.Fprintln(out, i18n.T(l, "session.resumed", id, i18n.T(l, "panel.status."+phase)))
 		}
 	}
+	// A folder Claude does not trust yet, under a trust root the user set and saw,
+	// gets Claude's question accepted here, rather than send the user to a terminal.
+	untrustedWhy := ""
+	if !sys.FolderTrusted(dir) {
+		target, why, err := trustByRoots(c, sys, dir)
+		switch {
+		case err != nil:
+			fmt.Fprintln(errOut, err)
+		case why == "":
+			fmt.Fprintln(out, i18n.T(l, "session.trust.done", tilde(target)))
+		}
+		untrustedWhy = why
+	}
 	// A session of the task that Claude has and augmented brain does not (started by
 	// hand) becomes the task's own, rather than get a second one beside it. A retired
 	// one comes back below.
@@ -258,6 +271,12 @@ func cmdSession(args []string, out, errOut io.Writer) int {
 			fmt.Fprintln(out, i18n.T(l, "session.untrusted", tilde(dir), host, host))
 			fmt.Fprintln(out, i18n.T(l, "session.untrusted.cmd", dir))
 			fmt.Fprintln(out, i18n.T(l, "session.untrusted.after"))
+			switch untrustedWhy {
+			case trustUnsealed:
+				fmt.Fprintln(out, i18n.T(l, "session.trust.unsealed"))
+			case trustNoRoots, trustOutside:
+				fmt.Fprintln(out, i18n.T(l, "session.trust.hint"))
+			}
 			return 1
 		case errors.Is(err, remote.ErrServed):
 			fmt.Fprintln(errOut, i18n.T(l, "session.served", tilde(dir)))
@@ -524,4 +543,37 @@ func isBareRepo(p string) bool {
 		}
 	}
 	return false
+}
+
+// Why trustByRoots left a folder as it was.
+const (
+	trustNoRoots  = "noroots"  // guard.toml names no trust root
+	trustUnsealed = "unsealed" // the lists are not the ones the user last saw
+	trustOutside  = "outside"  // the folder Claude reads the answer from is under no root
+)
+
+// trustByRoots accepts Claude's trust question for dir when the folder Claude reads it
+// from is under one of guard.toml's trust roots, and the guard's lists, those roots
+// with them, are the ones the user last saw (the seal): a root written by anything but
+// the user, the assistant included, is never acted on. It returns the folder trusted,
+// or why it was not ("" when it was).
+func trustByRoots(c *config.Config, sys remote.System, dir string) (string, string, error) {
+	g, err := config.LoadGuard(c.Dir)
+	if err != nil {
+		return "", trustUnsealed, err
+	}
+	if len(g.TrustRoots) == 0 {
+		return "", trustNoRoots, nil
+	}
+	if seal, err := state.ReadSeal(c.Dir); err != nil || seal == "" || seal != c.GuardFingerprint(g) {
+		return "", trustUnsealed, nil
+	}
+	target, err := sys.TrustUnder(dir, g.TrustRoots)
+	if errors.Is(err, remote.ErrNotUnderRoot) {
+		return target, trustOutside, nil
+	}
+	if err != nil {
+		return target, trustOutside, err
+	}
+	return target, "", nil
 }

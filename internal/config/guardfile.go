@@ -30,6 +30,14 @@ type Guard struct {
 	// and the guard keeps only what protects its own files and what the user named in
 	// the lists (production profiles, untouchable hosts, the repositories of the lists).
 	Reach string `toml:"reach"`
+	// TrustRoots are folders the user trusts with everything under them: when a task's
+	// session is started (session start) in a repository or worktree below one that
+	// Claude Code does not trust yet, augmented brain accepts Claude's trust question
+	// for it, as the user would by opening Claude there once. Claude itself stops a
+	// folder's trust at the root of a git repository, so trusting ~/projects alone
+	// leaves every repository in it untrusted. Absolute, ~ expanded. Empty: nothing is
+	// trusted on the user's behalf.
+	TrustRoots []string `toml:"trust_roots"`
 }
 
 // The values of Guard.Reach.
@@ -69,6 +77,13 @@ func parseGuard(text string) (Guard, error) {
 	if err := absAll(g.UntouchableRepos); err != nil { // as the lists of config.toml: absolute, ~ expanded
 		return Guard{}, err
 	}
+	g.TrustRoots = unique(g.TrustRoots)
+	if err := absAll(g.TrustRoots); err != nil {
+		return Guard{}, err
+	}
+	for i, r := range g.TrustRoots {
+		g.TrustRoots[i] = filepath.Clean(r)
+	}
 	switch g.Reach {
 	case "", ReachMachine, ReachSpaces:
 	default:
@@ -88,6 +103,10 @@ func parseGuard(text string) (Guard, error) {
 func SaveGuard(cfgDir string, g Guard) error {
 	path := filepath.Join(cfgDir, GuardFile)
 	repos := guardReposLines(g.UntouchableRepos)
+	var roots []string
+	if len(unique(g.TrustRoots)) > 0 {
+		roots = guardListLines("trust_roots", g.TrustRoots)
+	}
 	reach := ""
 	if g.Reach != "" {
 		reach = "reach = " + fmt.Sprintf("%q", g.Reach)
@@ -100,6 +119,9 @@ func SaveGuard(cfgDir string, g Guard) error {
 		b.WriteString(strings.Join(repos, "\n") + "\n")
 		if reach != "" {
 			b.WriteString(reachComment + "\n" + reach + "\n")
+		}
+		if roots != nil {
+			b.WriteString(trustComment + "\n" + strings.Join(roots, "\n") + "\n")
 		}
 		return saveGuardText(path, b.String())
 	}
@@ -114,6 +136,7 @@ func SaveGuard(cfgDir string, g Guard) error {
 	} else {
 		f.setTop("reach", []string{reach}, reachComment)
 	}
+	f.setTop("trust_roots", roots, trustComment)
 	return saveGuardText(path, strings.Join(f.lines, "\n"))
 }
 
@@ -121,12 +144,18 @@ func SaveGuard(cfgDir string, g Guard) error {
 const (
 	reposComment = "# untouchable_repos: no commit, push or merge there, whatever the other lists say."
 	reachComment = "# reach: \"machine\" acts in every Claude Code session; \"spaces\" only in the spaces' folders."
+	trustComment = "# trust_roots: session start accepts Claude's trust question for repositories under these folders."
 )
 
 // guardReposLines is untouchable_repos as the file keeps it: one repository a line.
 func guardReposLines(repos []string) []string {
-	out := []string{"untouchable_repos = ["}
-	for _, r := range tildeAll(unique(repos)) {
+	return guardListLines("untouchable_repos", repos)
+}
+
+// guardListLines is a list of paths as guard.toml keeps it: one a line, with ~.
+func guardListLines(key string, list []string) []string {
+	out := []string{key + " = ["}
+	for _, r := range tildeAll(unique(list)) {
 		out = append(out, "  "+fmt.Sprintf("%q", r)+",")
 	}
 	return append(out, "]")

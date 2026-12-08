@@ -37,6 +37,7 @@ type guardRepo struct {
 
 type guardData struct {
 	Untouchable []guardRepo
+	TrustRoots  []guardRepo // guard.toml's trust_roots, the machine's
 	Allowed     []guardRepo // every space's, in the order of the spaces
 	AskRepos    []guardRepo
 	SpaceNames  []string // for the add forms' choice of space
@@ -69,6 +70,9 @@ func (s *Server) guardPage(v *view, r *http.Request) (string, page, error) {
 	}
 	for _, x := range g.UntouchableRepos {
 		d.Untouchable = append(d.Untouchable, repoOf(x, ""))
+	}
+	for _, x := range g.TrustRoots {
+		d.TrustRoots = append(d.TrustRoots, repoOf(x, ""))
 	}
 	d.Reach = reachOf(g)
 	d.SpaceDirs = tildeEach(v.c.SpaceDirs())
@@ -118,6 +122,7 @@ func (s *Server) guardPage(v *view, r *http.Request) (string, page, error) {
 	for _, f := range []string{config.FileName, config.GuardFile, config.SecretsFile, config.SessionFile, "remote.toml", "panel.json"} {
 		d.Protected = append(d.Protected, paths.Tilde(filepath.Join(v.c.Dir, f)))
 	}
+	d.Protected = append(d.Protected, "~/.claude.json")
 	if seal, err := state.ReadSeal(v.c.Dir); err != nil || (seal != "" && seal != v.c.GuardFingerprint(g)) {
 		d.Changed = true
 		if sc, sg, ok := sealedVersion(v.c.Dir, seal); ok {
@@ -164,7 +169,7 @@ type listChange struct {
 var guardListKeys = []struct{ key, title string }{
 	{"untouchable", "guard.untouchable"}, {"allowed", "guard.allowed"}, {"ask", "guard.ask"},
 	{"root", "guard.root"}, {"profiles", "guard.profiles"}, {"hosts", "guard.hosts"},
-	{"reach", "guard.reach"},
+	{"reach", "guard.reach"}, {"trustroots", "guard.trustroots"},
 }
 
 // reachOf is where guard.toml says augmented brain acts, the default written out.
@@ -180,7 +185,8 @@ func guardListsOf(c *config.Config, g config.Guard) map[string][]string {
 	allowed, ask := c.GitLists()
 	profiles, hosts := c.GuardLists()
 	return map[string][]string{"untouchable": g.UntouchableRepos, "allowed": allowed, "ask": ask,
-		"root": c.RootAsk, "profiles": profiles, "hosts": hosts, "reach": {reachOf(g)}}
+		"root": c.RootAsk, "profiles": profiles, "hosts": hosts, "reach": {reachOf(g)},
+		"trustroots": g.TrustRoots}
 }
 
 // listChanges compares the sealed lists with the current ones, list by list.
@@ -373,6 +379,25 @@ func (s *Server) guardList(v *view, r *http.Request) (string, error) {
 				return err
 			}
 			g.UntouchableRepos = out // the rest of the file as it was
+			return config.SaveGuard(v.c.Dir, *g)
+		case "trustroots":
+			// Trusting every repository under a folder lets their settings and hooks
+			// run: adding one needs the box ticked that says so.
+			if op == "add" {
+				if field(r, "confirm") != "yes" {
+					return errors.New(v.t("guard.err.trustconfirm"))
+				}
+				a, err := paths.Resolve(value)
+				if err != nil {
+					return err
+				}
+				value = filepath.Clean(a)
+			}
+			out, err := edit(g.TrustRoots)
+			if err != nil {
+				return err
+			}
+			g.TrustRoots = out
 			return config.SaveGuard(v.c.Dir, *g)
 		case "allowed", "ask":
 			sp, ok := v.c.Spaces[field(r, "space")]

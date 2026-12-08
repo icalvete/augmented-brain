@@ -594,6 +594,11 @@ func protectedFiles(r *paths.Resolver, cfgDir, dir string, outside bool) []strin
 		for _, f := range []string{"installed_plugins.json", "known_marketplaces.json"} {
 			list = append(list, filepath.Join(home, ".claude", "plugins", f))
 		}
+		// Claude Code's own file, where the answers to its trust question are: written
+		// by the assistant, it would trust a repository the user never accepted, and
+		// its settings and hooks would run unasked. session start writes an answer
+		// there itself, only under the trust roots the user set (guard.toml).
+		list = append(list, filepath.Join(home, ".claude.json"))
 		// The program the hooks run: they put ~/.local/bin first in their PATH.
 		list = append(list, filepath.Join(home, ".local", "bin", programName()))
 	}

@@ -69,7 +69,10 @@ Dos reglas la mantienen segura:
   lo es una carpeta de arriba, como hace el propio Claude. Si Claude aún no confía en
   ella, el comando dice qué hacer: en el ordenador (o por
   `ssh`), entra en la carpeta, lanza `claude`, acepta la pregunta y ciérralo con `/exit`.
-  Luego pídelo otra vez.
+  Luego pídelo otra vez. Para saltarte ese paso del todo, añade una carpeta tuya
+  (`~/proyectos`, por ejemplo) a las **raíces de confianza** en la página Guardia del
+  panel: bajo ella, el comando acepta la pregunta por ti
+  ([`trust_roots`](configuration.md#guardtoml)).
 - **Una tarea por carpeta.** Dos tareas en una carpeta se pisarían los cambios, así que
   una carpeta que ya usa la sesión de otra tarea se rechaza. Dale otra con `--folder`,
   como un worktree (abajo).

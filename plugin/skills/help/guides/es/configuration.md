@@ -26,7 +26,7 @@ lista de varias líneas.
 | Fichero | Qué guarda | Quién lo escribe | En la copia de seguridad |
 |---|---|---|---|
 | `config.toml` | Tus espacios, el idioma y las listas del guardia | El instalador, `space add`, `backup setup`, la página Guardia, `safety_save` (solo añade) | La sección de cada espacio, en la copia de ese espacio. Las listas de todo el ordenador, nunca |
-| `guard.toml` | Los repositorios que Claude nunca toca, y dónde actúa augmented brain | La página Guardia, y el instalador la primera vez (`reach`) | No |
+| `guard.toml` | Los repositorios que Claude nunca toca, dónde actúa augmented brain, y las carpetas en cuyos repositorios Claude puede confiar | La página Guardia, y el instalador la primera vez (`reach`) | No |
 | `session.toml` | El modelo que esperas y si Claude pregunta antes de guardar una regla | La página Guardia | No |
 | `secrets.toml` | Los nombres de tus secretos, nunca sus valores | `secret_name_save`, la página Secretos | Sí, en la copia del espacio por defecto, o en el repositorio de las notas compartidas si tienen uno |
 | `remote.toml` | El acceso remoto | `remote install` y `remote uninstall` | No |
@@ -195,6 +195,7 @@ Junto a `config.toml`, `guard.toml` guarda lo que el guardia nunca permite:
 ```toml
 untouchable_repos = ["~/work/core", "~/work/cli-*"]
 reach = "spaces"
+trust_roots = ["~/projects"]
 ```
 
 - `untouchable_repos`: repositorios donde Claude nunca hace commit, push ni merge, digan
@@ -207,6 +208,13 @@ reach = "spaces"
   [Fuera de todos los espacios](spaces.md#fuera-de-todos-los-espacios). Se cambia en la
   página Guardia del panel: escrito aquí a mano, cuenta solo cuando lo aceptas allí, y
   hasta entonces augmented brain actúa en todo el ordenador.
+- `trust_roots`: carpetas tuyas en cuyos repositorios Claude puede confiar. Claude
+  pregunta una vez por repositorio si confía en él, y la
+  [sesión de una tarea](task-sessions.md) no puede contestar. Bajo estas carpetas,
+  `session start` contesta que sí por ti: escribe la respuesta en el fichero del propio
+  Claude (`~/.claude.json`), como hace Claude cuando aceptas. En el resto, nada cambia.
+  Se cambia en la página Guardia del panel: escrito aquí a mano, cuenta solo cuando lo
+  aceptas allí. El guardia te pregunta antes de que el asistente escriba `~/.claude.json`.
 
 La página Guardia del panel lo escribe. Si el fichero falta, nada es intocable. Si no se
 puede leer, el guardia no sabe qué repositorios son intocables, ni si lo demás está como

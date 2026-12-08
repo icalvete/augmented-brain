@@ -694,7 +694,9 @@ repository given with `--folder`. See
   own: trusting a folder above it is not enough. A git worktree is trusted when its main
   repository is. A folder that is not a repository is trusted when a folder above it is.
   When Claude does not trust it yet, the command says to open Claude once in that folder
-  and accept the question.
+  and accept the question. Under one of your trust roots
+  ([`trust_roots`](configuration.md#guardtoml), on the panel's Guard page), it accepts
+  the question for you and says so.
 - One task per folder: a folder another task's session uses is refused. Give it another
   with `--folder` (a git worktree, for example).
 - When Claude Code is not logged in, or its login has expired, nothing is opened. It

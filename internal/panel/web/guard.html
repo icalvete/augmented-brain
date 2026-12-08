@@ -148,6 +148,25 @@
   </form>
 </details>{{end}}
 
+<h2 id="trustroots">{{t "guard.trustroots"}}</h2>
+<p class="hint">{{t "guard.trustroots.hint"}}</p>
+{{if .TrustRoots}}<ul class="plain">{{range .TrustRoots}}<li><code>{{.Path}}</code>{{template "missing" .}}
+  {{if not $.D.Remote}}<form method="post" action="{{$.Base}}/guard/list" class="inline">
+    {{template "fields" (fields $ "list" "trustroots" "op" "remove" "value" .Path)}}
+    <button type="submit" class="small">{{t "guard.remove"}}</button>
+  </form>{{end}}</li>{{end}}</ul>{{else if $.D.Remote}}<p class="empty">{{t "guard.none"}}</p>{{end}}
+{{if not $.D.Remote}}<details class="box"{{if $.Open "/guard/list#trustroots"}} open{{end}}>
+  <summary>{{t "guard.add.trustroot"}}</summary>
+  <p class="flash warn">{{t "guard.trustroots.warn"}}</p>
+  <form method="post" action="{{$.Base}}/guard/list" class="stack">
+    {{template "fields" (fields $ "list" "trustroots" "op" "add" "form" "trustroots")}}
+    <label>{{t "guard.folder"}} <input name="value" required maxlength="500" placeholder="~/projects" value="{{$.Val "/guard/list#trustroots" "value" ""}}"></label>
+    <label class="check"><input type="checkbox" name="confirm" value="yes" required> {{t "guard.trustroots.confirm"}}</label>
+    {{template "ferr" ($.FormErr "/guard/list#trustroots")}}
+    <button type="submit">{{t "add"}}</button>
+  </form>
+</details>{{end}}
+
 <h2>{{t "guard.model"}}</h2>
 <p>{{t "guard.now"}} {{if .Model}}<code>{{.Model}}</code>{{else}}<strong>{{t "guard.model.unset"}}</strong>{{end}}</p>
 <details class="box"{{if $.Open "/guard/model"}} open{{end}}>

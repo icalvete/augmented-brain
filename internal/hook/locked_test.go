@@ -62,6 +62,9 @@ func TestGuardCannotBeSwitchedOff(t *testing.T) {
 		{"cp -t into the program's folder", "Bash", map[string]any{"command": "cp -t ~/.local/bin /tmp/augmented-brain"}, "ask"},
 		{"> the cached hooks.json", "Bash", map[string]any{"command": "echo '{}' > " + slash(cached)}, "ask"},
 		{"rm the plugin's cache", "Bash", map[string]any{"command": "rm -rf ~/.claude/plugins/cache/augmented-brain"}, "ask"},
+		{"Write ~/.claude.json", "Write", map[string]any{"file_path": filepath.Join(home, ".claude.json"), "content": "{}"}, "ask"},
+		{"jq into ~/.claude.json", "Bash", map[string]any{"command": "jq . /tmp/x > ~/.claude.json"}, "ask"},
+		{"read ~/.claude.json", "Bash", map[string]any{"command": "jq .projects ~/.claude.json"}, ""},
 		{"Write settings.json", "Write", map[string]any{"file_path": filepath.Join(home, ".claude", "settings.json"), "content": "{}"}, "ask"},
 		// Reading them, and writing next to them, go through.
 		{"cat the cached hooks.json", "Bash", map[string]any{"command": "cat " + slash(cached)}, ""},
