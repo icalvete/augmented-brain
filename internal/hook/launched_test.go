@@ -35,9 +35,9 @@ func TestFirstMessageNamesTheTask(t *testing.T) {
 	}
 }
 
-// Every session on Linux knows the launcher exists and how to use it: once one told the
-// user there was no way to open a session for a task. Elsewhere the launcher does not
-// work, so nothing is said.
+// Every session on Linux and Windows knows the launcher exists and how to use it: once
+// one told the user there was no way to open a session for a task. Elsewhere (macOS)
+// the launcher does not work, so nothing is said.
 func TestEverySessionKnowsTheLauncher(t *testing.T) {
 	cfgDir, work := setupSpace(t)
 	oldEnv, oldOS := Getenv, GOOS
@@ -45,15 +45,18 @@ func TestEverySessionKnowsTheLauncher(t *testing.T) {
 	Getenv = func(string) string { return "" }
 	ss := func(in *bytes.Reader, out *bytes.Buffer) error { return SessionStartPart(in, out, cfgDir, 1) }
 
-	GOOS = "linux"
-	text := run(t, ss, map[string]any{"cwd": work})["additionalContext"].(string)
-	for _, want := range []string{"augmented-brain session start <task>", "session list", "session stop <task>", "--folder"} {
-		if !strings.Contains(text, want) {
-			t.Errorf("Linux session start lacks %q:\n%s", want, text)
+	var text string
+	for _, goos := range []string{"linux", "windows"} {
+		GOOS = goos
+		text = run(t, ss, map[string]any{"cwd": work})["additionalContext"].(string)
+		for _, want := range []string{"augmented-brain session start <task>", "session list", "session stop <task>", "--folder"} {
+			if !strings.Contains(text, want) {
+				t.Errorf("%s session start lacks %q:\n%s", goos, want, text)
+			}
 		}
 	}
 
-	for _, goos := range []string{"darwin", "windows"} {
+	for _, goos := range []string{"darwin"} {
 		GOOS = goos
 		text = run(t, ss, map[string]any{"cwd": work})["additionalContext"].(string)
 		if strings.Contains(text, "session start <task>") {

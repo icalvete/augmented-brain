@@ -179,7 +179,7 @@ func cmdSession(args []string, out, errOut io.Writer) int {
 	}
 	// Before anything is made: on a system it does not run on, session start changes
 	// nothing (a worktree and its branch would stay, with no sweep there: R-18).
-	if sys.GOOS != "linux" {
+	if !sys.CanLaunch() {
 		return sessionErr(l, remote.ErrUnsupported, errOut)
 	}
 	b, err := brain.Open(c, s)

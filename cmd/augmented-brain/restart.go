@@ -162,6 +162,9 @@ func restartSaid(l string, rs []remote.RestartResult, prefix string, out, errOut
 		case remote.Self:
 			fmt.Fprintln(out, prefix+i18n.T(l, "restart.self", se.Label(), se.Key()))
 			code = 1
+		case remote.SelfUnknown:
+			fmt.Fprintln(out, prefix+i18n.T(l, "restart.selfunknown", se.Label(), se.Key()))
+			code = 1
 		case remote.SharedBusy:
 			fmt.Fprintln(out, prefix+i18n.T(l, "restart.shared", se.Label(), se.Unit))
 			code = 1

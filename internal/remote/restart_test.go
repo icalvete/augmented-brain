@@ -239,6 +239,28 @@ func TestRestartNotSelf(t *testing.T) {
 	}
 }
 
+// When this process cannot see its own parent (a system whose process tree it cannot
+// read), any session may be the one it runs in: none is restarted, and each says why,
+// rather than one killing itself in the middle of its answer.
+func TestRestartSelfUnknownTouchesNothing(t *testing.T) {
+	r := newRestartFake(t)
+	list, _ := r.sys.Sessions(r.claude())
+	delete(r.parents, 5)
+	r.calls = nil
+	got := outcomes(r.sys.Restart(r.claude(), list))
+	for name, o := range got {
+		if o != SelfUnknown && o != Unsupported { // Unsupported: one whose server is not found
+			t.Errorf("%s: %v, want SelfUnknown", name, o)
+		}
+	}
+	if got["box · Una tarea"] != SelfUnknown || got["me-74"] != SelfUnknown {
+		t.Errorf("outcomes: %v", got)
+	}
+	if acts := r.acts(); len(acts) != 0 {
+		t.Errorf("restarted with no way to tell itself apart: %v", acts)
+	}
+}
+
 // A respawn that fails says why and leaves the others going.
 func TestRestartFailureLeavesOthers(t *testing.T) {
 	r := newRestartFake(t)
