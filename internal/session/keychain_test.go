@@ -1,6 +1,7 @@
 package session
 
 import (
+	"github.com/icalvete/augmented-brain/internal/testenv"
 	"os"
 	"strings"
 	"testing"
@@ -11,6 +12,7 @@ import (
 // TestMain keeps the tests away from this computer's keychain: it is open unless a test
 // says otherwise.
 func TestMain(m *testing.M) {
+	testenv.CleanGit()
 	keychainState = func() keyring.Keychain { return keyring.KeychainOpen }
 	os.Exit(m.Run())
 }

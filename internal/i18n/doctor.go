@@ -178,6 +178,22 @@ var doctorMessages = map[string]msg{
 		en: "which computer is the primary one cannot be read (%v): this one leaves your profile and the rules for every space alone",
 		es: "no se puede leer cuál es el ordenador principal (%v): este no toca tu perfil ni las reglas de todos los espacios",
 	},
+	"doctor.primary.foreign": {
+		en: "%s changed %s on %s without being the primary computer (an earlier program there, or a Claude session started before its update)",
+		es: "%s cambió %s el %s sin ser el ordenador principal (un programa anterior allí, o una sesión de Claude abierta antes de actualizarlo)",
+	},
+	"doctor.primary.foreign.fix": {
+		en: "the change is in your notes already: keep it, or undo it by hand (git -C %s show %s shows it); update that computer and restart its Claude sessions",
+		es: "el cambio ya está en tus notas: déjalo, o deshazlo a mano (git -C %s show %s lo enseña); actualiza ese ordenador y reinicia sus sesiones de Claude",
+	},
+	"doctor.primary.foreign.profile": {
+		en: "your profile",
+		es: "tu perfil",
+	},
+	"doctor.primary.foreign.byhand": {
+		en: "A commit made by hand",
+		es: "Un commit hecho a mano",
+	},
 	"doctor.primary.fix": {
 		en: "on the computer that should be the primary one: augmented-brain computer primary",
 		es: "en el ordenador que deba ser el principal: augmented-brain computer primary",

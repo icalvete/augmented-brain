@@ -892,7 +892,7 @@ func sharedRole(c *config.Config) []Check {
 	case err != nil:
 		return []Check{{Warning, i18n.T(l, "doctor.primary.unreadable", err), i18n.T(l, "doctor.primary.fix")}}
 	case role == config.IsPrimary:
-		return []Check{{OK, i18n.T(l, "doctor.primary.here"), ""}}
+		return append([]Check{{OK, i18n.T(l, "doctor.primary.here"), ""}}, foreignChanges(c)...)
 	case role == config.IsSecondary:
 		name := p.Name
 		if name == "" {
@@ -901,6 +901,41 @@ func sharedRole(c *config.Config) []Check {
 		return []Check{{OK, i18n.T(l, "doctor.primary.there", name), ""}}
 	}
 	return []Check{{Info, i18n.T(l, "doctor.primary.none"), i18n.T(l, "doctor.primary.fix")}}
+}
+
+// foreignDays is how far back doctor looks for changes that reached the primary
+// computer without a proposal, and foreignShown the most it names.
+const foreignDays, foreignShown = 30, 3
+
+// foreignChanges warns, on the primary computer, of the changes to the profile and to
+// the rules for every space that came from another computer without a proposal: an
+// earlier program there, or a Claude session started before its update.
+func foreignChanges(c *config.Config) []Check {
+	l := c.Language
+	list, err := backup.ForeignChanges(c, time.Now().AddDate(0, 0, -foreignDays))
+	if err != nil || len(list) == 0 {
+		return nil
+	}
+	var out []Check
+	for i, ch := range list {
+		if i == foreignShown {
+			break
+		}
+		var what []string
+		if ch.Profile {
+			what = append(what, i18n.T(l, "doctor.primary.foreign.profile"))
+		}
+		for _, r := range ch.Rules {
+			what = append(what, "rules/"+r)
+		}
+		from := ch.Machine
+		if from == "" {
+			from = i18n.T(l, "doctor.primary.foreign.byhand")
+		}
+		out = append(out, Check{Warning, i18n.T(l, "doctor.primary.foreign", from, strings.Join(what, ", "), ch.Time.Local().Format("2006-01-02 15:04")),
+			i18n.T(l, "doctor.primary.foreign.fix", c.SharedDir(), ch.Rev[:min(7, len(ch.Rev))])})
+	}
+	return out
 }
 
 // brokenLinks names the [[id]] in the notes of each space, and in the shared notes,
