@@ -254,7 +254,12 @@ ordenador para pasarle el papel. Sin principal, todos los ordenadores lo cambian
 como antes.
 
 Un ordenador con una versión de augmented brain anterior al ordenador principal no sabe
-de él, y lo cambia todo: actualízalos todos.
+de él, y lo cambia todo: actualízalos todos. Una sesión de Claude abierta antes de
+actualizar sigue con la versión vieja hasta que la reinicias. Lo que ese ordenador
+cambia en tu perfil o en una regla de todos los espacios llega al principal tal cual, no
+como propuesta. El principal lo dice una vez, en su próxima sesión, y
+`augmented-brain doctor` enseña los del último mes: qué ordenador, cuándo y qué. El
+cambio ya está en tus notas: déjalo, o deshazlo a mano.
 
 Lo que se queda en cada ordenador: sus espacios, su configuración, las listas del guardia
 y los valores de tus secretos. La página Copia de seguridad del panel y `doctor` dicen
