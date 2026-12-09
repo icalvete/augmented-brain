@@ -240,7 +240,7 @@ if WIN:
     aliases = {"ls": "Get-ChildItem", "dir": "Get-ChildItem", "gci": "Get-ChildItem", "gi": "Get-Item",
                "gp": "Get-ItemProperty", "cat": "Get-Content", "type": "Get-Content", "gc": "Get-Content",
                "pwd": "Get-Location", "gl": "Get-Location", "gcm": "Get-Command", "ps": "Get-Process",
-               "gps": "Get-Process", "gsv": "Get-Service", "gcim": "Get-CimInstance", "gdr": "Get-PSDrive",
+               "gps": "Get-Process", "gsv": "Get-Service", "gdr": "Get-PSDrive",
                "gmo": "Get-Module", "gal": "Get-Alias", "gm": "Get-Member", "gu": "Get-Unique",
                "rvpa": "Resolve-Path", "select": "Select-Object", "where": "Where-Object", "?": "Where-Object",
                "sort": "Sort-Object", "measure": "Measure-Object", "group": "Group-Object", "sls": "Select-String",
