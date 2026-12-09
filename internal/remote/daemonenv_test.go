@@ -72,3 +72,15 @@ func TestRunInGivesTheDaemonEnv(t *testing.T) {
 		t.Errorf("HOME or PATH missing:\n%s", data)
 	}
 }
+
+// The copy that restarts a session once its answer ends carries nothing that names the
+// session: Claude would take it for the session itself and refuse.
+func TestOutsideSession(t *testing.T) {
+	env := []string{"PATH=/bin", "CLAUDECODE=1", "claude_job_dir=/j/ab12", "CLAUDE_CODE_SESSION_ID=ab12-x",
+		"CLAUDE_PID=7", "CLAUDE_CONFIG_DIR=/c", "AB_CONFIG_DIR=/a"}
+	got := OutsideSession(env)
+	want := []string{"PATH=/bin", "CLAUDE_CONFIG_DIR=/c", "AB_CONFIG_DIR=/a"}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}

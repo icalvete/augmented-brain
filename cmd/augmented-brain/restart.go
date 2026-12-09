@@ -188,7 +188,9 @@ var detachRestart = func(cfgDir string, sys remote.System, key string) (string, 
 	}
 	name, args := sys.Scoped(self, "session", "restart", key, "--when-idle")
 	cmd := exec.Command(name, args...)
-	cmd.Env = append(os.Environ(), "AB_CONFIG_DIR="+cfgDir, restartDetached+"=1")
+	// Without what names the session it came from: Claude refuses to restart a session
+	// for a caller that looks inside it (remote.OutsideSession).
+	cmd.Env = append(remote.OutsideSession(os.Environ()), "AB_CONFIG_DIR="+cfgDir, restartDetached+"=1")
 	cmd.Stdin = nil
 	logPath := filepath.Join(cfgDir, state.Dir, RestartLog)
 	if fi, err := os.Stat(logPath); err == nil && fi.Size() > 64<<10 {
