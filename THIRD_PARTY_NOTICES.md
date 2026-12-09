@@ -1169,7 +1169,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-## go.opentelemetry.io/otel v1.45.0
+## go.opentelemetry.io/otel v1.47.0
 
 ```
 Apache License
@@ -1405,7 +1405,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-## go.opentelemetry.io/otel/metric v1.45.0
+## go.opentelemetry.io/otel/metric v1.47.0
 
 ```
 Apache License
@@ -1641,7 +1641,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-## go.opentelemetry.io/otel/trace v1.45.0
+## go.opentelemetry.io/otel/trace v1.47.0
 
 ```
 Apache License
