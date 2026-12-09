@@ -255,7 +255,10 @@ como antes.
 
 Un ordenador con una versión de augmented brain anterior al ordenador principal no sabe
 de él, y lo cambia todo: actualízalos todos. Una sesión de Claude abierta antes de
-actualizar sigue con la versión vieja hasta que la reinicias. Lo que ese ordenador
+actualizar sigue con la versión vieja hasta que la reinicias. También una sesión del
+acceso remoto, aunque abras en ella una conversación nueva: su servidor viene del
+servicio. `augmented-brain update` nombra cada una con el comando que la reinicia,
+`augmented-brain session restart <sesión>`. Lo que ese ordenador
 cambia en tu perfil o en una regla de todos los espacios llega al principal tal cual, no
 como propuesta. El principal lo dice una vez, en su próxima sesión, y
 `augmented-brain doctor` enseña los del último mes: qué ordenador, cuándo y qué. El
