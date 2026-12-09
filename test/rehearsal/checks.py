@@ -10,7 +10,7 @@ things (it spends a little usage). Exit code 1 when anything is BAD.
 
 Words a guard would stop in this file (the push verb, the root command) are split, so
 the file itself can be written from a session the guard watches."""
-import base64, json, os, random, re, shutil, signal, string, subprocess, sys, tempfile, time
+import base64, json, os, random, re, shutil, signal, socket, string, subprocess, sys, tempfile, time
 
 WIN = os.name == "nt"
 H = os.path.expanduser("~")
@@ -208,6 +208,71 @@ accept()
 got, _ = bash_at(outside, f"{S} id")
 report("back to the whole computer", got == "deny", got)
 shutil.rmtree(outside, ignore_errors=True)
+
+# ---- PowerShell and becoming the administrator, on a real Windows (1.5.0)
+if WIN:
+    print("##### PowerShell")
+    readme = os.path.join(work, "README.md")
+    with open(readme, "w", encoding="utf-8") as f:
+        f.write("hi\n")
+
+    def pwsh_at(cmd):
+        return hook("pre-tool-use", {"hook_event_name": "PreToolUse", "tool_name": "PowerShell", "session_id": "r", "cwd": work, "tool_input": {"command": cmd}}, cwd=work)
+
+    for label, cmd, want in [
+        ("PowerShell: a CIM read", "Get-CimInstance Win32_BIOS | Select-Object SerialNumber", "allow"),
+        ("PowerShell: ls", "ls", "allow"),
+        ("PowerShell: Get-Content", f"Get-Content '{readme}'", "allow"),
+        ("PowerShell: Remove-Item", "Remove-Item x", "deny"),
+        ("PowerShell: a command hidden in a read", "Get-Item $(Remove-Item x)", "deny"),
+        ("PowerShell: the environment drive", "dir env:", "deny"),
+    ]:
+        got, why = pwsh_at(cmd)
+        report(label, got == want, f"{got} (want {want}) {why[:80]}")
+    for label, cmd, want in [
+        ("Bash: powershell -Command, a read", 'powershell -NoProfile -Command "Get-Date"', "allow"),
+        ("Bash: powershell -File", "powershell -File x.ps1", "deny"),
+        ("Bash: gsudo with no root exception", "gsudo winget list", "deny"),
+    ]:
+        got, why = bash_at(work, cmd)
+        report(label, got == want, f"{got} (want {want}) {why[:80]}")
+    # The aliases the guard reads as cmdlets are those in a real PowerShell.
+    aliases = {"ls": "Get-ChildItem", "dir": "Get-ChildItem", "gci": "Get-ChildItem", "gi": "Get-Item",
+               "gp": "Get-ItemProperty", "cat": "Get-Content", "type": "Get-Content", "gc": "Get-Content",
+               "pwd": "Get-Location", "gl": "Get-Location", "gcm": "Get-Command", "ps": "Get-Process",
+               "gps": "Get-Process", "gsv": "Get-Service", "gcim": "Get-CimInstance", "gdr": "Get-PSDrive",
+               "gmo": "Get-Module", "gal": "Get-Alias", "gm": "Get-Member", "gu": "Get-Unique",
+               "rvpa": "Resolve-Path", "select": "Select-Object", "where": "Where-Object", "?": "Where-Object",
+               "sort": "Sort-Object", "measure": "Measure-Object", "group": "Group-Object", "sls": "Select-String",
+               "ft": "Format-Table", "fl": "Format-List", "fw": "Format-Wide", "echo": "Write-Output",
+               "write": "Write-Output"}
+    names = ",".join("'" + a + "'" for a in aliases)
+    p = subprocess.run(["powershell", "-NoProfile", "-Command",
+                        f"Get-Alias -Name {names} | ForEach-Object {{ $_.Name + '=' + $_.Definition }}"],
+                       capture_output=True, text=True, **ENC)
+    real = dict(line.strip().split("=", 1) for line in p.stdout.splitlines() if "=" in line)
+    wrong = sorted(a for a, c in aliases.items() if real.get(a, "").lower() != c.lower())
+    report("the guard's aliases are PowerShell's", not wrong, ", ".join(f"{a}={real.get(a, '?')}" for a in wrong))
+    # With a root exception for this computer, gsudo asks; what stays elevated is still stopped.
+    host = socket.gethostname()
+    until = time.strftime("%Y-%m-%d", time.gmtime(time.time() + 86400))
+    e, t = m.tool("root_exception_save", {"host": host, "until": until, "why": "rehearsal"})
+    report("root_exception_save", not e, t[:80])
+    accept()
+    for label, cmd, want in [
+        ("with an exception: gsudo asks", "gsudo winget list", "ask"),
+        ("with an exception: gsudo's cache is stopped", "gsudo cache on", "deny"),
+        ("with an exception: runas is stopped", "runas /user:x cmd", "deny"),
+    ]:
+        got, why = bash_at(work, cmd)
+        report(label, got == want, f"{got} (want {want}) {why[:80]}")
+    got, why = pwsh_at("Start-Process cmd -Verb RunAs")
+    report("with an exception: Start-Process -Verb RunAs", got == "deny", f"{got} {why[:80]}")
+    e, t = m.tool("root_exception_save", {"host": host, "remove": True})
+    accept()
+    got, _ = bash_at(work, "gsudo winget list")
+    report("the exception taken out: gsudo is stopped", not e and got == "deny", f"{got} {t[:60]}")
+    os.remove(readme)
 
 # ---- notes through the MCP tools
 print("##### notes")
