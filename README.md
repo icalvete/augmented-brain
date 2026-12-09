@@ -19,7 +19,7 @@ All in plain text files of yours, backed up to your own git.</p>
 <p align="center"><a href="https://github.com/sponsors/icalvete"><img alt="Sponsor" src="https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white"></a></p>
 
 > [!NOTE]
-> **1.4, stable.** What you have keeps working until 2.0: each version that changes the
+> **1.5, stable.** What you have keeps working until 2.0: each version that changes the
 > format brings the step that moves your notes forward
 > ([what stays stable](https://icalvete.github.io/augmented-brain/guide/compatibility.html)).
 > Tested by one person on Ubuntu, macOS and Windows 11, so read the

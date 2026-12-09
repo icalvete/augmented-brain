@@ -2,6 +2,74 @@
 
 ## Sin publicar
 
+## 1.5.0
+
+Publicada el 2026-12-09.
+
+- **Una tarea también puede tener una sesión propia en Windows.** `session start`,
+  `session list` y `session stop` funcionan allí como en Linux: la sesión arranca en
+  segundo plano en la carpeta de la tarea, sale en claude.ai y en Claude Desktop, y aparcar
+  o cerrar la tarea la cierra. `session restart` nunca reinicia por error la sesión desde
+  la que se lanza: si no puede saber cuál es, no reinicia ninguna y lo dice.
+- **Restaurar las notas deja sus scripts ejecutables.** Una restauración, y `check`,
+  cerraban las notas a los demás poniendo cada fichero en 0600, lo que quitaba el permiso
+  de ejecución a los scripts; la copia siguiente lo guardaba como un cambio. Ahora los
+  scripts quedan en 0700.
+- **En Windows, `remote status` dice cuándo el acceso remoto aún no ha arrancado.**
+  Arranca cuando entras en la pantalla del ordenador; ya no manda a un log que todavía no
+  existe.
+- **En Windows, el instalador también pregunta por ssh.** Lanzado con `ssh -t`, tomaba la
+  sesión por nadie delante del teclado: no preguntaba nada, ni el idioma, y se paraba en
+  Git. Ahora una sesión con terminal cuenta como una persona, igual que delante del
+  propio ordenador.
+- **Un llavero cerrado se dice, en vez de tomarse por secretos que faltan.** En un Linux
+  sin escritorio el llavero está cerrado tras cada reinicio, y un llavero cerrado responde
+  como si cada secreto no estuviera: el panel y `restore` decían que guardaras otra vez
+  secretos que tenías, y Telegram salía como no conectado. Ahora cada sesión nueva de
+  Claude, `doctor`, la página Secretos del panel, `restore` y `telegram check` dicen que
+  el llavero está cerrado, con una línea que pide su contraseña sin enseñarla y lo abre.
+- **Para un worktree en el que Claude aún no confía, `session start` nombra su repositorio
+  principal.** Claude guarda allí la respuesta a su pregunta de confianza, así que decir
+  que sí una vez vale para todos los worktrees del repositorio, también los que vengan. El
+  guardia también pregunta antes de que el asistente escriba `~/.claude.json`, donde
+  Claude guarda esas respuestas: el asistente no puede confiar en un repositorio por ti.
+- **Un ordenador principal para tus notas compartidas.** El ordenador en el que
+  `backup setup --shared` crea su repositorio es el principal; para notas compartidas
+  conectadas antes, lanza `augmented-brain computer primary` en uno; la instalación en otro
+  ordenador avisa si no hay ninguno. Solo ese cambia tu perfil y
+  las reglas de todos los espacios. En los demás, ese cambio (de Claude, del panel, de
+  `import` o a mano) no se hace: pasa a ser una propuesta, y el ordenador principal la
+  enseña en su próxima sesión y en la página Copias del panel, para aplicarla o descartarla. Las lecciones, el
+  conocimiento y los nombres de tus secretos siguen llegando desde cualquier ordenador.
+  Sin principal, no cambia nada.
+- **En Windows, Claude puede leer el sistema con PowerShell, y hacerse administrador de
+  forma segura.** El guardia paraba cualquier comando de PowerShell. Ahora deja pasar los
+  cmdlets que solo leen (`Get-ChildItem`, `Get-Content`, `Get-CimInstance`…) y para el
+  resto, sobre todo lo que podría esconder un comando dentro de uno que lee (`$( )`,
+  `{ }`, `[IO.File]::`, redirecciones). Con una excepción de root, `gsudo <comando>` te
+  pregunta, y el comando que ejecuta también se mira; `runas`, `Start-Process -Verb
+  RunAs`, la caché de gsudo y un shell elevado se paran. `augmented-brain doctor` avisa si
+  gsudo guarda su elevación o si arrancaste desde un terminal abierto como administrador.
+- **El instalador ofrece el acceso remoto, sin pasos a mano.** Di que sí y Claude se abre
+  una o dos veces para las preguntas que solo contesta una persona (confiar en la carpeta,
+  «Enable Remote Control?») y se cierra solo cuando aceptas; después se prepara el
+  servicio con el nombre del ordenador. En Windows la pregunta ya no deja el servicio
+  atascado.
+- **Añadir un ordenador es ahora el instalador de siempre y unas respuestas.** Pregunta
+  si es tu primer ordenador con augmented brain. Si no, te hace entrar en GitHub con un
+  código, encuentra tus copias se llamen como se llamen, trae tus notas compartidas y tu
+  perfil (sin entrevista) y pregunta espacio a espacio: traerlo, empezar uno nuevo o no
+  tenerlo. También da al ordenador un nombre propio. Ni direcciones que escribir ni
+  ficheros que tocar.
+- **`augmented-brain backup setup --shared` ya no necesita dirección.** Encuentra en tu
+  cuenta de GitHub el repositorio donde tus otros ordenadores guardan tus notas
+  compartidas, se llame como se llame, o crea uno privado en el primer ordenador. Se
+  acabó copiar direcciones a mano.
+- **Cada ordenador puede tener un nombre propio: `augmented-brain computer name <nombre>`.**
+  Dos ordenadores con el mismo nombre de sistema, como una máquina con Linux y Windows,
+  llevaban los mismos nombres en sus copias y sus sesiones remotas. Ahora las copias
+  nuevas y las sesiones remotas de cada uno llevan su propio nombre.
+
 ## 1.4.1
 
 Publicada el 2026-12-07.
