@@ -2,6 +2,72 @@
 
 ## Unreleased
 
+## 1.5.0
+
+Released 2026-12-09.
+
+- **A task can have a session of its own on Windows too.** `session start`, `session
+  list` and `session stop` work there as on Linux: the session starts in the background in
+  the task's folder, shows up in claude.ai and Claude Desktop, and parking or closing the
+  task closes it. `session restart` never restarts the session it runs in by mistake: when
+  it cannot tell which one that is, it restarts none and says so.
+- **Restoring notes keeps their scripts runnable.** A restore, and `check`, closed the
+  notes to others by making every file 0600, which took away a script's execute bit;
+  the next backup then saved that as a change. Scripts now become 0700.
+- **On Windows, `remote status` says when remote access has not started yet.** It
+  starts when you log in at the computer's screen; it no longer points to a log that
+  does not exist yet.
+- **On Windows, the installer asks its questions over ssh too.** Run through `ssh -t`, it
+  took the session for nobody at the keyboard: it asked nothing, not even the language,
+  and stopped at Git. Now a session with a terminal counts as a person, as at the
+  computer itself.
+- **A locked keychain is said, not taken for missing secrets.** On a Linux computer with
+  no desktop the keychain is locked after every reboot, and a locked keychain answers as
+  if each secret were not there: the panel and `restore` said to store again secrets you
+  had, and Telegram read as not connected. Now every new Claude session, `doctor`, the
+  panel's Secrets page, `restore` and `telegram check` say the keychain is locked, with a
+  line that asks for its password without showing it and opens it.
+- **For a worktree Claude does not trust yet, `session start` names its main repository.**
+  Claude keeps the answer to its trust question there, so saying yes once covers every
+  worktree of the repository, the ones to come too. The guard also asks before the
+  assistant writes `~/.claude.json`, where Claude keeps those answers: the assistant
+  cannot trust a repository for you.
+- **One primary computer for your shared notes.** The computer where
+  `backup setup --shared` makes their repository is the primary; for shared notes
+  connected before, run `augmented-brain computer primary` on one; installing on another
+  computer says so when none is. Only that one changes your
+  profile and the rules for every space. On the others, such a change (by Claude, the
+  panel, `import` or by hand) is not made: it becomes a proposal, and the primary
+  computer shows it at its next session and on the panel's Backup page, to apply it or drop it. Lessons, knowledge and
+  the names of your secrets still come from any computer. Without a primary, nothing
+  changes.
+- **On Windows, Claude can read the system with PowerShell, and become the administrator
+  safely.** The guard used to stop every PowerShell command. Now it lets through the
+  cmdlets that only read (`Get-ChildItem`, `Get-Content`, `Get-CimInstance`…) and stops
+  the rest, above all what could hide a command inside a reading one (`$( )`, `{ }`,
+  `[IO.File]::`, redirections). With a root exception, `gsudo <command>` asks you, and the
+  command it runs is checked too; `runas`, `Start-Process -Verb RunAs`, gsudo's cache and
+  an elevated shell are stopped. `augmented-brain doctor` warns when gsudo keeps its
+  elevation or when you started from a terminal run as administrator.
+- **The installer offers remote access, with no steps by hand.** Say yes and Claude opens
+  once or twice for the questions only a person answers (trust the folder, "Enable
+  Remote Control?") and closes by itself when you accept; then the service is set up
+  under the computer's name. On Windows the question no longer leaves the service stuck.
+- **Adding a computer is now the usual installer and a few answers.** It asks whether
+  this is your first computer with augmented brain. If not, it signs you in to GitHub
+  with a code, finds your backups whatever their names, brings your shared notes and
+  profile (no interview), and asks space by space: bring it, start a new one, or leave it
+  out. It also gives the computer a name of its own. No addresses to type, no files to
+  edit.
+- **`augmented-brain backup setup --shared` no longer needs an address.** It finds, in
+  your GitHub account, the repository where your other computers keep your shared notes,
+  whatever its name, or makes a private one on the first computer. No more copying
+  addresses by hand.
+- **Each computer can have a name of its own: `augmented-brain computer name <name>`.**
+  Two computers with the same system name, such as one machine with Linux and Windows,
+  took the same names for their backups and their remote sessions. Now each one's new
+  backups and remote sessions take its own name.
+
 ## 1.4.1
 
 Released 2026-12-07.
