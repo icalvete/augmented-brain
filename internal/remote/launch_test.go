@@ -569,6 +569,45 @@ func TestStopWakesDaemon(t *testing.T) {
 	}
 }
 
+// claude stop returns before the session's process ends: Stop waits for it before rm,
+// and a session that keeps running stays on record, with ErrStillBusy, so the stop is
+// tried again. When rm keeps a retired session (its worktree has changes not committed,
+// as on 9-dic), the record goes and the error carries Claude's words.
+func TestStopWaitsForTheProcess(t *testing.T) {
+	f, repo := launchFake(t)
+	c, set := f.load()
+	f.trust(repo)
+	slept := 0
+	f.sys.Sleep = func(time.Duration) { slept++ }
+	l := Launch{Task: "task-site", Name: "x", Folder: repo}
+	if err := f.sys.Start(c, set, l, "go"); err != nil {
+		t.Fatal(err)
+	}
+	f.exiting["ab12cd34"] = 2
+	if err := f.sys.Stop(c.Dir, "task-site"); err != nil {
+		t.Fatalf("a session that ends after stop: %v", err)
+	}
+	if slept == 0 || HasLaunch(c.Dir, "task-site") || f.retired["ab12cd34"] {
+		t.Errorf("slept %d, record %v, retired %v", slept, HasLaunch(c.Dir, "task-site"), f.retired)
+	}
+
+	if err := f.sys.Start(c, set, l, "go"); err != nil {
+		t.Fatal(err)
+	}
+	f.exiting["ab12cd34"] = 1000
+	if err := f.sys.Stop(c.Dir, "task-site"); !errors.Is(err, ErrStillBusy) || !HasLaunch(c.Dir, "task-site") {
+		t.Errorf("a session that keeps running: %v, record %v", err, HasLaunch(c.Dir, "task-site"))
+	}
+	delete(f.exiting, "ab12cd34")
+	f.retire("ab12cd34")
+	f.keeps["ab12cd34"] = "kept ab12cd34 — its worktree is still at \"/p/site/.claude/worktrees/x\"\n  The worktree has uncommitted changes. Deleting it would lose them.\n"
+	err := f.sys.Stop(c.Dir, "task-site")
+	var left *LeftInClaude
+	if !errors.As(err, &left) || !strings.Contains(left.Why, "uncommitted changes") || HasLaunch(c.Dir, "task-site") {
+		t.Errorf("rm keeps it: %v, record %v", err, HasLaunch(c.Dir, "task-site"))
+	}
+}
+
 // Lines of a transcript as Claude Code 2.1.322 writes them (11-nov).
 const (
 	tPrompt  = `{"type":"user","message":{"role":"user","content":"Start with your task."}}` + "\n"

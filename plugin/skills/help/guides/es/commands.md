@@ -795,7 +795,12 @@ propio (no uno creado en los últimos diez minutos), cerrar la tarea quita el su
 - Claude no sabe decir si la sesión sigue en marcha (no se puede leer su lista): lo dice
   y no cambia nada; la sesión sigue apuntada, y su worktree también.
 - También cierra una sesión que Claude retiró (una que lleva horas sin uso). Si aun así
-  Claude no puede quitarla de sus listas, lo dice y da el comando para hacerlo más tarde.
+  Claude no puede quitarla de sus listas, lo dice, con las palabras de Claude, y da el
+  comando para hacerlo más tarde. Claude se queda con una sesión cuyo worktree tiene
+  cambios sin commitear, para no perderlos.
+- `claude stop` vuelve antes de que acabe el proceso de la sesión, así que el cierre
+  lo espera hasta 15 segundos. Una sesión que sigue en marcha después se queda
+  apuntada, y la próxima sesión que se abra vuelve a intentar el cierre.
 - Una tarea sin sesión recibe «no hay nada que cerrar», nunca un éxito callado.
 
 ## augmented-brain session restart
@@ -863,6 +868,8 @@ augmented-brain session list
 - **retirada** quiere decir que Claude la paró, tras horas sin uso o al reiniciarse su
   servicio en segundo plano. claude.ai la enseña como desconectada, y `session start` con
   su tarea la trae de vuelta con toda su conversación.
+- Si su tarea está aparcada o cerrada, la línea dice en cambio que su cierre no terminó,
+  y da el `session stop` que lo termina.
 - **fallida** quiere decir que su última respuesta fue un error, como un login caducado:
   no hace nada hasta que alguien le escriba. La línea da el error y qué hacer.
 - **en espera** quiere decir que la paró el límite de uso de Claude. La línea da la hora

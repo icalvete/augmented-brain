@@ -116,7 +116,8 @@ lista las sesiones de tarea abiertas en este ordenador: la tarea, si corre y su 
   segundo plano. La sesión de una tarea queda fijada en `claude agents`, así que Claude
   ya no la para por llevar horas sin uso. claude.ai enseña una retirada como
   desconectada. `session start` con su tarea la trae de vuelta, con toda su
-  conversación.
+  conversación. Si la tarea está aparcada o cerrada, la línea dice que su cierre no
+  terminó, y da el `session stop` que lo termina.
 - **fallida**: su última respuesta fue un error, como un login caducado. La línea dice
   qué hacer.
 - **en espera**: la paró el límite de uso de Claude. La línea dice a qué hora vuelve el

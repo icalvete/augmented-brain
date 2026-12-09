@@ -204,6 +204,10 @@ var launchMessages = map[string]msg{
 		en: "Closed the session of %s. It leaves the lists of Claude Desktop and claude.ai; the Claude app on a phone may keep showing it, offline, until you archive it there.",
 		es: "Cerrada la sesión de %s. Sale de las listas de Claude Desktop y claude.ai; la app de Claude del móvil puede seguir enseñándola, desconectada, hasta que la archives allí.",
 	},
+	"session.left.why": {
+		en: "What Claude said: %s",
+		es: "Lo que dijo Claude: %s",
+	},
 	"session.left": {
 		en: "Claude could not take the session of %s out of Claude Desktop and claude.ai: it no longer runs and is no longer the task's. To take it out later: claude rm %s",
 		es: "Claude no pudo quitar la sesión de %s de Claude Desktop y claude.ai: ya no corre y ya no es de la tarea. Para quitarla más tarde: claude rm %s",
@@ -215,6 +219,10 @@ var launchMessages = map[string]msg{
 	"session.busy": {
 		en: "The session of %s kept answering, or waiting for a permission, for 30 minutes: it stays open for now, and closes once it ends an answer. To close it at once: augmented-brain session stop.",
 		es: "La sesión de %s siguió respondiendo, o esperando un permiso, durante 30 minutos: de momento se queda abierta, y se cierra cuando acabe una respuesta. Para cerrarla ya: augmented-brain session stop.",
+	},
+	"session.list.leftover": {
+		en: "no longer runs, and its task is %s: its stop did not finish. To finish it: augmented-brain session stop %s",
+		es: "ya no corre y su tarea está %s: su cierre no terminó. Para terminarlo: augmented-brain session stop %s",
 	},
 	"session.list.retired": {
 		en: "retired (Claude stopped it, after hours unused or with its background service; claude.ai shows it disconnected). To bring it back with its conversation: augmented-brain session start %s",

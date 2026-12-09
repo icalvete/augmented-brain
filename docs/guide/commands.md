@@ -778,7 +778,12 @@ says how many would go.
 - Claude cannot tell whether the session still runs (its list cannot be read): it says
   so and changes nothing; the session stays on record, and its worktree too.
 - A session Claude retired (one left unused for hours) is closed too. If Claude still
-  cannot take it out of its lists, it says so and gives the command to do it later.
+  cannot take it out of its lists, it says so, with Claude's words, and gives the
+  command to do it later. Claude keeps a session whose worktree has changes not
+  committed, so as not to lose them.
+- `claude stop` returns before the session's process ends, so the stop waits up to 15
+  seconds for it. A session that still runs after that stays on record, and the next
+  session started tries the stop again.
 - A task with no session gets "nothing to close", never a silent success.
 
 ## augmented-brain session restart
@@ -845,6 +850,8 @@ augmented-brain session list
 - **retired** means Claude stopped it, after hours unused or when its background service
   restarted. claude.ai shows it as disconnected, and `session start` with its task
   brings it back with its whole conversation.
+- If its task is parked or closed, the line says instead that its stop did not finish,
+  and gives the `session stop` that finishes it.
 - **failed** means its last answer was an error, such as an expired login: it does
   nothing until someone writes to it. The line gives the error and what to do.
 - **waiting** means Claude's usage limit stopped it. The line gives the hour the limit

@@ -847,7 +847,42 @@ var ErrNoSession = errors.New("this task has no session")
 // LeftInClaude: the task's session no longer runs and is no longer the task's, but
 // Claude could not remove it from its lists (Claude Desktop, claude.ai): `claude rm ID`
 // does it later.
-type LeftInClaude struct{ ID string }
+type LeftInClaude struct {
+	ID string
+	// Why is what claude rm said, such as a worktree the session entered that has
+	// changes not committed (rm keeps both rather than lose them; 9-dic, 2.1.340); ""
+	// when it said nothing.
+	Why string
+}
+
+// leftWhy is what claude rm said when it kept a session, on one line.
+func leftWhy(out string) string {
+	var lines []string
+	for _, l := range strings.Split(cleanTerminal(out), "\n") {
+		if l = strings.TrimSpace(l); l != "" {
+			lines = append(lines, l)
+		}
+	}
+	return tail(strings.Join(lines, " "), 400)
+}
+
+// exitWait is how long Stop waits for a session's process to end after `claude stop`,
+// which returns before it does: a rm right after it found the session still running
+// (9-dic, 2.1.340), and the task's record stayed.
+const exitWait = 15 * time.Second
+
+// waitExit waits, up to exitWait, until Claude lists session id without a process, or
+// no longer lists it (or its list cannot be read).
+func (s System) waitExit(claude, id string) {
+	for waited := time.Duration(0); ; waited += time.Second {
+		list, err := s.agents(claude)
+		a, listed := findAgent(list, id)
+		if err != nil || !listed || a.Pid == 0 || waited >= exitWait {
+			return
+		}
+		s.sleep(time.Second)
+	}
+}
 
 func (e *LeftInClaude) Error() string {
 	return "claude could not remove session " + e.ID + "; run `claude rm " + e.ID + "` later"
@@ -882,15 +917,18 @@ func (s System) Stop(cfgDir, task string) error {
 			return os.Remove(launchRecordPath(cfgDir, task))
 		}
 		_, _ = s.Run(claude, "stop", r.ID) // fails when it had ended already
+		s.waitExit(claude, r.ID)
 		if _, err := s.Run(claude, "rm", r.ID); err != nil {
 			list, lerr := s.agents(claude)
 			a, listed := findAgent(list, r.ID)
 			if lerr == nil && listed && a.Pid > 0 {
-				return fmt.Errorf("claude rm %s: %w", r.ID, err)
+				// Still running: the record and the stop on record stay, and the next
+				// session start tries again (hook.resumeStops).
+				return fmt.Errorf("claude rm %s: %v: %w", r.ID, err, ErrStillBusy)
 			}
 			if lerr != nil || listed {
 				s.wakeDaemon(claude)
-				if _, err := s.Run(claude, "rm", r.ID); err != nil {
+				if out, err := s.Run(claude, "rm", r.ID); err != nil {
 					if lerr != nil {
 						// Ask again, now that the daemon is up: gone or retired is
 						// closed, anything else is not known.
@@ -903,7 +941,7 @@ func (s System) Stop(cfgDir, task string) error {
 					if err := drop(); err != nil {
 						return err
 					}
-					return &LeftInClaude{ID: r.ID}
+					return &LeftInClaude{ID: r.ID, Why: leftWhy(out)}
 				}
 			}
 		}

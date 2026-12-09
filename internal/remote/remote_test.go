@@ -55,6 +55,12 @@ type fake struct {
 	agentList func() []map[string]any
 	// lastLook is when the watch's timer last ran, in Unix seconds; 0 is never.
 	lastLook int64
+	// exiting: after claude stop, how many more looks a session keeps its process
+	// (stop returns before it ends); then Claude lists it retired.
+	exiting map[string]int
+	// keeps: claude rm keeps the session, retired, and prints this (a worktree with
+	// changes not committed).
+	keeps map[string]string
 }
 
 func newFake(t *testing.T) *fake {
@@ -69,6 +75,8 @@ func newFake(t *testing.T) *fake {
 	t.Setenv("AB_CONFIG_DIR", "")
 	f := &fake{t: t, root: root, active: map[string]string{}, linger: "no", cfgDir: filepath.Join(root, ".config", "augmented-brain")}
 	f.live = map[string]bool{}
+	f.exiting = map[string]int{}
+	f.keeps = map[string]string{}
 	f.busy = map[string]int{}
 	f.retired = map[string]bool{}
 	f.daemonStays = true
@@ -136,6 +144,14 @@ func (f *fake) run(name string, args ...string) (string, error) {
 		var list []map[string]any
 		pid := 1000
 		for id := range f.live {
+			if n, ok := f.exiting[id]; ok && n <= 0 {
+				delete(f.exiting, id)
+				delete(f.live, id)
+				f.retired[id] = true
+				continue
+			} else if ok {
+				f.exiting[id]--
+			}
 			status, state := "idle", "done"
 			if f.busy[id] > 0 {
 				f.busy[id]--
@@ -159,6 +175,17 @@ func (f *fake) run(name string, args ...string) (string, error) {
 	case filepath.Base(name) == "claude" && len(args) > 1 && (args[0] == "stop" || args[0] == "rm"):
 		if f.noDaemon {
 			return "", errors.New("exit status 1: couldn't remove " + args[1] + " — the background service may be restarting. Try again in a moment.")
+		}
+		if args[0] == "stop" {
+			if _, ok := f.exiting[args[1]]; ok {
+				return "", nil
+			}
+		}
+		if args[0] == "rm" && f.live[args[1]] {
+			return "", errors.New("exit status 1")
+		}
+		if args[0] == "rm" && f.keeps[args[1]] != "" {
+			return f.keeps[args[1]], errors.New("exit status 1")
 		}
 		delete(f.live, args[1])
 		if args[0] == "rm" {
