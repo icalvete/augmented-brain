@@ -63,6 +63,55 @@ func TestSessionStopSaysWhatHappened(t *testing.T) {
 	}
 }
 
+// A record left by a stop that did not finish, of a closed task, is listed as that, with
+// session stop to finish it: never with session start (9-dic).
+func TestSessionListLeftoverOfClosedTask(t *testing.T) {
+	h, cfg := home(t)
+	useFakeSystem(t, h, "linux")
+	c, err := config.Load(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := brain.Open(c, c.Spaces["trabajo"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	n, err := b.NewTask(brain.NewTaskInput{Title: "Site"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := b.Close(n.Header.ID, "done"); err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(cfg, "state", "sessions")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	rec := `{"id":"abc12345","task":"` + n.Header.ID + `","folder":"/x"}`
+	if err := os.WriteFile(filepath.Join(dir, n.Header.ID+".json"), []byte(rec), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	fake := remoteSystem
+	remoteSystem = func() (remote.System, error) {
+		s, err := fake()
+		run := s.Run
+		s.Run = func(name string, args ...string) (string, error) {
+			if len(args) > 0 && args[0] == "agents" {
+				return `[{"id":"abc12345","kind":"background","state":"done"}]`, nil
+			}
+			return run(name, args...)
+		}
+		return s, err
+	}
+	var out, errOut bytes.Buffer
+	if code := run([]string{"session", "list"}, nil, &out, &errOut); code != 0 ||
+		!strings.Contains(out.String(), "su tarea está cerrada") ||
+		!strings.Contains(out.String(), "session stop "+n.Header.ID) ||
+		strings.Contains(out.String(), "session start") {
+		t.Errorf("list: %d\n%s%s", code, out.String(), errOut.String())
+	}
+}
+
 // A session whose first turn failed on an expired login (11-nov) is listed as failed,
 // with Claude's words and what to do, not as active.
 func TestSessionListFailed(t *testing.T) {

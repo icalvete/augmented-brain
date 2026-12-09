@@ -411,6 +411,9 @@ func sessionStopped(l, task string, err error, prefix string, out, errOut io.Wri
 	case errors.As(err, &left):
 		fmt.Fprintln(out, prefix+i18n.T(l, "session.stopped", task))
 		fmt.Fprintln(out, prefix+i18n.T(l, "session.left", task, left.ID))
+		if left.Why != "" {
+			fmt.Fprintln(out, prefix+i18n.T(l, "session.left.why", left.Why))
+		}
 		return 0, true
 	case errors.Is(err, remote.ErrNoSession):
 		fmt.Fprintln(errOut, prefix+i18n.T(l, "session.none", task))
@@ -450,12 +453,25 @@ func sessionList(c *config.Config, sys remote.System, out, errOut io.Writer) int
 		fmt.Fprintln(out, i18n.T(c.Language, "session.list.none"))
 		return 0
 	}
+	var status func(string) (string, bool)
 	for _, x := range launched {
 		task := x.Task
 		if task == "" {
 			task = x.Unit
 		}
 		state := x.Active
+		// A session that no longer runs, of a task parked or closed, is not to be
+		// brought back: what it needs is the stop that did not finish (9-dic: claude rm
+		// refused, and the list offered session start for a closed task).
+		if x.Task != "" && state != "active" {
+			if status == nil {
+				status = brain.TaskStatuses(c)
+			}
+			if st, found := status(x.Task); found && (st == "parked" || st == "someday" || st == "closed") {
+				fmt.Fprintln(out, i18n.T(c.Language, "session.list.line", task, i18n.T(c.Language, "session.list.leftover", i18n.T(c.Language, "clean.status."+st), task), tilde(x.Folder)))
+				continue
+			}
+		}
 		switch state {
 		case remote.Retired:
 			state = i18n.T(c.Language, "session.list.retired", task)

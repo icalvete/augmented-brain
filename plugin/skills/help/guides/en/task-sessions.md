@@ -111,7 +111,8 @@ folder.
   service restarts. A task's session is pinned in `claude agents`, so Claude no longer
   stops it for being unused for hours. claude.ai shows a retired one as
   disconnected. `session start` with its task brings it back, with its whole
-  conversation.
+  conversation. If the task is parked or closed, the line says its stop did not
+  finish, and gives the `session stop` that finishes it.
 - **failed**: its last answer was an error, such as an expired login. The line says what
   to do.
 - **waiting**: Claude's usage limit stopped it. The line says when the limit resets.
