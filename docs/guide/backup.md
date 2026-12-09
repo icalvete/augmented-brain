@@ -248,7 +248,12 @@ another computer to move the role there. Without a primary, every computer chang
 everything, as before.
 
 A computer with a version of augmented brain from before the primary computer does not
-know about it, and changes everything: update them all.
+know about it, and changes everything: update them all. A Claude session opened before
+the update still runs the old version until you restart it. What such a computer
+changes in your profile or in a rule for every space reaches the primary one as it is,
+not as a proposal. The primary one says so, once, at its next session, and
+`augmented-brain doctor` lists the last month's: which computer, when, and what. The
+change is in your notes already: keep it, or undo it by hand.
 
 What stays on each computer: its spaces, its configuration, the guard's lists and your
 secrets' values. The panel's Backup page and `doctor` say how the last sync went.

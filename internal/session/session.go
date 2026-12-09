@@ -11,6 +11,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/icalvete/augmented-brain/internal/backup"
 	"github.com/icalvete/augmented-brain/internal/brain"
 	"github.com/icalvete/augmented-brain/internal/config"
 	"github.com/icalvete/augmented-brain/internal/keyring"
@@ -552,7 +553,7 @@ func heading(c *config.Config, s *config.Space, m *memory.Memory, problems []mem
 		return head + fmt.Sprintf("\nThis session was opened for task %s. What else comes up in the space (other dates, the weekly review, captures from other spaces) is left to the user's other sessions: do not bring it up here.\n", task) +
 			dueNote(b, task)
 	}
-	return head + arrivedNote(b) + proposalsNote(c) + dueNote(b, "") + reviewNote(b)
+	return head + arrivedNote(b) + proposalsNote(c) + foreignNote(c) + dueNote(b, "") + reviewNote(b)
 }
 
 // maxProposals is the most proposals the session start names.
@@ -584,6 +585,47 @@ func proposalsNote(c *config.Config) string {
 		}
 		fmt.Fprintf(&out, "- %s — %s [from %s]\n", p.ID, shorten(strings.TrimSpace(what), lineBudget), memory.OneLine(p.From))
 	}
+	return out.String()
+}
+
+// maxForeign is the most changes from other computers foreignNote lists.
+const maxForeign = 5
+
+// foreignNote tells, once, the changes to the profile and to the rules for every space
+// that reached the primary computer from another one without going through a proposal:
+// a program from before the primary computer, or a Claude session started before the
+// update. They are in the notes already; the person keeps them or undoes them by hand.
+func foreignNote(c *config.Config) string {
+	list, err := backup.NewForeignChanges(c)
+	if err != nil || len(list) == 0 {
+		return ""
+	}
+	var out strings.Builder
+	fmt.Fprintf(&out, "\n## Changes not made on the primary computer\n\nThis is the user's primary computer, but %d changes to the profile or the rules for every space came from another computer without a proposal "+
+		"(an earlier program there, or a Claude session started before its update), and are in the notes already. Tell the user in your first answer, briefly: "+
+		"they keep each one, or undo it by hand (`git -C %s show <commit>` shows what it changed). Suggest updating that computer and restarting its Claude sessions:\n",
+		len(list), c.SharedDir())
+	for i, ch := range list {
+		if i == maxForeign {
+			fmt.Fprintf(&out, "- and %d more\n", len(list)-i)
+			break
+		}
+		var what []string
+		if ch.Profile {
+			what = append(what, "the profile")
+		}
+		what = append(what, ch.Rules...)
+		from := ch.Machine
+		if from == "" {
+			from = "a commit made by hand"
+		}
+		short := ch.Rev
+		if len(short) > 7 {
+			short = short[:7]
+		}
+		fmt.Fprintf(&out, "- %s, %s, commit %s: %s\n", memory.OneLine(from), ch.Time.Local().Format("2006-01-02 15:04"), short, shorten(strings.Join(what, ", "), lineBudget))
+	}
+	_ = backup.MarkForeignTold(c, list[0].Rev)
 	return out.String()
 }
 
