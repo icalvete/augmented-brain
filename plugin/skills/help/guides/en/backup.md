@@ -248,7 +248,10 @@ everything, as before.
 
 A computer with a version of augmented brain from before the primary computer does not
 know about it, and changes everything: update them all. A Claude session opened before
-the update still runs the old version until you restart it. What such a computer
+the update still runs the old version until you restart it. So does a session of the
+remote access, even in a new conversation: its server comes from the service.
+`augmented-brain update` names each such session with the command that restarts it,
+`augmented-brain session restart <session>`. What such a computer
 changes in your profile or in a rule for every space reaches the primary one as it is,
 not as a proposal. The primary one says so, once, at its next session, and
 `augmented-brain doctor` lists the last month's: which computer, when, and what. The
