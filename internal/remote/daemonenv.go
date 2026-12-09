@@ -66,3 +66,27 @@ func daemonPasses(name string) bool {
 	}
 	return false
 }
+
+// sessionNames are what Claude sets in the environment of everything a session runs,
+// naming that session. Measured on 9-dic-2026 with claude 2.1.339 on Windows: `claude
+// respawn <id>` refuses ("can't be restarted from inside itself") a caller whose
+// CLAUDECODE is set and whose CLAUDE_JOB_DIR is that session's, even when the caller is
+// detached and no longer below the session's process.
+var sessionNames = map[string]bool{
+	"CLAUDECODE": true, "CLAUDE_JOB_DIR": true, "CLAUDE_CODE_SESSION_ID": true, "CLAUDE_PID": true,
+	"CLAUDE_CODE_CHILD_SESSION": true, "CLAUDE_CODE_MESSAGING_SOCKET": true, "CLAUDE_CODE_MESSAGING_TOKEN": true,
+}
+
+// OutsideSession is env without what names the Claude session it came from: for the
+// detached copy that restarts a session once its answer ends, which by then is outside
+// it, as Claude asks ("run claude respawn in another terminal").
+func OutsideSession(env []string) []string {
+	out := []string{}
+	for _, kv := range env {
+		name, _, _ := strings.Cut(kv, "=")
+		if !sessionNames[strings.ToUpper(name)] {
+			out = append(out, kv)
+		}
+	}
+	return out
+}
