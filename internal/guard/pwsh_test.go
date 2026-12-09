@@ -42,6 +42,7 @@ func TestPowerShellCommand(t *testing.T) {
 		{`Get-Item "a""b"`, Allow},
 
 		// not readers
+		{"gcim Win32_BIOS", Deny}, // not an alias in Windows PowerShell 5.1: a program
 		{"Remove-Item C:\\x", Deny},
 		{"rm x", Deny},
 		{"Set-Content x y", Deny},

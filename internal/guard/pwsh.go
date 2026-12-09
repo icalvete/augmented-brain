@@ -34,7 +34,9 @@ var pwshReaders = []string{
 }
 
 // pwshAliases are PowerShell's own aliases of those cmdlets (the ones it defines on
-// Windows; ls, cat and ps are aliases there, programs elsewhere).
+// Windows; ls, cat and ps are aliases there, programs elsewhere). Only those Windows
+// PowerShell 5.1 defines as well: a word it does not define (gcim, measured on a
+// Windows 11 in the rehearsal) names whatever program on the PATH is called so.
 var pwshAliases = map[string]string{
 	"ls": "get-childitem", "dir": "get-childitem", "gci": "get-childitem",
 	"gi": "get-item", "gp": "get-itemproperty",
@@ -42,7 +44,7 @@ var pwshAliases = map[string]string{
 	"pwd": "get-location", "gl": "get-location",
 	"gcm": "get-command", "help": "get-help",
 	"ps": "get-process", "gps": "get-process", "gsv": "get-service",
-	"gcim": "get-ciminstance", "gdr": "get-psdrive", "gmo": "get-module", "gal": "get-alias",
+	"gdr": "get-psdrive", "gmo": "get-module", "gal": "get-alias",
 	"gm": "get-member", "gu": "get-unique",
 	"rvpa":   "resolve-path",
 	"select": "select-object", "where": "where-object", "?": "where-object",
