@@ -1,6 +1,6 @@
 {{define "content"}}{{with .D}}
 <h1>{{t "guard"}}</h1>
-{{if .Remote}}<p class="flash warn" role="note">{{t "guard.remote"}}</p>{{end}}
+{{if .Remote}}<p class="flash warn" role="note">{{t "guard.remote"}}{{if .DeviceWhy}} {{.DeviceWhy}}{{end}}</p>{{else if .Device}}<p class="flash ok" role="note">{{tf "guard.device.trusted" .Device}}</p>{{end}}
 {{template "intro" (intro $ "guard" (t "guard.hint"))}}
 {{if .Problem}}<p class="flash err" role="alert">{{tf "guard.problem" .Problem}}</p>{{end}}
 {{if .Changed}}<div class="flash warn" role="alert">
@@ -9,7 +9,9 @@
   <ul class="plain">{{range .Changes}}<li><strong>{{.List}}</strong>{{range .Added}} <span class="d-add">+ <code>{{.}}</code></span>{{end}}{{range .Removed}} <span class="d-del">- <code>{{.}}</code></span>{{end}}</li>{{end}}</ul>
   {{else if not .Known}}<p>{{t "guard.changes.unknown"}}</p>{{end}}
   {{if not $.D.Remote}}<form method="post" action="{{$.Base}}/guard/accept" class="stack">
-    {{template "fields" (fields $)}}
+    {{template "fields" (fields $ "form" "accept")}}
+    <label class="check"><input type="checkbox" name="confirm" value="yes" required> {{t "guard.accept.confirm"}}</label>
+    {{template "ferr" ($.FormErr "/guard/accept#accept")}}
     <button type="submit" class="small">{{t "guard.accept"}}</button>
   </form>{{end}}
 </div>{{end}}
@@ -30,6 +32,25 @@
     <button type="submit">{{t "save"}}</button>
   </form>{{end}}
 </details>
+
+<h2>{{t "guard.devices"}}</h2>
+<p class="hint">{{t "guard.devices.hint"}}</p>
+{{$listed := false}}{{range .Devices}}{{if .Listed}}{{$listed = true}}{{end}}{{end}}
+{{if $listed}}<ul class="plain">{{range .Devices}}{{if .Listed}}<li><strong>{{.Name}}</strong>{{if .OS}} · {{.OS}}{{end}}{{if .Missing}} <span class="badge warn">{{t "guard.devices.missing"}}</span>{{end}}
+  {{if not $.D.Remote}}<form method="post" action="{{$.Base}}/guard/device" class="inline">
+    {{template "fields" (fields $ "op" "remove" "value" .ID)}}
+    <button type="submit" class="small">{{t "guard.remove"}}</button>
+  </form>{{end}}</li>{{end}}{{end}}</ul>{{else}}<p class="empty">{{t "guard.devices.none"}}</p>{{end}}
+{{if not $.D.Remote}}{{$other := false}}{{range .Devices}}{{if not .Listed}}{{$other = true}}{{end}}{{end}}{{if $other}}<details class="box"{{if $.Open "/guard/device#add"}} open{{end}}>
+  <summary>{{t "guard.devices.add"}}</summary>
+  <p class="flash warn">{{t "guard.devices.warn"}}</p>
+  <form method="post" action="{{$.Base}}/guard/device" class="stack">
+    {{template "fields" (fields $ "op" "add" "form" "add")}}
+    <label>{{t "guard.devices.which"}} <select name="value" required>{{range .Devices}}{{if not .Listed}}<option value="{{.ID}}">{{.Name}}{{if .OS}} · {{.OS}}{{end}}</option>{{end}}{{end}}</select></label>
+    {{template "ferr" ($.FormErr "/guard/device#add")}}
+    <button type="submit">{{t "add"}}</button>
+  </form>
+</details>{{end}}{{end}}
 
 <h2>{{t "guard.untouchable"}}</h2>
 <p class="hint">{{t "guard.untouchable.hint"}}</p>

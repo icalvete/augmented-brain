@@ -259,6 +259,33 @@ typed into the command itself) can still edit the files, as it can anything your
 change and asks before a push, but it did not prevent it. It is a safety net, not a
 security boundary.
 
+## Accepting from another device
+
+On a computer you reach from elsewhere (a server, a machine with no screen), open the
+panel from your phone with `augmented-brain panel remote` and accept the lists there.
+From another device the Guard page only shows, unless the device is one you authorized:
+
+1. Once, on this computer's own panel, open the Guard page and, under **Devices that
+   can change the guard**, authorize your phone. On a computer with no screen, reach
+   that panel once through an SSH tunnel (`augmented-brain panel --no-browser` prints
+   how). Or by hand: the phone's remote Guard page shows its id; add it to
+   `remote_devices` in `guard.toml`, then open a Claude session yourself in a terminal
+   there (`claude`, not one in the background): the session you open takes the lists.
+2. From then on, the phone's remote panel can change and accept the lists. Accepting
+   shows what was added and taken away, and asks you to tick that you made or asked
+   for those changes.
+
+For each request, the panel checks three things, and if any fails the page only shows:
+the request came through Tailscale (on Linux, the kernel says the connection is
+Tailscale's, not a program of your account, as the assistant is); Tailscale says which
+device sent it, and it is yours and in the list; and it is not this computer.
+
+Authorize only devices the assistant cannot reach: your phone, not a computer where
+Claude runs or that it can reach by `ssh`. From there it could change the guard as you.
+For a stronger network, turn on
+[Tailnet Lock](https://tailscale.com/kb/1226/tailnet-lock): without it, Tailscale's own
+servers could add a device to your network.
+
 ## Sessions that skip Claude Code's questions
 
 Claude Code has a mode that skips its permission questions: `bypassPermissions` ("bypass

@@ -30,6 +30,10 @@ type Guard struct {
 	// and the guard keeps only what protects its own files and what the user named in
 	// the lists (production profiles, untouchable hosts, the repositories of the lists).
 	Reach string `toml:"reach"`
+	// RemoteDevices are the devices of the user's Tailscale network (their stable ids)
+	// from which the remote panel may change these lists and accept them. Empty, the
+	// default: only this computer's own panel may. This computer itself never counts.
+	RemoteDevices []string `toml:"remote_devices"`
 }
 
 // The values of Guard.Reach.
@@ -69,6 +73,12 @@ func parseGuard(text string) (Guard, error) {
 	if err := absAll(g.UntouchableRepos); err != nil { // as the lists of config.toml: absolute, ~ expanded
 		return Guard{}, err
 	}
+	g.RemoteDevices = unique(g.RemoteDevices)
+	for _, d := range g.RemoteDevices {
+		if d == "" || strings.ContainsAny(d, " \t\r\n\"#") {
+			return Guard{}, fmt.Errorf("remote_devices: %q is not a Tailscale device id", d)
+		}
+	}
 	switch g.Reach {
 	case "", ReachMachine, ReachSpaces:
 	default:
@@ -101,6 +111,9 @@ func SaveGuard(cfgDir string, g Guard) error {
 		if reach != "" {
 			b.WriteString(reachComment + "\n" + reach + "\n")
 		}
+		if len(g.RemoteDevices) > 0 {
+			b.WriteString(devicesComment + "\n" + strings.Join(guardDevicesLines(g.RemoteDevices), "\n") + "\n")
+		}
 		return saveGuardText(path, b.String())
 	}
 	if err != nil {
@@ -109,6 +122,11 @@ func SaveGuard(cfgDir string, g Guard) error {
 	f := &lineEditor{dir: cfgDir, path: path, old: string(data), lines: strings.Split(string(data), "\n"),
 		check: func(text string) error { _, err := parseGuard(text); return err }}
 	f.setTop("untouchable_repos", repos, reposComment)
+	if len(g.RemoteDevices) == 0 {
+		f.setTop("remote_devices", nil, "")
+	} else {
+		f.setTop("remote_devices", guardDevicesLines(g.RemoteDevices), devicesComment)
+	}
 	if reach == "" {
 		f.setTop("reach", nil, "")
 	} else {
@@ -119,9 +137,19 @@ func SaveGuard(cfgDir string, g Guard) error {
 
 // The lines that explain each setting, written with it.
 const (
-	reposComment = "# untouchable_repos: no commit, push or merge there, whatever the other lists say."
-	reachComment = "# reach: \"machine\" acts in every Claude Code session; \"spaces\" only in the spaces' folders."
+	reposComment   = "# untouchable_repos: no commit, push or merge there, whatever the other lists say."
+	reachComment   = "# reach: \"machine\" acts in every Claude Code session; \"spaces\" only in the spaces' folders."
+	devicesComment = "# remote_devices: Tailscale devices (stable ids) whose remote panel may change and accept these lists."
 )
+
+// guardDevicesLines is remote_devices as the file keeps it: one device a line.
+func guardDevicesLines(ids []string) []string {
+	out := []string{"remote_devices = ["}
+	for _, d := range unique(ids) {
+		out = append(out, "  "+fmt.Sprintf("%q", d)+",")
+	}
+	return append(out, "]")
+}
 
 // guardReposLines is untouchable_repos as the file keeps it: one repository a line.
 func guardReposLines(repos []string) []string {

@@ -269,6 +269,33 @@ escrito dentro del propio comando) todavía puede editar los ficheros, como pued
 El guardia nota entonces el cambio y pregunta antes de un push, pero no lo impidió. Es
 una red contra despistes, no un muro de seguridad.
 
+## Aceptar desde otro dispositivo
+
+En un ordenador al que llegas desde fuera (un servidor, una máquina sin pantalla), abre
+el panel desde el móvil con `augmented-brain panel remote` y acepta allí las listas.
+Desde otro dispositivo la página Guardia solo enseña, salvo que sea uno que autorizaste:
+
+1. Una vez, en el panel de este ordenador, abre la página Guardia y, en **Dispositivos
+   que pueden cambiar el guardia**, autoriza tu móvil. En un ordenador sin pantalla,
+   llega a ese panel una vez por un túnel SSH (`augmented-brain panel --no-browser` dice
+   cómo). O a mano: la página Guardia remota del móvil enseña su id; añádelo a
+   `remote_devices` en `guard.toml` y abre tú una sesión de Claude en un terminal de allí
+   (`claude`, no una de fondo): la sesión que abres tú toma las listas.
+2. Desde entonces, el panel remoto del móvil puede cambiar y aceptar las listas. Al
+   aceptar, enseña lo que se ha añadido y quitado, y te pide marcar que esos cambios los
+   hiciste o los pediste tú.
+
+En cada petición, el panel comprueba tres cosas, y si alguna falla la página solo
+enseña: que la petición llegó por Tailscale (en Linux, el kernel dice que la conexión es
+de Tailscale, no de un programa de tu cuenta, como el asistente); que Tailscale dice qué
+dispositivo la mandó, y es tuyo y está en la lista; y que no es este ordenador.
+
+Autoriza solo dispositivos a los que el asistente no llega: tu móvil, no un ordenador en
+el que trabaja Claude o al que llega por `ssh`. Desde ahí podría cambiar el guardia como
+si fueras tú. Para una red más fuerte, activa
+[Tailnet Lock](https://tailscale.com/kb/1226/tailnet-lock): sin él, los propios
+servidores de Tailscale podrían añadir un dispositivo a tu red.
+
 ## Sesiones que se saltan las preguntas de Claude Code
 
 Claude Code tiene un modo que se salta sus preguntas de permiso: `bypassPermissions`

@@ -3,6 +3,7 @@ package panel
 import (
 	"context"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -64,6 +65,9 @@ type req struct {
 	net  bool
 	form url.Values
 	body string
+	// fwd is X-Forwarded-For, as tailscale serve writes it; with it the request comes on
+	// a connection of 127.0.0.1 to the network's socket, as tailscaled's does.
+	fwd string
 }
 
 func (s *Server) do(t *testing.T, r req) *httptest.ResponseRecorder {
@@ -96,6 +100,11 @@ func (s *Server) do(t *testing.T, r req) *httptest.ResponseRecorder {
 	}
 	if r.owner != "" {
 		q.Header.Set(OwnerHeader, r.owner)
+	}
+	if r.fwd != "" {
+		q.Header.Set("X-Forwarded-For", r.fwd)
+		q.RemoteAddr = "127.0.0.1:40000"
+		q = q.WithContext(context.WithValue(q.Context(), http.LocalAddrContextKey, &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 9999}))
 	}
 	w := httptest.NewRecorder()
 	if r.net || r.owner != "" {

@@ -208,6 +208,13 @@ reach = "spaces"
   [Fuera de todos los espacios](spaces.es.md#fuera-de-todos-los-espacios). Se cambia en la
   página Guardia del panel: escrito aquí a mano, cuenta solo cuando lo aceptas allí, y
   hasta entonces augmented brain actúa en todo el ordenador.
+- `remote_devices`: los dispositivos de tu red de Tailscale (por su id estable, que no
+  cambia al renombrarlos) cuyo panel remoto puede cambiar y aceptar las listas del
+  guardia. Vacío, lo normal: solo el panel de este ordenador. En cada petición, el panel
+  le pregunta a Tailscale qué dispositivo la manda, solo en Linux (en otros sistemas el
+  panel remoto solo enseña las listas), y este ordenador nunca cuenta. Los dispositivos
+  se añaden en la página Guardia. Mira
+  [Aceptar desde otro dispositivo](guard.es.md#aceptar-desde-otro-dispositivo).
 
 La página Guardia del panel lo escribe. Si el fichero falta, nada es intocable. Si no se
 puede leer, el guardia no sabe qué repositorios son intocables, ni si lo demás está como
