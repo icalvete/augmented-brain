@@ -534,7 +534,11 @@ func guardLists(c *config.Config, l string) []Check {
 	if seal, err := state.ReadSeal(c.Dir); err != nil {
 		out = append(out, Check{Warning, i18n.T(l, "doctor.sealunread", err), i18n.T(l, "doctor.sealunread.fix")})
 	} else if seal != "" && seal != c.GuardFingerprint(g) {
-		out = append(out, Check{Warning, i18n.T(l, "doctor.guardchanged"), i18n.T(l, "doctor.guardchanged.fix")})
+		fix := "doctor.guardchanged.fix"
+		if len(g.RemoteDevices) > 0 {
+			fix = "doctor.guardchanged.fix.devices"
+		}
+		out = append(out, Check{Warning, i18n.T(l, "doctor.guardchanged"), i18n.T(l, fix)})
 	}
 	switch {
 	case reach.OnlySpaces(c.Dir, c):
@@ -819,7 +823,15 @@ func panelRemote(e Env, c *config.Config) []Check {
 		return []Check{{Warning, i18n.T(l, "doctor.panelremote.leftover", tailnet.Port, cur),
 			i18n.T(l, "doctor.panelremote.leftover.fix", tailnet.Port)}}
 	}
-	return []Check{{OK, i18n.T(l, "doctor.panelremote.ok"), ""}}
+	out := []Check{{OK, i18n.T(l, "doctor.panelremote.ok"), ""}}
+	// Devices that may change the guard from the remote panel: without Tailnet Lock,
+	// Tailscale's servers could add one to the network.
+	if g, err := config.LoadGuard(c.Dir); err == nil && len(g.RemoteDevices) > 0 {
+		if on, err := tn.LockEnabled(); err == nil && !on {
+			out = append(out, Check{Info, i18n.T(l, "doctor.panelremote.nolock", len(g.RemoteDevices)), i18n.T(l, "doctor.panelremote.nolock.fix")})
+		}
+	}
+	return out
 }
 
 // configHistory says how many versions of the configuration are kept, and whether it

@@ -641,3 +641,46 @@ func TestDoctorTelegramWaits(t *testing.T) {
 		t.Errorf("waits with a timer: %+v", c)
 	}
 }
+
+// With devices that may change the guard from the remote panel and Tailnet Lock off,
+// doctor recommends turning it on; with it on, or with no devices, it says nothing.
+func TestPanelRemoteTailnetLock(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	cfg := filepath.Join(home, "cfg")
+	if _, err := setup.Init(cfg, setup.Options{Space: "work", WorkFolder: "~/work", Memory: "~/brain/work"}); err != nil {
+		t.Fatal(err)
+	}
+	lock := "Tailnet Lock is NOT enabled.\n\nThis node's tailnet-lock key: tlpub:00"
+	tn := &tailnet.Tailnet{
+		Run: func(name string, args ...string) (string, error) {
+			switch strings.Join(args, " ") {
+			case "status --json":
+				return `{"BackendState":"Running","Self":{"DNSName":"box.example.ts.net.","UserID":1},"User":{"1":{"LoginName":"lucia@example.com"}},"CertDomains":["box.example.ts.net"]}`, nil
+			case "serve status --json":
+				return "{}", nil
+			case "lock status":
+				return lock, nil
+			}
+			return "", errors.New("unexpected")
+		},
+		LookPath: func(string) (string, error) { return "/usr/bin/tailscale", nil }, GOOS: "linux",
+	}
+	env := Env{ConfigDir: cfg, WorkDir: home, LookPath: allTools, Plugin: yes, Hook: denies, Remote: &remote.System{GOOS: "darwin", Hostname: func() (string, error) { return "box", nil }}, Tailnet: tn}
+	if err := tailnet.MarkUsed(cfg); err != nil {
+		t.Fatal(err)
+	}
+	if c := find(Run(env), "Tailnet Lock"); c != nil {
+		t.Errorf("no devices, yet: %+v", c)
+	}
+	if err := config.SaveGuard(cfg, config.Guard{RemoteDevices: []string{"nPhone1CNTRL"}}); err != nil {
+		t.Fatal(err)
+	}
+	if c := find(Run(env), "Tailnet Lock"); c == nil || !strings.Contains(c.Fix, "tailnet-lock") {
+		t.Errorf("devices, lock off: %+v", c)
+	}
+	lock = "Tailnet Lock is ENABLED.\n"
+	if c := find(Run(env), "Tailnet Lock"); c != nil {
+		t.Errorf("lock on, yet: %+v", c)
+	}
+}

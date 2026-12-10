@@ -65,6 +65,28 @@ func (t Tailnet) Whois(addr netip.Addr) (Device, error) {
 	return Device{ID: w.Node.StableID, Name: name, Owner: w.UserProfile.LoginName, OS: w.Node.Hostinfo.OS}, nil
 }
 
+// LockEnabled says whether Tailnet Lock is on in this network: with it, a device needs
+// a signature from one of the user's own devices to join, and Tailscale's servers
+// cannot add one.
+func (t Tailnet) LockEnabled() (bool, error) {
+	prog, err := t.program()
+	if err != nil {
+		return false, err
+	}
+	out, err := t.Run(prog, "lock", "status")
+	if err != nil {
+		return false, fmt.Errorf("tailscale lock status: %v", err)
+	}
+	first, _, _ := strings.Cut(strings.TrimSpace(out), "\n")
+	switch low := strings.ToLower(first); {
+	case strings.Contains(low, "not enabled"):
+		return false, nil
+	case strings.Contains(low, "enabled"):
+		return true, nil
+	}
+	return false, fmt.Errorf("tailscale lock status: %q", first)
+}
+
 type devicesJSON struct {
 	BackendState string
 	Self         peerJSON

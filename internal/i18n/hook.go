@@ -101,8 +101,8 @@ var hookMessages = map[string]msg{
 		es: "Las listas del guardia (repositorios que permite, por los que pregunta o que nunca permite, excepciones de root, perfiles de producción, hosts intocables) no son las que se guardaron cuando empezó la última sesión, y no las cambió el panel. Si no fue el usuario, dilo.",
 	},
 	"hook.seal.kept": {
-		en: "The guard's lists (repositories, root exceptions, production profiles, untouchable hosts) are not the ones the user last saw, and the panel did not change them. Until the user accepts them on the panel's Guard page, a commit, push or merge they would let through asks first. If the user did not do it, say so.",
-		es: "Las listas del guardia (repositorios, excepciones de root, perfiles de producción, hosts intocables) no son las que el usuario vio por última vez, y no las cambió el panel. Hasta que las acepte en la página Guardia del panel, un commit, push o merge que dejarían pasar pregunta antes. Si no fue el usuario, dilo.",
+		en: "The guard's lists (repositories, root exceptions, production profiles, untouchable hosts) are not the ones the user last saw, and the panel did not change them. Until the user accepts them on the panel's Guard page (this computer's panel, or the remote one from a device authorized there), a commit, push or merge they would let through asks first. If the user did not do it, say so; `augmented-brain doctor` says how to accept them.",
+		es: "Las listas del guardia (repositorios, excepciones de root, perfiles de producción, hosts intocables) no son las que el usuario vio por última vez, y no las cambió el panel. Hasta que las acepte en la página Guardia del panel (el de este ordenador, o el remoto desde un dispositivo autorizado allí), un commit, push o merge que dejarían pasar pregunta antes. Si no fue el usuario, dilo; `augmented-brain doctor` dice cómo aceptarlas.",
 	},
 	"hook.seal.unread": {
 		en: "The record of the guard's lists the user last saw cannot be read (%v): until it can, a commit, push or merge the lists would let through asks first. `augmented-brain doctor` shows the problem.",
