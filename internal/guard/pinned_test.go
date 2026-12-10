@@ -623,6 +623,26 @@ func TestPinnedVerdicts(t *testing.T) {
 		{"gh alias import aliases.yml", Ask},
 		{"glab alias set m 'mr merge'", Ask},
 		{"gh alias list", Allow},
+		// The variable that keeps the panel's address from the assistant: removing,
+		// changing or emptying it is denied; reading it, or naming it, is fine.
+		{"env -u CLAUDECODE augmented-brain panel --no-browser", Deny},
+		{"env --unset=CLAUDECODE augmented-brain panel remote", Deny},
+		{"env -uCLAUDECODE augmented-brain panel", Deny},
+		{"CLAUDECODE= augmented-brain panel", Deny},
+		{"CLAUDE\"\"CODE= augmented-brain panel", Deny},
+		{"unset CLAUDECODE; augmented-brain panel", Deny},
+		{"export CLAUDECODE=; augmented-brain panel", Deny},
+		{"env -i PATH=$PATH augmented-brain panel", Deny},
+		{"env - augmented-brain panel", Deny},
+		{"python3 -c 'import os; os.environ.pop(\"CLAUDECODE\"); os.system(\"augmented-brain panel\")'", Deny},
+		{"python3 -c 'import os; del os.environ[\"CLAUDECODE\"]'", Deny},
+		{"node -e 'delete process.env.CLAUDECODE'", Deny},
+		{"echo $CLAUDECODE", Allow},
+		{"[ \"$CLAUDECODE\" = 1 ] && echo yes", Allow},
+		{"test -n \"${CLAUDECODE:-}\"", Allow},
+		{"grep -rn CLAUDECODE cmd/", Allow},
+		{"env -i PATH=$PATH make test", Allow},
+		{"augmented-brain panel", Allow},
 	})
 }
 

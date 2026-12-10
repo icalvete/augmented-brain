@@ -109,6 +109,35 @@ func Find(sys System, pid int) (Host, bool) {
 	return Host{}, false
 }
 
+// maxAncestors bounds UnderClaude's walk: far more levels than any real chain of
+// shells, and an end to a loop the system might show.
+const maxAncestors = 64
+
+// UnderClaude says whether a claude process is among pid's ancestors: the program was
+// started, however deep, by a Claude Code session. False where processes are not read
+// (sys nil: Windows) or the chain cannot be followed. A process started apart (setsid
+// and a parent that exits, systemd-run, ssh to this machine) is not found: it is a
+// second sign beside CLAUDECODE, not a proof.
+func UnderClaude(sys System, pid int) bool {
+	if sys == nil {
+		return false
+	}
+	for range maxAncestors {
+		p, ok := sys.Proc(pid)
+		if !ok {
+			return false
+		}
+		if isClaude(p) {
+			return true
+		}
+		if p.PPID <= 1 || p.PPID == pid {
+			return false
+		}
+		pid = p.PPID
+	}
+	return false
+}
+
 // hostOf is the host of a claude process, not yet measured.
 func hostOf(sys System, claude Proc) Host {
 	if parent, ok := sys.Proc(claude.PPID); ok && isExtensionHost(parent) {

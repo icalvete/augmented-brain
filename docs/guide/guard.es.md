@@ -242,6 +242,9 @@ Hace cuatro cosas para que las listas sigan siendo tuyas:
   listas, y funciona con esa llave. `augmented-brain panel` tampoco escribe nunca la
   llave: escribe un enlace que sirve una vez, y lanzado por Claude no escribe ninguno, ni
   tampoco `augmented-brain panel remote`: te piden que los lances en una terminal tuya.
+  Saben que los lanza Claude por la variable `CLAUDECODE`, o por un proceso `claude`
+  entre los programas que los arrancaron; quitar, cambiar o vaciar esa variable
+  (`env -u CLAUDECODE`, `unset`, `env -i`) se deniega.
 - **Se da cuenta de un cambio que no vio.** El guardia guarda un sello de sus listas: se
   toma cuando empiezas una sesión y al guardar en el panel. Cuando Claude solo añade un
   perfil de producción o una máquina a listas que ya habías aceptado, el sello las sigue:

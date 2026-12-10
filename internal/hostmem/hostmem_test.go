@@ -146,3 +146,35 @@ func TestGB(t *testing.T) {
 		t.Errorf("es: %s", got)
 	}
 }
+
+// UnderClaude finds a claude among any of the ancestors, however deep, and nothing
+// where there is none (or no system to read).
+func TestUnderClaude(t *testing.T) {
+	f := tree()
+	// A deep chain under the terminal claude 500: ten shells, then the program.
+	prev := 500
+	for pid := 800; pid < 810; pid++ {
+		f.Procs[pid] = Proc{PID: pid, PPID: prev, Name: "bash"}
+		prev = pid
+	}
+	f.Procs[900] = Proc{PID: 900, PPID: prev, Name: "augmented-brai"}
+	for _, pid := range []int{300, 900, 500} {
+		if !UnderClaude(f, pid) {
+			t.Errorf("%d: no claude found", pid)
+		}
+	}
+	for _, pid := range []int{600, 400, 90, 999} {
+		if UnderClaude(f, pid) {
+			t.Errorf("%d: a claude found where there is none", pid)
+		}
+	}
+	if UnderClaude(nil, 300) {
+		t.Error("no system, yet a claude")
+	}
+	// A loop the system might show ends.
+	f.Procs[950] = Proc{PID: 950, PPID: 951, Name: "a"}
+	f.Procs[951] = Proc{PID: 951, PPID: 950, Name: "b"}
+	if UnderClaude(f, 950) {
+		t.Error("a loop found a claude")
+	}
+}

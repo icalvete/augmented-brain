@@ -12,6 +12,7 @@ import (
 	"syscall"
 
 	"github.com/icalvete/augmented-brain/internal/config"
+	"github.com/icalvete/augmented-brain/internal/hostmem"
 	"github.com/icalvete/augmented-brain/internal/i18n"
 	"github.com/icalvete/augmented-brain/internal/panel"
 	"github.com/icalvete/augmented-brain/internal/tailnet"
@@ -27,10 +28,19 @@ const tailscaleAdmin = "https://login.tailscale.com/admin/dns"
 // panelNoBrowser is panel's one flag, read by hand (panel takes stop and serve too).
 const panelNoBrowser = "no-browser"
 
+// underClaude says whether a Claude Code session started this program, however deep:
+// a claude process among its parents. Tests set it.
+var underClaude = func() bool { return hostmem.UnderClaude(hostmem.Local, os.Getpid()) }
+
+// runByAssistant says whether the assistant runs this command: CLAUDECODE is set, or a
+// claude process is among its parents (the variable alone can be removed: env -u).
+// Then the panel's address is never printed.
+func runByAssistant() bool { return os.Getenv("CLAUDECODE") != "" || underClaude() }
+
 // cmdPanel opens the panel: it starts the server in a detached process (or finds the
 // one running), prints its address, opens the browser, and returns at once.
 // AB_NO_BROWSER=1 or --no-browser only prints the address. Run by the assistant
-// (CLAUDECODE set), it never prints one: without a browser it says to run it in a
+// (runByAssistant), it never prints one: without a browser it says to run it in a
 // terminal of the user's own.
 func cmdPanel(args []string, out, errOut io.Writer) int {
 	c, ok := loadConfig(errOut)
@@ -106,7 +116,7 @@ func cmdPanel(args []string, out, errOut io.Writer) int {
 		}
 		return 0
 	}
-	byAssistant := os.Getenv("CLAUDECODE") != ""
+	byAssistant := runByAssistant()
 	if byAssistant && noBrowser {
 		// Run by the assistant with no browser to open: an address it printed would be
 		// one the assistant reads. None is made; the user runs it in a terminal of theirs.
@@ -205,7 +215,7 @@ func panelRemote(c *config.Config, out, errOut io.Writer) int {
 		fmt.Fprintln(errOut, explainTailnet(l, err))
 		return 1
 	}
-	if os.Getenv("CLAUDECODE") != "" {
+	if runByAssistant() {
 		// Run by the assistant: the address and its QR code would be printed where the
 		// assistant reads them. Nothing is published; the user runs it in a terminal.
 		fmt.Fprintln(out, i18n.T(l, "panel.remote.own.terminal"))

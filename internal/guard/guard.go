@@ -205,6 +205,9 @@ func (p Policy) command(line string) (Decision, bool) {
 	if p.panelAccess(line) {
 		return p.panelDeny(), false
 	}
+	if assistantEnv(line) {
+		return p.assistantEnvDeny(), false
+	}
 	if len(line) > maxCommand {
 		return Decision{Ask, i18n.T(p.Lang, "guard.toolong", len(line)>>10)}, false
 	}
