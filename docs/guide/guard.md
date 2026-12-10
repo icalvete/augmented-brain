@@ -236,7 +236,8 @@ four things so that the lists stay yours:
   started them; removing, changing or emptying that variable (`env -u CLAUDECODE`,
   `unset`, `env -i`) is denied.
 - **It notices a change it did not see.** The guard keeps a seal of its lists: taken
-  when you start a session and when you save in the panel. When Claude only adds a
+  when you start a session and when you save in the panel. A session a program starts
+  (`augmented-brain session start`, any `claude --bg`) does not take it. When Claude only adds a
   production profile or a machine to lists you had accepted, the seal follows: adding
   only makes the guard ask more. If the lists differ from the
   seal, something else changed them, and a commit, push or merge that the lists would

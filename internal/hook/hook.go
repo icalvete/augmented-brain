@@ -226,7 +226,7 @@ func startNote(c *config.Config, s *config.Space, i input, cfgDir, task string) 
 	note += askSafety(c, cfgDir)
 	note += rootNote(c)
 	note += oldServersNote(c, task == "")
-	note += guardSealNote(c, cfgDir, i.Source)
+	note += guardSealNote(c, cfgDir, i.Source, task != "" || Getenv("CLAUDE_JOB_DIR") != "")
 	note += unknownSettingsNote(c, cfgDir)
 	note += launcherNote(c)
 	resumeStops(c, cfgDir)
@@ -685,7 +685,10 @@ func unknownSettingsNote(c *config.Config, cfgDir string) string {
 // and then the user hears it directly, not through the assistant. A compaction, /clear,
 // a resume or a fork is not the user looking: the lists stay unsealed and the guard
 // keeps asking before a commit, push or merge until the user accepts them in the panel.
-func guardSealNote(c *config.Config, cfgDir, source string) string {
+// Nor is a session a program started (launched: `augmented-brain session start`, or
+// any `claude --bg`): it comes as startup too, and a session that changed the lists
+// and then started another would have them taken (measured on 10-dic).
+func guardSealNote(c *config.Config, cfgDir, source string, launched bool) string {
 	g, err := config.LoadGuard(cfgDir)
 	if err != nil {
 		return ""
@@ -702,7 +705,7 @@ func guardSealNote(c *config.Config, cfgDir, source string) string {
 		_ = state.WriteSeal(cfgDir, cur) // the first time: nothing to compare
 		return ""
 	}
-	if source != "" && source != "startup" {
+	if (source != "" && source != "startup") || launched {
 		return "\n" + i18n.T(c.Language, "hook.seal.kept") + " " + session.TellUserLine(c.Language) + ".\n"
 	}
 	if err := state.WriteSeal(cfgDir, cur); err != nil {

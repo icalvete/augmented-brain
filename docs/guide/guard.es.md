@@ -246,7 +246,8 @@ Hace cuatro cosas para que las listas sigan siendo tuyas:
   entre los programas que los arrancaron; quitar, cambiar o vaciar esa variable
   (`env -u CLAUDECODE`, `unset`, `env -i`) se deniega.
 - **Se da cuenta de un cambio que no vio.** El guardia guarda un sello de sus listas: se
-  toma cuando empiezas una sesión y al guardar en el panel. Cuando Claude solo añade un
+  toma cuando empiezas una sesión y al guardar en el panel. Una sesión que arranca un
+  programa (`augmented-brain session start`, cualquier `claude --bg`) no lo toma. Cuando Claude solo añade un
   perfil de producción o una máquina a listas que ya habías aceptado, el sello las sigue:
   añadir solo hace que el guardia pregunte más. Si las listas difieren del
   sello, algo más las cambió, y un commit, push o merge que las listas dejarían pasar
