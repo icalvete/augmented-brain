@@ -86,6 +86,7 @@ func (s *Server) routes() *http.ServeMux {
 	m.HandleFunc("POST /guard/model", s.write(s.localGuard(s.guardModel)))
 	m.HandleFunc("POST /guard/trust", s.write(s.localGuard(s.guardTrust)))
 	m.HandleFunc("POST /guard/reach", s.write(s.localGuard(s.guardReach)))
+	m.HandleFunc("POST /guard/device", s.write(s.localGuard(s.guardDeviceChange)))
 	m.HandleFunc("POST /telegram/install", s.write(s.localGuard(s.telegramInstall)))
 	m.HandleFunc("POST /telegram/app", s.write(s.localGuard(s.telegramApp)))
 	m.HandleFunc("POST /telegram/login", s.write(s.localGuard(s.telegramLogin)))

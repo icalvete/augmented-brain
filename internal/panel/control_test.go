@@ -28,7 +28,8 @@ func TestMain(m *testing.M) {
 	testenv.CleanGit()
 	realUnpublish = UnpublishLeftover
 	UnpublishLeftover = func(string) error { return nil } // never the real Tailscale
-	tgTimer = func(string) error { return nil }           // never the real systemd or launchd
+	realTailnet = func() deviceSource { return noTailnet{} }
+	tgTimer = func(string) error { return nil } // never the real systemd or launchd
 	tgUntimer = func() (bool, error) { return false, nil }
 	tgSaved = func() bool { return false } // never the real keychain
 	keychainState = func() keyring.Keychain { return keyring.KeychainOpen }

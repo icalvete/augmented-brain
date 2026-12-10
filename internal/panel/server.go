@@ -68,6 +68,9 @@ type Server struct {
 	// publish finds what the panel needs to answer through the network (tailnet.Status),
 	// for POST /remote; nil: this panel cannot go remote while running.
 	publish func() (*Remote, error)
+	// devices tells who sends a remote request and which devices the user has, for the
+	// Guard page (devices.go); nil: the real Tailscale.
+	devices deviceSource
 	pid     int
 	started time.Time
 	// host is the name of this computer, on every page: a panel opened through a

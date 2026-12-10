@@ -192,6 +192,12 @@ reach = "spaces"
   [Outside every space](spaces.md#outside-every-space). Change it on the panel's Guard
   page: written here by hand, it counts only once you accept it there, and until then
   augmented brain acts on the whole computer.
+- `remote_devices`: the devices of your Tailscale network (by their stable id, which a
+  rename does not change) whose remote panel may change and accept the guard's lists.
+  Empty, the default: only this computer's own panel may. For each request the panel
+  asks Tailscale which device sends it, on Linux only (elsewhere the remote panel only
+  shows the lists), and this computer never counts. Add a device on the Guard page. See
+  [Accepting from another device](guard.md#accepting-from-another-device).
 
 The panel's Guard page writes it. If the file is missing, nothing is untouchable. If it
 cannot be read, the guard does not know which repositories are untouchable, nor whether

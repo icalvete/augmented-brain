@@ -7,3 +7,11 @@
   abierta con `augmented-brain session start` (o cualquier `claude --bg`) tomaba las
   listas cambiadas fuera del panel como las que habías visto: una sesión que las cambiaba
   y después arrancaba otra las dejaba aceptadas. Ahora solo las toma una sesión que abres tú.
+- **Acepta las listas del guardia desde el móvil.** En la página Guardia puedes autorizar
+  dispositivos de tu red de Tailscale (`remote_devices` en `guard.toml`). Desde uno de
+  ellos, el panel remoto cambia y acepta las listas, como el panel de este ordenador: en
+  Linux, en cada petición comprueba que la conexión es de Tailscale, qué dispositivo la
+  mandó y que no es este ordenador. En otros sistemas, y desde cualquier otro
+  dispositivo, la página solo enseña, como antes.
+- **Aceptar las listas te pide marcar que has visto qué ha cambiado.** La página Guardia
+  enseña lo que se ha añadido y quitado, y el botón necesita la casilla marcada.

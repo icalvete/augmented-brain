@@ -76,7 +76,9 @@ dispositivo la página solo enseña:
 - volver a una copia de tus notas;
 - volver a una configuración anterior, en la página Versiones;
 - cambiar cualquier cosa de la página Guardia: sus listas, el modelo de tus sesiones y
-  lo que el asistente guarda solo.
+  lo que el asistente guarda solo. La excepción: un dispositivo que hayas autorizado
+  allí, en un ordenador con Linux, puede cambiarlas y aceptarlas. Mira
+  [Aceptar desde otro dispositivo](guard.md#aceptar-desde-otro-dispositivo).
 
 ## Siempre es temporal
 

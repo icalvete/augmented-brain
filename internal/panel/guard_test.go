@@ -125,7 +125,7 @@ func TestGuardPageSaysOutsideChangesAndAccepts(t *testing.T) {
 	if readSeal(t, cfg) != before {
 		t.Error("a save sealed lists that something else had changed")
 	}
-	if w := s.post(t, "/guard/accept", url.Values{"s": {"work"}}); w.Code != http.StatusSeeOther {
+	if w := s.post(t, "/guard/accept", url.Values{"s": {"work"}, "confirm": {"yes"}}); w.Code != http.StatusSeeOther {
 		t.Fatalf("accept: %d", w.Code)
 	}
 	if body := s.get(t, "/guard?s=work").Body.String(); strings.Contains(body, "not the ones you last saw") {

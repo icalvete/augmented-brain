@@ -13,6 +13,7 @@ import (
 	"github.com/icalvete/augmented-brain/internal/confighistory"
 	"github.com/icalvete/augmented-brain/internal/paths"
 	"github.com/icalvete/augmented-brain/internal/state"
+	"github.com/icalvete/augmented-brain/internal/tailnet"
 )
 
 // The Guard page shows every list the guard answers to and changes them, in the panel
@@ -58,14 +59,36 @@ type guardData struct {
 	Language    string
 	Reach       string   // where augmented brain acts: machine or spaces
 	SpaceDirs   []string // the folders of the spaces, with ~
-	Remote      bool     // through the network: the page only shows
+	Device      string   // through the network: the device the page was opened from
+	DeviceWhy   string   // why that device may not change the guard ("" when it may)
+	Self        string   // this computer's name in the Tailscale network
+	Devices     []guardDevice
+	Remote      bool // through the network: the page only shows
 }
 
 func (s *Server) guardPage(v *view, r *http.Request) (string, page, error) {
-	d := guardData{Language: v.lang, Remote: s.viaRemote(r)}
+	d := guardData{Language: v.lang}
+	dev, why := s.guardFrom(v, r)
+	d.Remote = why != "" // through the network, from a device that may not change the guard
+	if s.viaRemote(r) {
+		d.Device = dev.Name
+		if why != "" {
+			d.DeviceWhy = deviceWhy(v, dev, why)
+		}
+	}
 	g, err := config.LoadGuard(v.c.Dir)
 	if err != nil {
 		d.Problem = err.Error()
+	}
+	owner := ""
+	if rem := s.remote.Load(); rem != nil {
+		owner = rem.Owner
+	} else if st, err := s.tailnet().Status(); err == nil {
+		owner = st.Owner
+	}
+	if owner != "" || len(g.RemoteDevices) > 0 {
+		self, devs := s.guardDevices(owner, g.RemoteDevices)
+		d.Self, d.Devices = self.Name, devs
 	}
 	for _, x := range g.UntouchableRepos {
 		d.Untouchable = append(d.Untouchable, repoOf(x, ""))
@@ -164,7 +187,7 @@ type listChange struct {
 var guardListKeys = []struct{ key, title string }{
 	{"untouchable", "guard.untouchable"}, {"allowed", "guard.allowed"}, {"ask", "guard.ask"},
 	{"root", "guard.root"}, {"profiles", "guard.profiles"}, {"hosts", "guard.hosts"},
-	{"reach", "guard.reach"},
+	{"reach", "guard.reach"}, {"devices", "guard.devices"},
 }
 
 // reachOf is where guard.toml says augmented brain acts, the default written out.
@@ -180,7 +203,7 @@ func guardListsOf(c *config.Config, g config.Guard) map[string][]string {
 	allowed, ask := c.GitLists()
 	profiles, hosts := c.GuardLists()
 	return map[string][]string{"untouchable": g.UntouchableRepos, "allowed": allowed, "ask": ask,
-		"root": c.RootAsk, "profiles": profiles, "hosts": hosts, "reach": {reachOf(g)}}
+		"root": c.RootAsk, "profiles": profiles, "hosts": hosts, "reach": {reachOf(g)}, "devices": g.RemoteDevices}
 }
 
 // listChanges compares the sealed lists with the current ones, list by list.
@@ -320,16 +343,27 @@ func without(list []string, x string) ([]string, bool) {
 	return slices.Delete(slices.Clone(list), i, i+1), true
 }
 
-// localGuard refuses a change of the Guard page that comes through the network: the
-// lists decide what the assistant may do on this computer, so they change only from its
-// own panel, as going back to a version does (versionsRestore).
+// localGuard refuses a change of the Guard page that comes through the network from
+// anywhere but a device the user authorized (guardFrom): the lists decide what the
+// assistant may do on this computer.
 func (s *Server) localGuard(h func(*view, *http.Request) (string, error)) func(*view, *http.Request) (string, error) {
 	return func(v *view, r *http.Request) (string, error) {
-		if s.viaRemote(r) {
-			return "", errors.New(v.t("guard.localonly"))
+		if dev, why := s.guardFrom(v, r); why != "" {
+			return "", errors.New(v.t("guard.localonly") + " " + deviceWhy(v, dev, why))
 		}
 		return h(v, r)
 	}
+}
+
+// deviceWhy is the reason a device may not change the guard, in the user's words.
+func deviceWhy(v *view, dev tailnet.Device, why string) string {
+	switch why {
+	case "guard.device.notlisted":
+		return v.t(why, dev.Name, dev.ID)
+	case "guard.device.self":
+		return v.t(why, dev.Name)
+	}
+	return v.t(why)
 }
 
 // guardList adds to or removes from one list. Removing an untouchable repository asks
@@ -477,6 +511,9 @@ func (s *Server) guardRootAsk(v *view, r *http.Request) (string, error) {
 
 // guardAccept takes the lists as they are as the ones the user has seen.
 func (s *Server) guardAccept(v *view, r *http.Request) (string, error) {
+	if field(r, "confirm") != "yes" {
+		return "", errors.New(v.t("guard.err.acceptconfirm"))
+	}
 	g, err := config.LoadGuard(v.c.Dir)
 	if err != nil {
 		return "", err

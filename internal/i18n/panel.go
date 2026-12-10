@@ -685,12 +685,72 @@ var panelMessages = map[string]msg{
 		es: "cambiado en el panel, lo que el asistente guarda solo: ahora te pregunta antes de guardar una regla, tu perfil o las listas del guardia.",
 	},
 	"panel.guard.remote": {
-		en: "You are on the panel from another device: here you can see the guard's lists; changing or accepting them, the model and what the assistant saves on its own is only from this computer's panel.",
-		es: "Estás en el panel desde otro dispositivo: aquí puedes ver las listas del guardia; cambiarlas o aceptarlas, el modelo y lo que el asistente guarda por su cuenta solo se puede desde el panel de este ordenador.",
+		en: "You are on the panel from another device: here you can see the guard's lists. Changing or accepting them, the model and what the assistant saves on its own is for this computer's panel, or for a device you authorize below.",
+		es: "Estás en el panel desde otro dispositivo: aquí puedes ver las listas del guardia. Cambiarlas o aceptarlas, el modelo y lo que el asistente guarda por su cuenta se hace en el panel de este ordenador, o desde un dispositivo que autorices más abajo.",
 	},
 	"panel.guard.localonly": {
-		en: "Changing the guard is only from this computer's panel.",
-		es: "Cambiar el guardia solo se puede desde el panel de este ordenador.",
+		en: "Changing the guard is only from this computer's panel or a device you authorized.",
+		es: "Cambiar el guardia solo se puede desde el panel de este ordenador o desde un dispositivo que hayas autorizado.",
+	},
+	"panel.guard.device.trusted": {
+		en: "You are on the panel from %s, a device you authorized: you can change and accept the guard's lists from here.",
+		es: "Estás en el panel desde %s, un dispositivo que autorizaste: desde aquí puedes cambiar y aceptar las listas del guardia.",
+	},
+	"panel.guard.device.notlisted": {
+		en: "This device (%s, id %s) is not among the ones you authorized.",
+		es: "Este dispositivo (%s, id %s) no está entre los que autorizaste.",
+	},
+	"panel.guard.device.self": {
+		en: "This request comes from this same computer (%s), where the assistant runs: it never counts as another device.",
+		es: "Esta petición sale de este mismo ordenador (%s), donde trabaja el asistente: nunca cuenta como otro dispositivo.",
+	},
+	"panel.guard.device.system": {
+		en: "On this system the panel cannot check which device a request comes from (it can on Linux).",
+		es: "En este sistema el panel no puede comprobar de qué dispositivo llega una petición (en Linux sí).",
+	},
+	"panel.guard.device.unknown": {
+		en: "The panel could not check which device this request comes from.",
+		es: "El panel no ha podido comprobar de qué dispositivo llega esta petición.",
+	},
+	"panel.guard.device.notailnet": {
+		en: "Tailscale did not say which devices you have: is it connected?",
+		es: "Tailscale no ha dicho qué dispositivos tienes: ¿está conectado?",
+	},
+	"panel.guard.devices": {
+		en: "Devices that can change the guard",
+		es: "Dispositivos que pueden cambiar el guardia",
+	},
+	"panel.guard.devices.hint": {
+		en: "From the remote panel (augmented-brain panel remote), these devices of yours can change and accept the guard's lists, as this computer's own panel can. For each request the panel asks Tailscale which device sends it; this computer never counts. Authorize only devices the assistant cannot reach, such as your phone.",
+		es: "Desde el panel remoto (augmented-brain panel remote), estos dispositivos tuyos pueden cambiar y aceptar las listas del guardia, como el panel de este ordenador. En cada petición, el panel le pregunta a Tailscale qué dispositivo la manda; este ordenador nunca cuenta. Autoriza solo dispositivos a los que el asistente no llega, como tu móvil.",
+	},
+	"panel.guard.devices.none": {
+		en: "None: the guard changes only from this computer's panel.",
+		es: "Ninguno: el guardia solo cambia desde el panel de este ordenador.",
+	},
+	"panel.guard.devices.missing": {
+		en: "no longer in your network",
+		es: "ya no está en tu red",
+	},
+	"panel.guard.devices.add": {
+		en: "Authorize a device",
+		es: "Autorizar un dispositivo",
+	},
+	"panel.guard.devices.which": {
+		en: "Device",
+		es: "Dispositivo",
+	},
+	"panel.guard.devices.warn": {
+		en: "Not a computer the assistant can open a session on, or reach by ssh: from there it could change the guard as you.",
+		es: "Que no sea un ordenador en el que el asistente pueda abrir una sesión o al que llegue por ssh: desde ahí podría cambiar el guardia como si fueras tú.",
+	},
+	"panel.guard.accept.confirm": {
+		en: "I have seen what was added and taken away, and I made these changes or asked for them.",
+		es: "He visto lo que se ha añadido y quitado, y estos cambios los hice yo o los pedí.",
+	},
+	"panel.guard.err.acceptconfirm": {
+		en: "To accept the lists, tick the box that says you have seen what changed.",
+		es: "Para aceptar las listas, marca la casilla que dice que has visto qué ha cambiado.",
 	},
 	"panel.guard.model.unset": {
 		en: "None: no check.",

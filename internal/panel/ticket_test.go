@@ -173,7 +173,7 @@ func TestGuardChangeLeavesNotice(t *testing.T) {
 	if err := config.SetTopList(cfg, "untouchable_hosts", []string{"db01", "sneaky"}); err != nil {
 		t.Fatal(err)
 	}
-	redirected(s.post(t, "/guard/accept", url.Values{"s": {"work"}}), "accept")
+	redirected(s.post(t, "/guard/accept", url.Values{"s": {"work"}, "confirm": {"yes"}}), "accept")
 	if n := state.TakeGuardNotice(cfg); !strings.Contains(n, "accepted in the panel") {
 		t.Errorf("notice after accepting: %q", n)
 	}

@@ -76,7 +76,9 @@ shows:
 - go back to a copy of your notes;
 - go back to an earlier configuration, on the Versions page;
 - change anything on the Guard page: its lists, the model of your sessions and what the
-  assistant saves on its own.
+  assistant saves on its own. The exception: a device you authorized there, on a Linux
+  computer, can change and accept them. See
+  [Accepting from another device](guard.md#accepting-from-another-device).
 
 ## It is always temporary
 
