@@ -323,8 +323,20 @@ var doctorMessages = map[string]msg{
 		es: "guardia: sus listas (repositorios, excepciones de root, perfiles, hosts) no son las que se guardaron la última vez que empezaste una sesión o usaste el panel; algo las cambió. Hasta que las aceptes, un push o merge que las listas permiten pregunta antes",
 	},
 	"doctor.guardchanged.fix": {
-		en: "look at the Guard page of the panel and press accept, or start a new session",
-		es: "mira la página Guardia del panel y pulsa aceptar, o empieza una sesión nueva",
+		en: "look at the Guard page of this computer's panel and accept them (with no screen: `augmented-brain panel --no-browser` says how to reach it through SSH, and there you can authorize your phone for next time), or open a new session yourself in a terminal",
+		es: "mira la página Guardia del panel de este ordenador y acéptalas (sin pantalla: `augmented-brain panel --no-browser` dice cómo llegar a él por SSH, y allí puedes autorizar tu móvil para la próxima vez), o abre tú una sesión nueva en un terminal",
+	},
+	"doctor.guardchanged.fix.devices": {
+		en: "on a device you authorized, open the remote panel (`augmented-brain panel remote`), look at the Guard page and accept them; or do it on this computer's panel",
+		es: "en un dispositivo que autorizaste, abre el panel remoto (`augmented-brain panel remote`), mira la página Guardia y acéptalas; o hazlo en el panel de este ordenador",
+	},
+	"doctor.panelremote.nolock": {
+		en: "remote panel: %d device(s) may change the guard from it, and Tailnet Lock is off in your Tailscale network: Tailscale's own servers could add a device to it",
+		es: "panel remoto: %d dispositivo(s) pueden cambiar el guardia desde él, y Tailnet Lock está apagado en tu red de Tailscale: los propios servidores de Tailscale podrían añadirle un dispositivo",
+	},
+	"doctor.panelremote.nolock.fix": {
+		en: "turn on Tailnet Lock (https://tailscale.com/kb/1226/tailnet-lock), or take the devices away on the Guard page",
+		es: "activa Tailnet Lock (https://tailscale.com/kb/1226/tailnet-lock), o quita los dispositivos en la página Guardia",
 	},
 	"doctor.sealunread": {
 		en: "guard: the record of the lists you last saw cannot be read (%v), so the guard cannot tell whether something changed them. Until it can, a push or merge that the lists allow asks first",

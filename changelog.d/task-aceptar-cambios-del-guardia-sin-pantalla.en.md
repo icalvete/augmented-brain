@@ -15,3 +15,5 @@
   only shows, as before.
 - **Accepting the lists asks you to tick that you saw what changed.** The Guard page
   shows what was added and taken away, and the button needs the box ticked.
+- **`doctor` says how to accept the guard's lists on a computer with no screen,** and
+  recommends Tailnet Lock when devices may change the guard from the remote panel.

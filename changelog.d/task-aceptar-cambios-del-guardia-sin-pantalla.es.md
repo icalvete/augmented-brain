@@ -15,3 +15,6 @@
   dispositivo, la página solo enseña, como antes.
 - **Aceptar las listas te pide marcar que has visto qué ha cambiado.** La página Guardia
   enseña lo que se ha añadido y quitado, y el botón necesita la casilla marcada.
+- **`doctor` dice cómo aceptar las listas del guardia en un ordenador sin pantalla,** y
+  recomienda Tailnet Lock cuando hay dispositivos que pueden cambiar el guardia desde el
+  panel remoto.
