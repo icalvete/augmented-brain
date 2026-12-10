@@ -74,6 +74,46 @@ func TestSessionStartCompactKeepsAsking(t *testing.T) {
 	}
 }
 
+// A session a program started comes as startup too, but it is not the user looking:
+// any claude --bg (CLAUDE_JOB_DIR; `augmented-brain session start` is one) leaves the
+// lists unsealed, and the push keeps asking.
+func TestSessionStartLaunchedKeepsAsking(t *testing.T) {
+	for _, env := range []map[string]string{
+		{"CLAUDE_JOB_DIR": "/home/u/.claude/jobs/ab12cd34"},
+	} {
+		cfgDir, work, decide := sealCase(t)
+		Getenv = func(k string) string { return env[k] }
+		o := startSession(t, cfgDir, work, "startup")
+		ctx := o["hookSpecificOutput"].(map[string]any)["additionalContext"].(string)
+		if !strings.Contains(ctx, "Guard page") && !strings.Contains(ctx, "página Guardia") {
+			t.Errorf("%v: no note about the lists", env)
+		}
+		if msg, _ := o["systemMessage"].(string); strings.Contains(msg, "augmented brain") {
+			t.Errorf("%v: told the user the lists were taken: %q", env, msg)
+		}
+		Getenv = func(string) string { return "" }
+		if got := decide(); got != "ask" {
+			t.Errorf("%v: after a launched session the push: %q", env, got)
+		}
+	}
+}
+
+// The task a session was launched for counts as launched on its own, whatever the
+// environment says.
+func TestGuardSealNoteLaunched(t *testing.T) {
+	cfgDir, _, decide := sealCase(t)
+	c, err := config.Load(cfgDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if note := guardSealNote(c, cfgDir, "startup", true); !strings.Contains(note, "Guard page") && !strings.Contains(note, "página Guardia") {
+		t.Errorf("launched: %q", note)
+	}
+	if got := decide(); got != "ask" {
+		t.Errorf("after a launched start the push: %q", got)
+	}
+}
+
 // A seal that cannot be read is not "no seal": the push asks (G-07).
 func TestSealUnreadableAsks(t *testing.T) {
 	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
