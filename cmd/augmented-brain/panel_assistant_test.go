@@ -64,3 +64,23 @@ func TestPanelRemoteByAssistantPrintsNoAddress(t *testing.T) {
 		t.Error("a panel was started")
 	}
 }
+
+// Started by a Claude session with CLAUDECODE removed (env -u CLAUDECODE), `panel`
+// still knows: a claude process among its parents. It prints no address.
+func TestPanelUnderClaudePrintsNoAddress(t *testing.T) {
+	_, cfg := home(t)
+	t.Setenv("CLAUDECODE", "")
+	old := underClaude
+	underClaude = func() bool { return true }
+	t.Cleanup(func() { underClaude = old })
+	var out, errOut bytes.Buffer
+	if code := run([]string{"panel", "--no-browser"}, nil, &out, &errOut); code != 0 {
+		t.Fatalf("%d %q", code, errOut.String())
+	}
+	if anyTicket.MatchString(out.String()+errOut.String()) || strings.Contains(out.String(), "127.0.0.1") {
+		t.Errorf("printed an address: %q", out.String())
+	}
+	if _, err := os.Stat(filepath.Join(cfg, "panel.json")); err == nil {
+		t.Error("a panel was started")
+	}
+}

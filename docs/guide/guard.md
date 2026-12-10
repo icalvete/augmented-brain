@@ -231,7 +231,10 @@ four things so that the lists stay yours:
   calling a panel page from a command, are denied, however the address is written: the panel's Guard page is how you change the lists, and it works
   with that key. `augmented-brain panel` never prints the key either: it prints a link
   that works once, and run by Claude it prints none, nor does `augmented-brain panel
-  remote`: they ask you to run them in a terminal of your own.
+  remote`: they ask you to run them in a terminal of your own. They know Claude runs
+  them by the `CLAUDECODE` variable, or by a `claude` process among the programs that
+  started them; removing, changing or emptying that variable (`env -u CLAUDECODE`,
+  `unset`, `env -i`) is denied.
 - **It notices a change it did not see.** The guard keeps a seal of its lists: taken
   when you start a session and when you save in the panel. When Claude only adds a
   production profile or a machine to lists you had accepted, the seal follows: adding
