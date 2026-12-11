@@ -2,10 +2,14 @@
 
 ## Unreleased
 
-## 1.5.2
+## 1.5.3
 
 Released 2026-12-11.
 
+- **Security fixes from Go 1.26.12 and golang.org/x/net 0.64.0.** Five known issues in
+  `net/http`, `mime/multipart` and `x/net` (GO-2026-7037, 7039, 7049, 7051 and 7052) that
+  the program could reach, mostly too much CPU on crafted input. The programs are now
+  built with the versions that fix them.
 - **Claude can no longer get the panel's address by removing a variable.** `augmented-brain
   panel` and `panel remote` hid the address from Claude only through the `CLAUDECODE`
   variable, and `env -u CLAUDECODE` printed it. The guard now denies removing, changing or
