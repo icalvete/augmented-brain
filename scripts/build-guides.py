@@ -475,6 +475,8 @@ def head(lang, name, title, desc, ogdesc, alternates):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../site.css">
+<!-- Visit counts (GoatCounter): no cookies, nothing personal kept. -->
+<script data-goatcounter="https://icalvete.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">{u["skip"]}</a>
