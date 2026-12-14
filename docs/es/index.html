@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>augmented brain · memoria para tu asistente de IA</title>
-<meta name="description" content="Tu asistente de IA lo olvida todo al cerrar la sesión. augmented brain le da a Claude Code una memoria, un método y un guardia: tareas y decisiones que recuerda, guardadas como ficheros normales en tu máquina.">
+<meta name="description" content="Tu asistente de IA lo olvida todo al cerrar la sesión. augmented brain le da a Claude Code una memoria, un método y un guardia: se acuerda de tus tareas y decisiones, y las guarda en ficheros normales en tu ordenador.">
 <link rel="canonical" href="https://icalvete.github.io/augmented-brain/es/">
 <link rel="alternate" hreflang="en" href="https://icalvete.github.io/augmented-brain/">
 <link rel="alternate" hreflang="es" href="https://icalvete.github.io/augmented-brain/es/">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="augmented brain">
 <meta property="og:title" content="augmented brain · memoria para tu asistente de IA">
-<meta property="og:description" content="Claude Code, con memoria de tu trabajo: sigue donde lo dejaste, trabaja con método y pregunta antes de tocar lo delicado. Libre, gratis, con ficheros tuyos y copia en tu git.">
+<meta property="og:description" content="Claude Code que se acuerda de tu trabajo: sigue donde lo dejaste, trabaja con método y te pregunta antes de tocar lo delicado. Libre y gratis, con tus notas en ficheros tuyos y copia en tu git.">
 <meta property="og:url" content="https://icalvete.github.io/augmented-brain/es/">
 <meta property="og:locale" content="es_ES">
 <meta property="og:locale:alternate" content="en_US">
@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="Logo de augmented brain: un cerebro verde con el nombre encima">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="augmented brain · memoria para tu asistente de IA">
-<meta name="twitter:description" content="Claude Code, con memoria de tu trabajo: sigue donde lo dejaste, trabaja con método y pregunta antes de tocar lo delicado. Libre, gratis, con ficheros tuyos y copia en tu git.">
+<meta name="twitter:description" content="Claude Code que se acuerda de tu trabajo: sigue donde lo dejaste, trabaja con método y te pregunta antes de tocar lo delicado. Libre y gratis, con tus notas en ficheros tuyos y copia en tu git.">
 <meta name="twitter:image" content="https://icalvete.github.io/augmented-brain/img/og-image.png">
 <script type="application/ld+json">
 {
@@ -33,7 +33,7 @@
  "name": "augmented brain",
  "url": "https://icalvete.github.io/augmented-brain/es/",
  "inLanguage": "es",
- "description": "Tu asistente de IA lo olvida todo al cerrar la sesión. augmented brain le da a Claude Code una memoria, un método y un guardia: tareas y decisiones que recuerda, guardadas como ficheros normales en tu máquina.",
+ "description": "Tu asistente de IA lo olvida todo al cerrar la sesión. augmented brain le da a Claude Code una memoria, un método y un guardia: se acuerda de tus tareas y decisiones, y las guarda en ficheros normales en tu ordenador.",
  "applicationCategory": "DeveloperApplication",
  "operatingSystem": "Linux, macOS, Windows",
  "license": "https://opensource.org/licenses/MIT",
@@ -59,7 +59,7 @@
    "name": "¿Es gratis?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "augmented brain, sí: es software libre, con licencia MIT, sin cuenta y sin suscripción. Pero trabaja con Claude Code, que necesita una cuenta de Claude de pago (Pro o superior)."
+    "text": "augmented brain, sí: es software libre, con licencia MIT, sin cuenta y sin suscripción. Pero funciona sobre Claude Code, que necesita una cuenta de Claude de pago (Pro o superior)."
    }
   },
   {
@@ -75,7 +75,7 @@
    "name": "¿Con qué asistentes funciona?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Hoy, con Claude Code: en la aplicación de escritorio de Claude o en una terminal. Las herramientas de tus notas funcionan como servidor MCP, que otros asistentes también hablan. Pero leer tus notas al empezar la sesión y el guardia dependen de los hooks de Claude Code, así que aún no hay otro asistente soportado."
+    "text": "Hoy, con Claude Code: en la aplicación de escritorio de Claude o en una terminal. Las herramientas de tus notas funcionan como servidor MCP, un estándar que también entienden otros asistentes. Pero leer tus notas al empezar la sesión y el guardia dependen de los hooks de Claude Code, así que de momento no funciona con ningún otro."
    }
   },
   {
@@ -83,15 +83,15 @@
    "name": "¿Funciona en Windows?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Sí: Windows 10 y 11, con un comando de PowerShell. Claude ejecuta sus comandos en Git Bash, que deja instalado el instalador, así que el guardia también funciona allí."
+    "text": "Sí: Windows 10 y 11, con un comando de PowerShell. Claude ejecuta sus comandos en Git Bash, que el instalador deja listo, así que el guardia también funciona allí."
    }
   },
   {
    "@type": "Question",
-   "name": "¿Qué pasa cuando se me acaba el uso de Claude?",
+   "name": "¿Qué pasa cuando llego al límite de uso de Claude?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Las sesiones de tus tareas esperan y siguen solas. En Linux, con el acceso remoto instalado, augmented brain lee a qué hora vuelve el límite y despierta entonces cada sesión, con toda su conversación. Te avisa cuando empieza la espera y cuando han vuelto."
+    "text": "Las sesiones de tus tareas esperan y siguen solas. En Linux, con el acceso remoto instalado, augmented brain mira a qué hora se renueva el límite y despierta entonces cada sesión, con toda su conversación. Te avisa cuando empieza la espera y cuando vuelven."
    }
   },
   {
@@ -135,8 +135,8 @@
     <div>
       <img class="hero-logo" src="../img/logo.svg" alt="augmented brain" width="220" height="181">
       <p class="kicker">Para Claude Code · Linux, macOS y Windows · libre y gratis</p>
-      <h1>Claude Code, con memoria de tu trabajo.</h1>
-      <p class="lead">augmented brain guarda tus tareas, decisiones y reglas en ficheros normales de tu ordenador. Cada sesión empieza donde acabó la anterior, trabaja con método y te pregunta antes de tocar lo delicado.</p>
+      <h1>Claude Code que se acuerda de tu trabajo.</h1>
+      <p class="lead">augmented brain guarda tus tareas, tus decisiones y tus reglas en ficheros normales, en tu ordenador. Cada sesión sigue donde lo dejaste, trabaja con método y te pregunta antes de tocar lo delicado.</p>
       <div class="actions">
         <a class="btn" href="#start">Instalar</a>
         <a class="link" href="#how">Ver cómo funciona</a>
@@ -202,7 +202,7 @@
         <button type="button" data-goto="wed">Miércoles</button>
         <button type="button" class="play" data-pause="Pausa" data-play="Seguir" data-again="Ver otra vez">Pausa</button>
       </div>
-      <p class="demo-caption">Un ejemplo recreado, con tareas inventadas. Aprobar tú cada regla se elige en la página Guardia del panel. Contigo, las tareas son las tuyas.</p>
+      <p class="demo-caption">Es una recreación, con tareas inventadas. Que cada regla la apruebes tú se elige en la página Guardia del panel. Las tareas de verdad serán las tuyas.</p>
     </div>
   </div>
 
@@ -214,16 +214,16 @@
       </div>
       <div class="versus">
         <div class="side without">
-          <p class="label">Sin</p>
+          <p class="label">Sin augmented brain</p>
           <div class="bubble you">Sigamos con lo del pasaporte.</div>
           <div class="bubble ai">¡Claro! ¿Qué pasaporte? ¿Adónde viajas?</div>
-          <p class="after">Quince minutos explicándolo todo otra vez.</p>
+          <p class="after">Otros quince minutos explicándolo todo.</p>
         </div>
         <div class="side with">
           <p class="label">Con augmented brain</p>
           <div class="bubble you">Sigamos con lo del pasaporte.</div>
           <div class="bubble ai">Está aparcada. Hecha cuando tengas el pasaporte nuevo en la mano, antes del viaje de junio. Siguiente paso: la lista de papeles. ¿Vamos?</div>
-          <p class="after">Vuelves al trabajo sin más.</p>
+          <p class="after">Sigues trabajando donde lo dejaste.</p>
         </div>
       </div>
     </div>
@@ -233,13 +233,13 @@
     <div class="wrap">
       <div class="head">
         <h2>Una memoria, un método y un guardia</h2>
-        <p>Tres cosas que le faltaban a tu asistente. Le hablas como siempre; esto es lo que cambia.</p>
+        <p>Las tres cosas que le faltaban a tu asistente. Tú le hablas como siempre; lo que cambia es esto.</p>
       </div>
       <div class="pillar">
         <div>
           <h3><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18M10 8h5M10 12h5"/></svg></span>Una memoria</h3>
-          <p>Cada tarea, decisión y lección es un fichero Markdown en tu ordenador. Cada sesión los lee primero, así que empieza donde acabó la anterior.</p>
-          <p>Ábrelos con cualquier editor. Sin cuenta y sin nube: si dejas augmented brain, tus notas se quedan. <a href="../guide/notes.es.html">Tus notas</a>.</p>
+          <p>Cada tarea, cada decisión y cada lección es un fichero Markdown en tu ordenador. Cada sesión empieza leyéndolos, y por eso sigue donde se quedó la anterior.</p>
+          <p>Los abres con cualquier editor. Sin cuenta y sin ataduras: si un día dejas augmented brain, tus notas siguen ahí. <a href="../guide/notes.es.html">Tus notas</a>.</p>
         </div>
         <pre class="file" aria-label="Ejemplo de fichero de una tarea"><span class="fname">tasks/task-renovar-el-pasaporte.md</span><span class="fm">---
 title: Renovar el pasaporte
@@ -258,31 +258,31 @@ en la mano, antes del viaje de junio.
       <div class="pillar">
         <div>
           <h3><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7 5M3.5 12l1.5 1.5L7 11M3.5 18l1.5 1.5L7 17"/></svg></span>Un método</h3>
-          <p>Cada tarea pasa por las mismas seis fases, como la lista de un piloto. Tú apruebas la definición, el plan y el resultado; dentro de cada fase, el asistente trabaja y lleva un diario.</p>
-          <p>«Apárcala» guarda dónde estás y el siguiente paso, como un marcapáginas. <a href="../guide/tasks.es.html">Tareas</a>.</p>
+          <p>Todas las tareas pasan por las mismas seis fases, como la lista de comprobación de un piloto. Tú apruebas la definición, el plan y el resultado; dentro de cada fase, el asistente trabaja por su cuenta y lo apunta todo en un diario.</p>
+          <p>«Apárcala» apunta por dónde ibas y qué toca después, como un marcapáginas. <a href="../guide/tasks.es.html">Tareas</a>.</p>
         </div>
         <ol class="life">
-          <li><b>Definir</b><span>Qué queremos, y cómo sabremos que funcionó.</span></li>
+          <li><b>Definir</b><span>Qué queremos y cómo sabremos que ha salido bien.</span></li>
           <li><b>Analizar</b><span>Cómo están las cosas. Comprobado, no supuesto.</span></li>
-          <li><b>Planear</b><span>Pasos en orden, cada uno reversible.</span></li>
-          <li><b>Hacer</b><span>El trabajo, con un diario con fechas.</span></li>
-          <li><b>Validar</b><span>Probar que funciona, de verdad.</span></li>
+          <li><b>Planificar</b><span>Pasos en orden, cada uno reversible.</span></li>
+          <li><b>Hacer</b><span>El trabajo, con un diario fechado.</span></li>
+          <li><b>Validar</b><span>Comprobar que funciona de verdad.</span></li>
           <li><b>Cerrar</b><span>Se guarda, nunca se borra.</span></li>
         </ol>
       </div>
       <div class="pillar">
         <div>
           <h3><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>Un guardia</h3>
-          <p>Antes de cada comando que ejecuta Claude, el guardia mira tus reglas. Unas pocas cosas se paran, otras pocas te preguntan, y todo lo demás va como siempre. También cuando el comando va escondido dentro de otro, o por ssh.</p>
+          <p>Antes de cada comando que ejecuta Claude, el guardia consulta tus reglas. Unas pocas cosas las para, otras te las pregunta y todo lo demás sigue como siempre. También si el comando va escondido dentro de otro o viaja por ssh.</p>
           <p>Tú decides qué es producción y qué no se toca. <a href="../guide/guard.es.html">El guardia</a>.</p>
         </div>
         <div class="term" role="img" aria-label="Ejemplos de comandos que el guardia para o pregunta">
-          <div class="line"><code>git commit -m "…" &amp;&amp; git push</code><span class="tag stop">parado</span><span class="why">commits y push son tuyos, salvo en los repositorios que permitas</span></div>
+          <div class="line"><code>git commit -m "…" &amp;&amp; git push</code><span class="tag stop">parado</span><span class="why">los commits y los push los haces tú, salvo en los repositorios que permitas</span></div>
           <div class="line"><code>sudo apt remove nginx</code><span class="tag stop">parado</span><span class="why">nunca como root, salvo que lo permitas en una máquina hasta una fecha</span></div>
           <div class="line"><code>export API_KEY=sk-…</code><span class="tag stop">parado</span><span class="why">ningún secreto en comandos ni ficheros</span></div>
-          <div class="line"><code>aws --profile prod s3 rm …</code><span class="tag ask">te pregunta</span><span class="why">producción la apruebas tú</span></div>
+          <div class="line"><code>aws --profile prod s3 rm …</code><span class="tag ask">te pregunta</span><span class="why">en producción decides tú</span></div>
           <div class="line"><code>ssh db01 "systemctl restart …"</code><span class="tag ask">te pregunta</span><span class="why">una máquina que dijiste que no se toca</span></div>
-          <div class="line"><code>aws --profile dev s3 ls</code><span class="tag go">adelante</span><span class="why">todo lo demás va como siempre</span></div>
+          <div class="line"><code>aws --profile dev s3 ls</code><span class="tag go">adelante</span><span class="why">todo lo demás sigue como siempre</span></div>
         </div>
       </div>
     </div>
@@ -292,7 +292,7 @@ en la mano, antes del viaje de junio.
     <div class="wrap">
       <div class="head">
         <h2>Todo de un vistazo</h2>
-        <p>El panel es una página en tu navegador: los avisos de la semana y lo que te espera, en todos tus espacios a la vez. Busca, filtra y cambia una nota sin pedírselo a Claude. Ábrelo con <code>/brain:panel</code> en Claude.</p>
+        <p>El panel es una página en tu navegador: los avisos de la semana y lo que depende de ti, de todos tus espacios a la vez. Busca, filtra y cambia una nota sin pedírselo a Claude. Ábrelo con <code>/brain:panel</code> en Claude.</p>
       </div>
       <figure class="shot">
         <picture>
@@ -308,7 +308,7 @@ en la mano, antes del viaje de junio.
     <div class="wrap">
       <div class="head">
         <h2>Instálalo</h2>
-        <p>Linux, macOS 13 o posterior, o Windows 10 u 11 · una cuenta de Claude de pago (Pro o superior) · unos minutos. ¿Nunca has abierto una terminal? <a href="../guide/getting-started.es.html">Primeros pasos</a> va paso a paso. Lo que cambia en cada sistema: <a href="../guide/install.es.html">Instalación</a>.</p>
+        <p>Linux, macOS 13 o posterior, o Windows 10 u 11 · una cuenta de Claude de pago (Pro o superior) · unos minutos. ¿Nunca has abierto una terminal? <a href="../guide/getting-started.es.html">Primeros pasos</a> te lo explica paso a paso. Lo que cambia en cada sistema: <a href="../guide/install.es.html">Instalación</a>.</p>
       </div>
       <ol class="steps">
         <li><b>Abre la terminal.</b><span>En un Mac, pulsa Cmd + Espacio y escribe Terminal. En Ubuntu, Ctrl + Alt + T. En Windows, abre PowerShell.</span></li>
@@ -319,11 +319,11 @@ en la mano, antes del viaje de junio.
             <div class="os" data-os="win" role="tabpanel"><span>En Windows, en PowerShell:</span><div class="cmd"><code id="c1w">irm https://github.com/icalvete/augmented-brain/releases/latest/download/install.ps1 | iex</code><button class="copy" data-copy="c1w">Copiar</button></div></div>
           </div>
         </li>
-        <li><b>Contesta al instalador.</b><span>El idioma, lo que falte (git, Claude Code, la aplicación de Claude) y si abrir Claude ya. Con Intro aceptas lo que propone.</span></li>
+        <li><b>Contesta al instalador.</b><span>El idioma, lo que falte (git, Claude Code, la aplicación de Claude) y si quieres abrir Claude al terminar. Con Intro aceptas lo que propone.</span></li>
         <li><b>Entra en Claude.</b><span>En la aplicación de Claude, con tu cuenta de pago: abre la pestaña Code, pulsa <b>+ New</b> y saluda.</span></li>
-        <li><b>Contesta a la entrevista.</b><span>La primera vez, Claude te hace seis preguntas rápidas, de una en una, y te ofrece montar la copia de seguridad. Di que sí.</span></li>
+        <li><b>Responde a la entrevista.</b><span>La primera vez, Claude te hace seis preguntas rápidas, de una en una, y te ofrece configurar la copia de seguridad. Di que sí.</span></li>
       </ol>
-      <p class="note">Si algo no va, <code>augmented-brain doctor</code> te dice qué falta y cómo arreglarlo.</p>
+      <p class="note">Si algo falla, <code>augmented-brain doctor</code> te dice qué falta y cómo arreglarlo.</p>
     </div>
   </section>
 
@@ -331,12 +331,12 @@ en la mano, antes del viaje de junio.
     <div class="wrap">
       <div class="head"><h2>Y además</h2></div>
       <ul class="also">
-        <li><b>Una copia tuya.</b> Cada espacio puede ir a un repositorio git privado que eliges tú, sola después de cada sesión. Un ordenador nuevo lo recupera todo con un comando. <a href="../guide/backup.es.html">Copia de seguridad</a>.</li>
-        <li><b>Trabajo y personal, aparte.</b> Cada espacio tiene sus notas, sus reglas y su copia; la carpeta que abres lo elige. <a href="../guide/spaces.es.html">Espacios</a>.</li>
-        <li><b>Recordatorios y un buzón.</b> «Recuérdame el jueves…» sale el jueves. Una idea suelta va al buzón, sin abrir una tarea. <a href="../guide/phrases.es.html">Qué decirle</a>.</li>
+        <li><b>Tu propia copia de seguridad.</b> Cada espacio se guarda solo, al acabar cada sesión, en un repositorio git privado que eliges tú. En un ordenador nuevo lo recuperas todo con un comando. <a href="../guide/backup.es.html">Copia de seguridad</a>.</li>
+        <li><b>El trabajo y lo personal, por separado.</b> Cada espacio tiene sus notas, sus reglas y su copia; según la carpeta que abras, entras en uno o en otro. <a href="../guide/spaces.es.html">Espacios</a>.</li>
+        <li><b>Recordatorios y un buzón.</b> Dile «recuérdame el jueves…» y el jueves te lo recuerda. Una idea suelta va al buzón, sin tener que abrir una tarea. <a href="../guide/phrases.es.html">Qué decirle</a>.</li>
         <li><b>Una revisión semanal.</b> Vacía el buzón y repasa las tareas paradas, de una en una, en unos diez minutos. <a href="../guide/weekly-review.es.html">Revisión semanal</a>.</li>
-        <li><b>Tus servicios.</b> Calendario, correo, documentos y Jira pueden sumarse. <a href="../guide/connect-services.es.html">Conectar servicios</a>.</li>
-        <li><b>Desde cualquier sitio.</b> Llega a Claude en tu ordenador desde el móvil u otro ordenador, también después de reiniciar. <a href="../guide/remote.es.html">Acceso remoto</a>.</li>
+        <li><b>Con tus servicios.</b> Puede usar tu calendario, tu correo, tus documentos y Jira. <a href="../guide/connect-services.es.html">Conectar servicios</a>.</li>
+        <li><b>Desde cualquier sitio.</b> Usa el Claude de tu ordenador desde el móvil o desde otro equipo, también después de un reinicio. <a href="../guide/remote.es.html">Acceso remoto</a>.</li>
       </ul>
     </div>
   </section>
@@ -345,11 +345,11 @@ en la mano, antes del viaje de junio.
     <div class="wrap">
       <div class="head"><h2>Preguntas</h2></div>
       <div class="faq">
-        <details><summary>¿Es gratis?</summary><p>augmented brain, sí: es software libre, con licencia MIT, sin cuenta y sin suscripción. Pero trabaja con Claude Code, que necesita una cuenta de Claude de pago (Pro o superior).</p></details>
+        <details><summary>¿Es gratis?</summary><p>augmented brain, sí: es software libre, con licencia MIT, sin cuenta y sin suscripción. Pero funciona sobre Claude Code, que necesita una cuenta de Claude de pago (Pro o superior).</p></details>
         <details><summary>¿Mis notas salen de mi máquina?</summary><p>augmented brain no las envía a ningún sitio: se quedan en ficheros en tu máquina. Tu asistente las lee para trabajar, como cualquier otro fichero que abre, así que viajan con la conversación. Con una copia de seguridad, van además a un repositorio git privado que eliges tú.</p></details>
-        <details><summary>¿Con qué asistentes funciona?</summary><p>Hoy, con Claude Code: en la aplicación de escritorio de Claude o en una terminal. Las herramientas de tus notas funcionan como servidor MCP, que otros asistentes también hablan. Pero leer tus notas al empezar la sesión y el guardia dependen de los hooks de Claude Code, así que aún no hay otro asistente soportado.</p></details>
-        <details><summary>¿Funciona en Windows?</summary><p>Sí: Windows 10 y 11, con un comando de PowerShell. Claude ejecuta sus comandos en Git Bash, que deja instalado el instalador, así que el guardia también funciona allí. Mira <a href="../guide/install.es.html">Instalación</a>.</p></details>
-        <details><summary>¿Qué pasa cuando se me acaba el uso de Claude?</summary><p>Las sesiones de tus tareas esperan y siguen solas. En Linux, con el acceso remoto instalado, augmented brain lee a qué hora vuelve el límite y despierta entonces cada sesión, con toda su conversación. Te avisa cuando empieza la espera y cuando han vuelto. Mira <a href="../guide/task-sessions.es.html">Una sesión por tarea</a>.</p></details>
+        <details><summary>¿Con qué asistentes funciona?</summary><p>Hoy, con Claude Code: en la aplicación de escritorio de Claude o en una terminal. Las herramientas de tus notas funcionan como servidor MCP, un estándar que también entienden otros asistentes. Pero leer tus notas al empezar la sesión y el guardia dependen de los hooks de Claude Code, así que de momento no funciona con ningún otro.</p></details>
+        <details><summary>¿Funciona en Windows?</summary><p>Sí: Windows 10 y 11, con un comando de PowerShell. Claude ejecuta sus comandos en Git Bash, que el instalador deja listo, así que el guardia también funciona allí. Más en <a href="../guide/install.es.html">Instalación</a>.</p></details>
+        <details><summary>¿Qué pasa cuando llego al límite de uso de Claude?</summary><p>Las sesiones de tus tareas esperan y siguen solas. En Linux, con el acceso remoto instalado, augmented brain mira a qué hora se renueva el límite y despierta entonces cada sesión, con toda su conversación. Te avisa cuando empieza la espera y cuando vuelven. Más en <a href="../guide/task-sessions.es.html">Una sesión por tarea</a>.</p></details>
         <details><summary>¿Y si dejo de usarlo?</summary><p>Tus notas se quedan donde están, como ficheros normales. No hay nada que exportar.</p></details>
       </div>
       <div class="close">
