@@ -377,6 +377,13 @@ var hookEvents = []hookEvent{
 	{"user-prompt-submit", func(in io.Reader, out io.Writer, dir string, _ int) error { return hook.UserPromptSubmit(in, out, dir) }},
 	{"stop", func(in io.Reader, out io.Writer, dir string, _ int) error { return hook.Stop(in, out, dir) }},
 	{"post-compact", func(in io.Reader, _ io.Writer, dir string, _ int) error { return hook.PostCompact(in, dir) }},
+	{"elicitation", func(in io.Reader, out io.Writer, dir string, _ int) error { return hook.Elicitation(in, out, dir) }},
+	{"post-tool-use", func(in io.Reader, out io.Writer, dir string, _ int) error {
+		return hook.ToolDone(in, out, dir, "PostToolUse")
+	}},
+	{"post-tool-use-failure", func(in io.Reader, out io.Writer, dir string, _ int) error {
+		return hook.ToolDone(in, out, dir, "PostToolUseFailure")
+	}},
 	{"session-end", func(in io.Reader, _ io.Writer, dir string, _ int) error { return hook.SessionEnd(in, dir) }},
 	// Not a hook of Claude Code: the session start runs it apart, to ask for the latest
 	// version without making the session wait.

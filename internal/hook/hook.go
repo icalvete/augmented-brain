@@ -77,6 +77,12 @@ type input struct {
 	// PostCompact: manual or auto, and the summary Claude Code wrote.
 	Trigger        string `json:"trigger"`
 	CompactSummary string `json:"compact_summary"`
+	// Elicitation: the MCP server that asks the user, its question, form or url, and
+	// the fields it wants filled in (a JSON schema).
+	MCPServer       string          `json:"mcp_server_name"`
+	Message         string          `json:"message"`
+	Mode            string          `json:"mode"`
+	RequestedSchema json.RawMessage `json:"requested_schema"`
 }
 
 type specific struct {
@@ -106,6 +112,9 @@ func userNotice(lang, cfgDir string) string {
 	}
 	if n := state.TakeQuotaNotice(cfgDir); n != "" {
 		parts = append(parts, i18n.T(lang, "hook.quotanotice", n))
+	}
+	if n := state.TakeAskingNotice(cfgDir); n != "" {
+		parts = append(parts, i18n.T(lang, "hook.askingnotice", n))
 	}
 	return strings.Join(parts, "\n\n")
 }
@@ -581,6 +590,9 @@ func protectedFiles(r *paths.Resolver, cfgDir, dir string, outside bool) []strin
 		// The record of the lists the user last saw: written by hand, it would
 		// accept lists changed outside the panel.
 		list = append(list, filepath.Join(cfgDir, state.Dir, state.SealFile))
+		// The answers to the MCP servers' questions: written by hand, a yes would open a
+		// call the user never accepted.
+		list = append(list, filepath.Join(cfgDir, state.Dir, state.QuestionsFile))
 		// The plugin's marketplace: Claude Code copies the plugin from it.
 		for _, f := range claudecode.Files() {
 			list = append(list, filepath.Join(claudecode.LocalDir(cfgDir), filepath.FromSlash(f)))

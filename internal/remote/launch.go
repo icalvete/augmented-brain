@@ -110,6 +110,9 @@ type LaunchStatus struct {
 	// Resets, with Failed, is when the usage limit that stopped the session resets
 	// (quota.go); zero for any other error.
 	Resets time.Time
+	// Waiting, with Active "active", is what the session waits for at its terminal
+	// (claudeAgent.WaitingFor), and ID Claude's short id to open it there with.
+	Waiting string
 }
 
 // FolderTrusted says whether Claude trusts folder as its own trust check does
@@ -275,6 +278,12 @@ type claudeAgent struct {
 	// that ended, is done or stopped and may keep its process, idle (measured on
 	// 12-nov, 2.1.322).
 	State string `json:"state"`
+	// WaitingFor says what a session waits for at its terminal: "input needed" (an MCP
+	// server's question, a dialog) or "permission prompt" (measured on 14-dic, 2.1.347,
+	// with status "waiting" and state "blocked"). Empty while it works or waits for the
+	// next message. Over Remote Control, Claude Desktop and claude.ai only say "waiting
+	// for you on your computer" and cannot answer an MCP server's question.
+	WaitingFor string `json:"waitingFor"`
 	// Kind is "background" for a `claude --bg` session, "interactive" for any other
 	// (Claude Desktop, a terminal, a remote service's).
 	Kind string `json:"kind"`
@@ -352,6 +361,7 @@ func (s System) Launches(cfgDir string) ([]LaunchStatus, error) {
 		}
 		states := map[string]string{}
 		sessionOf := map[string]string{}
+		waiting := map[string]string{}
 		for _, a := range list {
 			if a.ID == "" {
 				continue
@@ -361,6 +371,7 @@ func (s System) Launches(cfgDir string) ([]LaunchStatus, error) {
 				states[a.ID] = "active"
 			}
 			sessionOf[a.ID] = a.SessionID
+			waiting[a.ID] = a.WaitingFor
 		}
 		for _, e := range entries {
 			task, ok := strings.CutSuffix(e.Name(), ".json")
@@ -376,6 +387,7 @@ func (s System) Launches(cfgDir string) ([]LaunchStatus, error) {
 				st.Active = a
 			}
 			if st.Active == "active" {
+				st.Waiting = waiting[r.ID]
 				if _, problem := state.LastAnswer(s.transcript(sessionOf[r.ID])); problem != "" {
 					st.Active, st.Problem = Failed, problem
 					st.Resets, _ = s.QuotaResets(sessionOf[r.ID])

@@ -57,7 +57,7 @@ func cmdRemote(args []string, out, errOut io.Writer) int {
 	case "watch": // run by the watch's timer, every two minutes
 		runErr = sys.Watch(c, out)
 		if !errors.Is(runErr, remote.ErrUnsupported) {
-			runErr = errors.Join(runErr, remoteQuota(c, sys, out))
+			runErr = errors.Join(runErr, remoteQuota(c, sys, out), remoteAsking(c, sys, out))
 		}
 	}
 	if errors.Is(runErr, remote.ErrUnsupported) {
@@ -102,6 +102,20 @@ func remoteQuota(c *config.Config, sys remote.System, out io.Writer) error {
 	}
 	if rep.Ended {
 		notice(i18n.T(l, "quota.notice.ended", rep.Count))
+	}
+	return err
+}
+
+// remoteAsking is the watch's look at the tasks' sessions stopped at a question only
+// their terminal shows (remote.NewlyAsking): the user hears of each stop once, from the
+// next hook that can show them a message.
+func remoteAsking(c *config.Config, sys remote.System, out io.Writer) error {
+	asking, err := sys.NewlyAsking(c.Dir)
+	now := time.Now()
+	for _, a := range asking {
+		text := i18n.T(c.Language, "asking.notice", a.Task, a.WaitingFor, a.ID)
+		fmt.Fprintln(out, text)
+		err = errors.Join(err, state.AddAskingNotice(c.Dir, text, now))
 	}
 	return err
 }

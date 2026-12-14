@@ -66,7 +66,12 @@ each block in two columns, and a shadow at its foot says there is more below.
 
 ## Today
 
-The first page: every space at once. For each one:
+The first page: every space at once. At the top, **Questions waiting for your answer**:
+what a program asked in a task's session that runs in the background, with **Accept**
+and **Decline**. The session goes on without it until you answer, and hears of your
+answer within a few seconds (see
+[When a program asks a question](task-sessions.md#when-a-program-asks-a-question)).
+Then, for each space:
 
 - what is due in the next 7 days;
 - the tasks waiting on you (the parked ones in one line);

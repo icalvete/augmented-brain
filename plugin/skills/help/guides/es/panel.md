@@ -66,7 +66,12 @@ abierto, enseña cada bloque en dos columnas, y una sombra al pie dice que sigue
 
 ## Hoy
 
-La primera página: todos los espacios a la vez. De cada uno:
+La primera página: todos los espacios a la vez. Arriba, **Preguntas que esperan tu
+respuesta**: lo que un programa preguntó en la sesión de una tarea que corre en segundo
+plano, con **Aceptar** y **Rechazar**. La sesión sigue sin ello hasta que contestas, y se
+entera de tu respuesta en unos segundos (mira
+[Cuando un programa hace una pregunta](task-sessions.md#cuando-un-programa-hace-una-pregunta)).
+Después, de cada espacio:
 
 - lo que vence en los próximos 7 días;
 - las tareas que te esperan (las aparcadas, en una línea);

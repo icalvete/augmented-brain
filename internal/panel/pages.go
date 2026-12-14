@@ -79,6 +79,7 @@ func (s *Server) routes() *http.ServeMux {
 	m.HandleFunc("POST /session/recover", s.write(s.sessionRecover))
 	m.HandleFunc("POST /session/reviewed", s.write(s.sessionReviewed))
 	m.HandleFunc("POST /session/delete", s.write(s.sessionDelete))
+	m.HandleFunc("POST /question", s.write(s.questionAnswer))
 	m.HandleFunc("POST /repo/describe", s.write(s.repoDescribe))
 	m.HandleFunc("POST /guard/list", s.write(s.localGuard(s.guardList)))
 	m.HandleFunc("POST /guard/root", s.write(s.localGuard(s.guardRootAsk)))

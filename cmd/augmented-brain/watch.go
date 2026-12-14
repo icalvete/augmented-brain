@@ -122,6 +122,9 @@ func watchRepo(c *config.Config, task string) (repo string, ok bool) {
 // and, with --task, in the task itself, so the news does not depend on the session
 // that started it being alive or remembering it.
 func cmdWatch(args []string, out, errOut io.Writer) int {
+	if len(args) > 0 && args[0] == "question" {
+		return questionWatch(args[1:], out, errOut)
+	}
 	l := userLanguage()
 	fs, o := watchFlags(errOut)
 	rest, ok := parseArgs(fs, args, 2, errOut)

@@ -57,11 +57,13 @@ type repoRow struct {
 // repositories with work that is only on this computer.
 func (s *Server) today(v *view, _ *http.Request) (string, page, error) {
 	var d struct {
+		Questions  []questionRow
 		Spaces     []todaySpace
 		Repos      []repoRow
 		CleanRepos int
 		Nothing    bool
 	}
+	questions := state.PendingQuestions(v.c.Dir, time.Now())
 	type repoUse struct {
 		name, desc, space string
 		tasks             []taskLink
@@ -78,6 +80,11 @@ func (s *Server) today(v *view, _ *http.Request) (string, page, error) {
 			}
 		}
 		ts := todaySpace{Name: name, Problems: len(b.Problems)}
+		for _, q := range questions {
+			if q.Space == name {
+				d.Questions = append(d.Questions, questionRowOf(q, b.Mem))
+			}
+		}
 		for _, r := range b.Reminders(todayDays) {
 			title := ""
 			if n, ok := b.Mem.Notes[r.TaskID]; ok {
@@ -152,7 +159,7 @@ func (s *Server) today(v *view, _ *http.Request) (string, page, error) {
 		}
 		return d.Repos[i].Name < d.Repos[j].Name
 	})
-	d.Nothing = len(d.Repos) == 0
+	d.Nothing = len(d.Repos) == 0 && len(d.Questions) == 0
 	for _, sp := range d.Spaces {
 		if len(sp.Reminders) > 0 || len(sp.Mine) > 0 || sp.Inbox > 0 || sp.Dead > 0 || sp.ReviewDue || sp.Problems > 0 {
 			d.Nothing = false

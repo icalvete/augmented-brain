@@ -334,6 +334,10 @@ var remoteMessages = map[string]msg{
 	},
 	// remote watch: the sessions the usage limit stopped (remote.WakeQuota). The first
 	// is the session's next turn; the notices are shown to the user by the next hook.
+	"asking.notice": {
+		en: "The session of %[1]s is stopped, waiting for an answer that only its terminal shows (%[2]s); Claude Desktop and claude.ai only say it waits for you on your computer. Open it there to answer: claude attach %[3]s",
+		es: "La sesión de %[1]s está parada, esperando una respuesta que solo enseña su terminal (%[2]s); Claude Desktop y claude.ai solo dicen que te espera en tu ordenador. Ábrela allí para contestar: claude attach %[3]s",
+	},
 	"quota.wake.message": {
 		en: "Claude's usage limit stopped this session in the middle of its work, and it has reset now (augmented brain woke the session). Read your task (task_get %s), check where the work stands and go on from where you stopped.",
 		es: "El límite de uso de Claude paró esta sesión en mitad de su trabajo, y ya ha vuelto (augmented brain ha despertado la sesión). Lee tu tarea (task_get %s), comprueba cómo está el trabajo y sigue donde lo dejaste.",

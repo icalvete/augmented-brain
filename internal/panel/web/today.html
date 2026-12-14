@@ -3,6 +3,21 @@
 {{template "intro" (intro $ "today" (t "today.hint"))}}
 {{if .Nothing}}<p class="empty">{{t "today.nothing"}}</p>{{end}}
 
+{{if .Questions}}<section class="space-block">
+  <h2>{{t "today.questions"}}</h2>
+  <p class="hint">{{t "today.questions.hint"}}</p>
+  <ul class="cards">
+  {{range .Questions}}<li class="card mine">
+    <div class="title"><a href="{{$.Base}}/task?s={{.Space}}&amp;id={{.TaskID}}">{{.TaskTitle}}</a></div>
+    <pre class="body">{{.Message}}</pre>
+    <div class="meta"><span>{{tf "question.meta" .Server .Asked}}</span></div>
+    <div class="actions">
+      <form method="post" action="{{$.Base}}/question" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="s" value="{{.Space}}"><input type="hidden" name="id" value="{{.ID}}"><input type="hidden" name="answer" value="accept"><button type="submit" class="small">{{t "question.accept"}}</button></form>
+      <form method="post" action="{{$.Base}}/question" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="s" value="{{.Space}}"><input type="hidden" name="id" value="{{.ID}}"><input type="hidden" name="answer" value="decline"><button type="submit" class="small">{{t "question.decline"}}</button></form>
+    </div>
+  </li>{{end}}</ul>
+</section>{{end}}
+
 {{range .Spaces}}{{$sp := .Name}}
 <section class="space-block">
   <h2>{{tf "today.space" .Name}} <span class="hint">· {{tf "today.counts" .Live (tc "today.parked" .Parked)}}</span></h2>
