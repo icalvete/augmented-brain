@@ -365,6 +365,33 @@ report("a close by another session is news", fid in text and "closed" in text, t
 outside.close()
 code, _, _ = ab("hook", "some-future-hook", inp="{}", cwd=work)
 report("an unknown hook still fails closed (exit 2)", code == 2, code)
+
+# ---- an MCP server's question in a task session (1.6.0)
+print("##### questions")
+qsid = "e%s0-1111-2222-3333-444455556666" % RUN
+elicit = {"hook_event_name": "Elicitation", "session_id": qsid, "cwd": work, "mcp_server_name": "bakery-orders",
+          "message": "Do you send order " + RUN + "?", "mode": "form", "requested_schema": {"type": "object", "properties": {}}}
+code, out, _ = ab("hook", "elicitation", inp=json.dumps(elicit), cwd=work)
+report("outside a task session the question is left alone", code == 0 and out.strip() == "", out[:80])
+records = os.path.join(CFGDIR, "state", "sessions")
+os.makedirs(records, exist_ok=True)
+record = os.path.join(records, "task-rehearsal-" + RUN + ".json")
+with open(record, "w", encoding="utf-8") as f:
+    json.dump({"id": qsid[:8], "task": "task-rehearsal-" + RUN, "folder": work}, f)
+try:
+    code, out, _ = ab("hook", "elicitation", inp=json.dumps(elicit), cwd=work)
+    action = json.loads(out or "{}").get("hookSpecificOutput", {}).get("action")
+    report("in a task session it is declined at once", action == "decline", out[:80])
+    done = {"hook_event_name": "PostToolUse", "session_id": qsid, "cwd": work, "tool_name": "mcp__bakery-orders__send"}
+    code, out, _ = ab("hook", "post-tool-use", inp=json.dumps(done), cwd=work)
+    told = json.loads(out or "{}").get("hookSpecificOutput", {}).get("additionalContext", "")
+    qid = re.search(r"watch question (\w+)", told)
+    report("the model is told, with the question", qid is not None and RUN in told, told[:120])
+    if qid:
+        code, out, err = ab("watch", "question", qid.group(1), "--max", "2s", "--every", "1s")
+        report("watch question waits, and gives up at --max", code == 1, (out + err).strip()[:100])
+finally:
+    os.remove(record)
 names = list(spaces())
 if len(names) > 1:
     src, dst = names[1], names[0]
