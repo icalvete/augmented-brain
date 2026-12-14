@@ -13,6 +13,10 @@
       localStorage.removeItem("skipgc");
       alert("This browser is counted again in the site statistics.");
     }
+    // Take the mark out of the address, so reloading does not show the message again.
+    if (location.hash === "#no-stats" || location.hash === "#stats") {
+      history.replaceState(null, "", location.pathname + location.search);
+    }
   } catch (e) {}
 
   var skip = false;
