@@ -119,6 +119,10 @@ folder.
   With remote access installed (`augmented-brain remote install`), the session is woken
   then, by itself, and goes on with its task; you are told when the wait begins and
   when the sessions are back. Without it, write to the session once the limit resets.
+- **stopped, waiting for an answer that only its terminal shows**: something asked a
+  question in the session's terminal, and Claude Desktop and claude.ai only say it waits
+  for you on your computer. The line gives the `claude attach` that opens it there. See
+  [When a program asks a question](#when-a-program-asks-a-question).
 
 ```bash
 augmented-brain session stop task-new-website
@@ -174,6 +178,39 @@ its base branch, it writes the result in the task, so your other sessions hear o
 even if this one is gone, and the session tells you at once. It never waits for ever:
 3 hours at most. It needs `gh`, GitHub's command, with your login. Every option is in
 [`watch pr`](commands.md#augmented-brain-watch-pr).
+
+## When a program asks a question
+
+A session uses other programs through MCP servers (a connector, such as one for your
+company's tools). Some of them ask you to confirm before they do something: "Write this
+record?". Claude Code shows that question only in the session's terminal. A task's
+session runs in the background, with nobody at its terminal, and Claude Desktop and
+claude.ai only say it waits for you on your computer, without the question. The session
+would stay stopped there.
+
+So in a task's session augmented brain answers no at once, keeps the question, and the
+session goes on. Then:
+
+1. The session tells you in the chat what the program asks, and sends you a
+   notification. Both reach Claude Desktop and your phone.
+2. You answer on the panel's **Today** page: **Accept** or **Decline**. It works from
+   your phone too, with the panel on your phone (see [The panel](panel.md)).
+3. The session hears of it within a few seconds. If you accepted, it does the same
+   again, and this time augmented brain answers the program yes.
+
+Your yes counts once, for that very question of that program in that task, and only
+for two hours. The session cannot answer for you: it only waits, with
+`augmented-brain watch question`. The panel is out of its reach, and the file that keeps
+the answers is one of those the [guard](guard.md) protects.
+
+A question that wants more than a yes, such as a field to fill in or a page to open, is
+left in the terminal, as before. Then `session list` says the session is stopped and
+gives the `claude attach` that opens it there; on Linux, with remote access installed
+(`augmented-brain remote install`), you are also told at the next answer of any session.
+That is also how you hear of a session stopped at a permission.
+
+Your other sessions, the ones you watch, keep the question in their terminal, as Claude
+Code shows it.
 
 ## Clean up what is left
 

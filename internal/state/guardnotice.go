@@ -30,6 +30,10 @@ const toolNoticeFile = "tool-notice"
 // stopped (remote.WakeQuota): it runs from a timer, with no session to speak through.
 const quotaNoticeFile = "quota-notice"
 
+// askingNoticeFile is the same for the task sessions the watch found stopped at a
+// question only their terminal shows (remote.NewlyAsking).
+const askingNoticeFile = "asking-notice"
+
 // noticeMax keeps the file small when no session takes it for a long while.
 const noticeMax = 20
 
@@ -52,6 +56,16 @@ func AddQuotaNotice(cfgDir, text string, now time.Time) error {
 
 // TakeQuotaNotice is TakeGuardNotice for the sessions the usage limit stopped.
 func TakeQuotaNotice(cfgDir string) string { return takeNotice(cfgDir, quotaNoticeFile) }
+
+// AddAskingNotice adds a line to what the next hook shows the user about the task
+// sessions stopped at a question only their terminal shows, with the time.
+func AddAskingNotice(cfgDir, text string, now time.Time) error {
+	return addNotice(cfgDir, askingNoticeFile, text, now)
+}
+
+// TakeAskingNotice returns what the next hook shows the user about those sessions, and
+// removes it.
+func TakeAskingNotice(cfgDir string) string { return takeNotice(cfgDir, askingNoticeFile) }
 
 // TakeGuardNotice returns what there is to show the user about the guard's lists and
 // removes it, so it is shown once. Nothing ("") when there is none.

@@ -598,6 +598,11 @@ gastan el uso nuevo de golpe. Solo se despiertan las sesiones abiertas con
 sesión que uses: cuando empieza la espera, con la hora, y cuando ha vuelto la última.
 Cada tarea despertada recibe una línea en su diario.
 
+También te avisa de una sesión de tarea parada en una pregunta que solo enseña su
+terminal (la pregunta de un programa que no puede pasarte, un permiso): Claude Desktop y
+claude.ai solo dicen que te espera en tu ordenador. Te avisa una vez por parada, en la
+siguiente sesión que uses, con el `claude attach` que la abre allí.
+
 ## augmented-brain codex
 
 Prepara augmented brain en [Codex](codex.es.md), para seguir allí con una tarea cuando
@@ -876,12 +881,17 @@ augmented-brain session list
 - **en espera** quiere decir que la paró el límite de uso de Claude. La línea da la hora
   a la que vuelve el límite, que es cuando el vigilante la despierta (mira `remote
   watch` arriba). En Windows no hay vigilante: `session start` con su tarea la despierta.
+- **parada, esperando una respuesta que solo enseña su terminal** quiere decir que algo
+  ha hecho una pregunta en su terminal (`input needed`, o `permission prompt`): Claude
+  Desktop y claude.ai solo dicen que te espera en tu ordenador. La línea da el
+  `claude attach` que la abre allí. Mira
+  [Cuando un programa hace una pregunta](task-sessions.es.md#cuando-un-programa-hace-una-pregunta).
 
 ## augmented-brain watch
 
 Sigue algo que tarda y dice cómo acabó, para que una sesión pueda dejarlo en marcha y
-seguir con otra cosa. Por ahora sigue una sola cosa, una pull request: mira `watch pr`
-abajo. Sin subcomando, `watch` muestra su uso.
+seguir con otra cosa. Sigue una pull request (`watch pr`) o una pregunta que contestas
+en el panel (`watch question`). Sin subcomando, `watch` muestra su uso.
 
 ## augmented-brain watch pr
 
@@ -940,6 +950,34 @@ Necesita `gh` con tu login de GitHub. El asistente lo lanza en segundo plano; su
 línea le pide avisarte en el acto. Acaba con 0 si los checks pasaron, la pull request se
 mezcló o no lanza ningún check obligatorio y se puede mezclar, y con 1 en cualquier otro
 caso.
+
+## augmented-brain watch question
+
+Espera a que contestes, en el panel, una pregunta que hizo un programa en la sesión de
+una tarea; después termina y dice tu respuesta, en una línea.
+
+Sintaxis: `augmented-brain watch question <id> [--max <tiempo>] [--every <tiempo>]`
+
+```bash
+augmented-brain watch question 3f9a1c07
+```
+
+**Lo lanza la sesión, no tú.** En la sesión de una tarea que corre en segundo plano,
+cuando un programa que usa (un servidor MCP) te pide que confirmes algo, augmented brain
+contesta que no en el acto y guarda la pregunta, con un id. La sesión te lo cuenta y deja
+esto en marcha en segundo plano. Tú contestas en la página **Hoy** del panel. Mira
+[Cuando un programa hace una pregunta](task-sessions.es.md#cuando-un-programa-hace-una-pregunta).
+
+Solo espera: nada en él contesta la pregunta, así que la sesión no puede contestar por
+ti.
+
+- `--max`: lo más que espera. Por defecto, `12h`.
+- `--every`: cada cuánto mira. Por defecto, `5s`; `1s` como mínimo.
+
+Termina con 0 cuando aceptaste: su línea le dice a la sesión que vuelva a hacer lo
+mismo, y esta vez augmented brain le contesta al programa que sí, una vez. Termina con 1
+cuando rechazaste, cuando pasa `--max` o cuando la pregunta no consta (una pregunta se
+guarda un día).
 
 ## augmented-brain telegram
 
@@ -1281,6 +1319,15 @@ Los eventos:
   resumen en `archive/sessions/` y lo enlaza desde el diario de la tarea.
 - `session-end`: acaba la sesión. Apunta que acabó bien, y arranca la copia de seguridad
   por detrás.
+- `elicitation`: un programa que usa la sesión (un servidor MCP) te hace una pregunta. En
+  la sesión de una tarea que corre en segundo plano contesta que no en el acto y guarda
+  la pregunta, o contesta que sí cuando ya aceptaste esa misma pregunta en el panel. En
+  cualquier otra sesión, o con una pregunta que pide algo más que un sí, no hace nada, y
+  la pregunta se queda en la terminal. Mira
+  [Cuando un programa hace una pregunta](task-sessions.es.md#cuando-un-programa-hace-una-pregunta).
+- `post-tool-use` y `post-tool-use-failure`: tras una llamada a uno de esos programas.
+  Cuando `elicitation` acaba de guardar una pregunta de esta sesión, le cuentan a Claude
+  qué se preguntó y cómo la contestas.
 - `update-check`: no es una llamada de Claude Code. Una vez al día, `session-start` lo
   lanza por detrás para preguntar a GitHub cuál es la última versión, y así ninguna sesión
   espera a la red. Una versión nueva se dice al empezar la sesión siguiente.

@@ -19,6 +19,7 @@ Needs Playwright for Python and its browsers (pip install playwright; python -m
 playwright install chromium webkit). CI runs it on Linux with Chromium and WebKit
 (`panel` in ci.yml); Firefox, once before a release.
 """
+import datetime
 import json, os, re, shutil, subprocess, sys, tempfile, urllib.error, urllib.request
 
 from playwright.sync_api import sync_playwright
@@ -137,6 +138,14 @@ try:
                                    "assistant_name": "Bartolomé", "assistant_personality": "calm and to the point"})]
           # A long page: the task's journal, for the menu checks below.
           + [("task_journal", {"id": "task-bake-bread", "entry": f"Day {i}: fed the starter, weighed the flour, wrote down how it rose."}) for i in range(60)])
+    # A question an MCP server asked in a task session (internal/state/questions.go):
+    # Today shows it at the top, with its text and the buttons to answer it.
+    os.makedirs(os.path.join(CFG, "state"), exist_ok=True)
+    with open(os.path.join(CFG, "state", "questions.json"), "w", encoding="utf-8") as f:
+        json.dump([{"id": "3f9a1c07", "space": "work", "task": "task-bake-bread", "session": "s1",
+                    "server": "bakery-orders", "message": "Order 20 kg of rye flour from the mill?\n"
+                    "Who reads it: everyone at the bakery. Delivery on Friday, paid on arrival.",
+                    "asked": datetime.datetime.now(datetime.timezone.utc).isoformat()}], f)
     r = ab("panel", "--no-browser", cwd=work)
     base = spend_ticket(r.stdout + r.stderr)
     if not base:

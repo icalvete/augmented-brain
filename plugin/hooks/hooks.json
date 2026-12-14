@@ -1,5 +1,5 @@
 {
-  "description": "augmented brain: load the space when a session starts, guard commands and file writes (and block them when the guard cannot run), ask before a rule, the profile or the guard's lists are saved when you chose to be asked, tell the assistant which tasks changed outside its session before it answers, remind the assistant to keep the task's journal and warn when the window uses too much memory, keep the summary when the conversation is compacted, and back the space up when a session ends.",
+  "description": "augmented brain: load the space when a session starts, guard commands and file writes (and block them when the guard cannot run), ask before a rule, the profile or the guard's lists are saved when you chose to be asked, tell the assistant which tasks changed outside its session before it answers, remind the assistant to keep the task's journal and warn when the window uses too much memory, keep the summary when the conversation is compacted, back the space up when a session ends, and in a task session running in the background, answer an MCP server's question for now and tell the assistant how the user answers it in the panel.",
   "hooks": {
     "SessionStart": [
       {
@@ -115,6 +115,41 @@
           {
             "type": "command",
             "command": "PATH=\"$HOME/.local/bin:$PATH\" augmented-brain hook session-end; s=$?; [ $s -ne 127 ] && exit $s; exec sh \"${CLAUDE_PLUGIN_ROOT}/hooks/missing.sh\" session-end",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Elicitation": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PATH=\"$HOME/.local/bin:$PATH\" augmented-brain hook elicitation 2>/dev/null || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PATH=\"$HOME/.local/bin:$PATH\" augmented-brain hook post-tool-use 2>/dev/null || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PATH=\"$HOME/.local/bin:$PATH\" augmented-brain hook post-tool-use-failure 2>/dev/null || true",
             "timeout": 10
           }
         ]

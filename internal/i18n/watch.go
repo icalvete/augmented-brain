@@ -7,6 +7,26 @@ var watchMessages = map[string]msg{
 		en: "usage: augmented-brain watch pr NUMBER [--task TASK] [--repo OWNER/NAME] [--max 3h] [--every 30s]",
 		es: "uso: augmented-brain watch pr NÚMERO [--task TAREA] [--repo DUEÑO/NOMBRE] [--max 3h] [--every 30s]",
 	},
+	"usage.watch.question": {
+		en: "usage: augmented-brain watch question ID [--max 12h] [--every 5s]",
+		es: "uso: augmented-brain watch question ID [--max 12h] [--every 5s]",
+	},
+	"watch.question.yes": {
+		en: "Question %[1]s of %[2]s: the user accepted it in the panel. Call the same tool again with exactly the same arguments: augmented brain answers the server yes, once. Tell the user what came of it.",
+		es: "Pregunta %[1]s de %[2]s: el usuario la ha aceptado en el panel. Vuelve a llamar a la misma herramienta con exactamente los mismos argumentos: augmented brain le contestará que sí al servidor, una vez. Cuéntale al usuario cómo ha ido.",
+	},
+	"watch.question.no": {
+		en: "Question %[1]s of %[2]s: the user declined it in the panel. Do not call that tool again for it; tell the user and go on without it.",
+		es: "Pregunta %[1]s de %[2]s: el usuario la ha rechazado en el panel. No vuelvas a llamar a esa herramienta para eso; díselo al usuario y sigue sin ello.",
+	},
+	"watch.question.gone": {
+		en: "Question %s is not on record: it never was, or it is over a day old. Nothing was answered.",
+		es: "La pregunta %s no consta: no existe o tiene más de un día. No se ha contestado nada.",
+	},
+	"watch.question.max": {
+		en: "Question %s: nobody answered it in %s. It is still on the panel's Today page; run the watch again to keep waiting.",
+		es: "Pregunta %s: nadie la ha contestado en %s. Sigue en la página Hoy del panel; vuelve a lanzar la vigilancia para seguir esperando.",
+	},
 	"watch.nogh": {
 		en: "watch needs gh, GitHub's command, and it is not installed: https://cli.github.com",
 		es: "watch necesita gh, el programa de GitHub, y no está instalado: https://cli.github.com",

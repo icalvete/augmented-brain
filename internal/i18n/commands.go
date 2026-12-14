@@ -602,13 +602,14 @@ Usage:
   augmented-brain session stop TASK    close it (session list: the open ones)
   augmented-brain session restart SESSION  restart a Claude session with the program of now (--old: every one still on an earlier one)
   augmented-brain watch pr N   follow pull request N until it is merged, fails or passes, and say so (--task TASK: also in the task)
+  augmented-brain watch question ID  wait until you answer in the panel a program's question in a task session, and say the answer (a session runs it)
   augmented-brain config history    the last versions of your configuration, and what changed in one (config history N)
   augmented-brain config restore N  go back to version N (the current one is kept as a version first)
   augmented-brain clean        remove what working with Claude Code leaves behind: worktrees of sessions that ended, old scratch folders (shows it first; --yes: do not ask)
   augmented-brain update       update augmented brain and its Claude Code plugin
   augmented-brain uninstall    remove the program and the plugin (your notes stay; --all: start from scratch)
   augmented-brain mcp          run the MCP server (your assistant starts it, not you)
-  augmented-brain hook EVENT   answer an assistant hook: session-start, pre-tool-use, user-prompt-submit, stop, post-compact, session-end, update-check
+  augmented-brain hook EVENT   answer an assistant hook: session-start, pre-tool-use, user-prompt-submit, stop, post-compact, session-end, elicitation, post-tool-use, post-tool-use-failure, update-check
   augmented-brain version      show the version
   augmented-brain help COMMAND what a command does, its options and an example (also: COMMAND --help)
 `,
@@ -635,13 +636,14 @@ Uso:
   augmented-brain session stop TAREA   la cierra (session list: las abiertas)
   augmented-brain session restart SESIÓN  reinicia una sesión de Claude con el programa de ahora (--old: todas las que siguen con uno anterior)
   augmented-brain watch pr N   vigila la pull request N hasta que se mezcla, falla o pasa, y lo dice (--task TAREA: también en la tarea)
+  augmented-brain watch question ID  espera a que contestes en el panel la pregunta de un programa en una sesión de tarea, y dice la respuesta (la lanza una sesión)
   augmented-brain config history    las últimas versiones de tu configuración, y qué cambió en una (config history N)
   augmented-brain config restore N  vuelve a la versión N (antes guarda la actual como una versión más)
   augmented-brain clean        quita lo que deja el trabajo con Claude Code: worktrees de sesiones terminadas, carpetas temporales viejas (antes lo enseña; --yes: sin preguntar)
   augmented-brain update       actualiza augmented brain y su plugin de Claude Code
   augmented-brain uninstall    quita el programa y el plugin (tus notas se quedan; --all: empezar de cero)
   augmented-brain mcp          arranca el servidor MCP (lo arranca tu asistente, no tú)
-  augmented-brain hook EVENTO  responde a un hook del asistente: session-start, pre-tool-use, user-prompt-submit, stop, post-compact, session-end, update-check
+  augmented-brain hook EVENTO  responde a un hook del asistente: session-start, pre-tool-use, user-prompt-submit, stop, post-compact, session-end, elicitation, post-tool-use, post-tool-use-failure, update-check
   augmented-brain version      muestra la versión
   augmented-brain help COMANDO qué hace un comando, sus opciones y un ejemplo (también: COMANDO --help)
 `,

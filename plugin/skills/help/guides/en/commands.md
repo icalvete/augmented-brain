@@ -583,6 +583,11 @@ are woken, never any other. You are told twice, in the next session you use: whe
 wait begins, with the hour, and when the last one is back. Each woken task gets a line
 in its journal.
 
+It also tells you of a task session stopped at a question that only its terminal shows
+(a program's question it cannot pass on, a permission): Claude Desktop and claude.ai only
+say it waits for you on your computer. You are told once per stop, in the next session
+you use, with the `claude attach` that opens it there.
+
 ## augmented-brain codex
 
 Sets augmented brain up in [Codex](codex.md), to carry on a task there when Claude's
@@ -856,12 +861,18 @@ augmented-brain session list
 - **waiting** means Claude's usage limit stopped it. The line gives the hour the limit
   resets, which is when the watch wakes it (see `remote watch` above). On Windows there is
 no watch: `session start` with its task wakes it.
+- **stopped, waiting for an answer that only its terminal shows** means something asked
+  a question in its terminal (`input needed`, or `permission prompt`): Claude Desktop and
+  claude.ai only say it waits for you on your computer. The line gives the
+  `claude attach` that opens it there. See
+  [When a program asks a question](task-sessions.md#when-a-program-asks-a-question).
 
 ## augmented-brain watch
 
 Follows something that takes a while and says how it ended, so a session can leave it
-running and get on with other work. For now it follows one thing, a pull request: see
-`watch pr`. Without a subcommand, `watch` prints its usage.
+running and get on with other work. It follows a pull request (`watch pr`) or a
+question you answer in the panel (`watch question`). Without a subcommand, `watch`
+prints its usage.
 
 ## augmented-brain watch pr
 
@@ -919,6 +930,34 @@ It needs `gh` with your GitHub login. The assistant runs it in the background; i
 line asks it to tell you straight away. It ends with 0 when the checks passed, the
 pull request was merged or it starts no required check and can be merged, and 1
 otherwise.
+
+## augmented-brain watch question
+
+Waits until you answer, in the panel, a question a program asked in a task's session,
+then ends and says your answer, in one line.
+
+Syntax: `augmented-brain watch question <id> [--max <time>] [--every <time>]`
+
+```bash
+augmented-brain watch question 3f9a1c07
+```
+
+**The session runs it, not you.** In a task's session that runs in the background, when
+a program it uses (an MCP server) asks you to confirm something, augmented brain answers
+no at once and keeps the question, with an id. The session tells you, and leaves this
+running in the background. You answer on the panel's **Today** page. See
+[When a program asks a question](task-sessions.md#when-a-program-asks-a-question).
+
+It only waits: nothing in it answers the question, so the session cannot answer for
+you.
+
+- `--max`: the longest it waits. Default: `12h`.
+- `--every`: how often it looks. Default: `5s`; `1s` at least.
+
+It ends with 0 when you accepted: its line tells the session to do the same again, and
+this time augmented brain answers the program yes, once. It ends with 1 when you
+declined, when `--max` passes, or when the question is not on record (a question is kept
+for a day).
 
 ## augmented-brain telegram
 
@@ -1253,6 +1292,15 @@ The events:
   `archive/sessions/` and points the task's journal at it.
 - `session-end`: the session ends. It notes that it ended well, and starts the backup in
   the background.
+- `elicitation`: a program the session uses (an MCP server) asks you a question. In a
+  task's session that runs in the background it answers no at once and keeps the
+  question, or answers yes when you already accepted that very question in the panel. In
+  any other session, or for a question that wants more than a yes, it does nothing, and
+  the question stays in the terminal. See
+  [When a program asks a question](task-sessions.md#when-a-program-asks-a-question).
+- `post-tool-use` and `post-tool-use-failure`: after a call to such a program. When
+  `elicitation` has just kept a question of this session, they tell Claude what was
+  asked and how you answer it.
 - `update-check`: not a call of Claude Code. Once a day, `session-start` runs it in the
   background to ask GitHub for the latest version, so no session waits for the network.
   A new version is told at the next session start.

@@ -3,6 +3,10 @@ package i18n
 // What the hooks tell the assistant in the language of the configuration. These are
 // instructions to the assistant, which passes them on in the user's language.
 var hookMessages = map[string]msg{
+	"hook.question": {
+		en: "augmented brain: in the middle of this call the MCP server \"%[1]s\" asked the user a question, and augmented brain answered no for now: nobody is at this background session's terminal to see it. Its question: «%[2]s». Nothing it asked was confirmed. Tell the user now, %[3]s, in one or two lines, what the server asks, and send the same as a PushNotification: they answer it with Accept or Decline in the augmented brain panel, on the Today page, also from their phone. Then run `augmented-brain watch question %[4]s` in the background: it ends when they answer. If they accept, call the same tool again with exactly the same arguments, and augmented brain answers the server yes; if they decline, do not call it again. Never answer it in their place.",
+		es: "augmented brain: en mitad de esta llamada, el servidor MCP «%[1]s» le ha hecho una pregunta al usuario, y augmented brain ha contestado que no, de momento: nadie está en la terminal de esta sesión de fondo para verla. Su pregunta: «%[2]s». No se ha confirmado nada de lo que pedía. Díselo ahora al usuario, en el idioma en que escribe (español si no lo sabes), en una o dos líneas, qué pregunta el servidor, y mándale lo mismo con PushNotification: lo contesta con Aceptar o Rechazar en el panel de augmented brain, en la página Hoy, también desde el móvil. Después lanza en segundo plano `augmented-brain watch question %[4]s`: termina cuando conteste. Si acepta, vuelve a llamar a la misma herramienta con exactamente los mismos argumentos, y augmented brain le contestará que sí al servidor; si rechaza, no la vuelvas a llamar. Nunca la contestes en su lugar.",
+	},
 	"hook.unknownsettings": {
 		en: "%s has settings this augmented brain does not know, so it ignores them: %s. A misspelled setting there does nothing (a misspelled untouchable_repos protects no repository).",
 		es: "%s tiene ajustes que este augmented brain no conoce, así que no los tiene en cuenta: %s. Un ajuste mal escrito ahí no hace nada (un untouchable_repos mal escrito no protege ningún repositorio).",
@@ -30,6 +34,10 @@ var hookMessages = map[string]msg{
 	"hook.toolnotice": {
 		en: "augmented brain · the assistant saved, for every session from now on:\n%s\nIf you did not ask for it, tell the assistant to undo it, or look at the panel (Rules, Profile, Guard).",
 		es: "augmented brain · el asistente ha guardado, para todas las sesiones a partir de ahora:\n%s\nSi no se lo has pedido, dile que lo deshaga, o míralo en el panel (Reglas, Perfil, Guardia).",
+	},
+	"hook.askingnotice": {
+		en: "augmented brain · task sessions stopped at a question:\n%s",
+		es: "augmented brain · sesiones de tarea paradas en una pregunta:\n%s",
 	},
 	"hook.quotanotice": {
 		en: "augmented brain · Claude's usage limit:\n%s",

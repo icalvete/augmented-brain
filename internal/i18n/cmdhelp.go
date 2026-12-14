@@ -380,8 +380,8 @@ var cmdHelpMessages = map[string]msg{
 		es: "augmented-brain session list",
 	},
 	"cmdhelp.watch.what": {
-		en: "Follows something that takes a while and says how it ended, so a session can leave it running and get on with other work. For now it follows one thing, a pull request: see watch pr. Without a subcommand, watch prints its usage.",
-		es: "Sigue algo que tarda y dice cómo acabó, para que una sesión pueda dejarlo en marcha y seguir con otra cosa. Por ahora sigue una sola cosa, una pull request: mira watch pr abajo. Sin subcomando, watch muestra su uso.",
+		en: "Follows something that takes a while and says how it ended, so a session can leave it running and get on with other work. It follows a pull request (watch pr) or a question you answer in the panel (watch question). Without a subcommand, watch prints its usage.",
+		es: "Sigue algo que tarda y dice cómo acabó, para que una sesión pueda dejarlo en marcha y seguir con otra cosa. Sigue una pull request (watch pr) o una pregunta que contestas en el panel (watch question). Sin subcomando, watch muestra su uso.",
 	},
 	"cmdhelp.watch pr.what": {
 		en: "Follows a pull request on GitHub until there is something to tell, then ends on its own and says how it went, in one line.",
@@ -398,6 +398,22 @@ var cmdHelpMessages = map[string]msg{
 	"cmdhelp.watch pr.example": {
 		en: "augmented-brain watch pr 104 --task task-my-change",
 		es: "augmented-brain watch pr 104 --task task-my-change",
+	},
+	"cmdhelp.watch question.what": {
+		en: "Waits until you answer, in the panel, a question a program asked in a task's session, then ends and says your answer, in one line.",
+		es: "Espera a que contestes, en el panel, una pregunta que hizo un programa en la sesión de una tarea; después termina y dice tu respuesta, en una línea.",
+	},
+	"cmdhelp.watch question.syntax": {
+		en: "augmented-brain watch question <id> [--max <time>] [--every <time>]",
+		es: "augmented-brain watch question <id> [--max <tiempo>] [--every <tiempo>]",
+	},
+	"cmdhelp.watch question.options": {
+		en: "--max\tthe longest it waits. Default: 12h.\n--every\thow often it looks. Default: 5s; 1s at least.",
+		es: "--max\tlo más que espera. Por defecto, 12h.\n--every\tcada cuánto mira. Por defecto, 5s; 1s como mínimo.",
+	},
+	"cmdhelp.watch question.example": {
+		en: "augmented-brain watch question 3f9a1c07",
+		es: "augmented-brain watch question 3f9a1c07",
 	},
 	"cmdhelp.telegram.what": {
 		en: "Connects your own Telegram account to your assistant, as one more device of it: see Telegram (your account). It is five commands, connect, status, disconnect, waits and check, each with its own section. Linux (with secret-tool, the keychain's command) and macOS only: elsewhere they say so and end with 1. Without a subcommand, or with another, telegram prints its usage.",

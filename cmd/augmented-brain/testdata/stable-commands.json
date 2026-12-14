@@ -22,7 +22,10 @@
   "doctor": [],
   "help": [],
   "hook": [
+    "event elicitation",
     "event post-compact",
+    "event post-tool-use",
+    "event post-tool-use-failure",
     "event pre-tool-use",
     "event session-end",
     "event session-start",
@@ -105,5 +108,9 @@
     "max",
     "repo",
     "task"
+  ],
+  "watch question": [
+    "every",
+    "max"
   ]
 }

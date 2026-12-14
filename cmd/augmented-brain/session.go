@@ -472,6 +472,9 @@ func sessionList(c *config.Config, sys remote.System, out, errOut io.Writer) int
 				continue
 			}
 		}
+		if state == "active" && x.Waiting != "" {
+			state = i18n.T(c.Language, "session.list.asking", x.Waiting, x.Unit)
+		}
 		switch state {
 		case remote.Retired:
 			state = i18n.T(c.Language, "session.list.retired", task)

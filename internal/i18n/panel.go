@@ -2276,6 +2276,34 @@ var panelMessages = map[string]msg{
 		en: "1 day late",
 		es: "1 día de retraso",
 	},
+	"panel.today.questions": {
+		en: "Questions waiting for your answer",
+		es: "Preguntas que esperan tu respuesta",
+	},
+	"panel.today.questions.hint": {
+		en: "A program the session uses (an MCP server) asked you this. Nobody was at the session's terminal, so augmented brain answered no for now and the session went on. Accept, and it does it again and the answer is yes; decline, and it goes on without it.",
+		es: "Un programa que usa la sesión (un servidor MCP) te ha preguntado esto. No había nadie en la terminal de la sesión, así que augmented brain ha contestado que no, de momento, y la sesión ha seguido. Si aceptas, lo vuelve a hacer y la respuesta es sí; si rechazas, sigue sin ello.",
+	},
+	"panel.question.meta": {
+		en: "%s asks, at %s",
+		es: "Pregunta %s, a las %s",
+	},
+	"panel.question.accept": {
+		en: "Accept",
+		es: "Aceptar",
+	},
+	"panel.question.decline": {
+		en: "Decline",
+		es: "Rechazar",
+	},
+	"panel.ok.question": {
+		en: "Answer saved: the session hears of it within a few seconds.",
+		es: "Respuesta guardada: la sesión se entera en unos segundos.",
+	},
+	"panel.err.question": {
+		en: "That question is no longer waiting for an answer.",
+		es: "Esa pregunta ya no está esperando respuesta.",
+	},
 	"panel.today.dead1": {
 		en: "1 session cut off",
 		es: "1 sesión cortada",

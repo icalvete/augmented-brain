@@ -123,6 +123,10 @@ lista las sesiones de tarea abiertas en este ordenador: la tarea, si corre y su 
   límite. Con el acceso remoto instalado (`augmented-brain remote install`), la sesión
   se despierta entonces, sola, y sigue con su tarea; te avisa cuando empieza la espera
   y cuando las sesiones han vuelto. Sin él, escríbele cuando vuelva el límite.
+- **parada, esperando una respuesta que solo enseña su terminal**: algo ha hecho una
+  pregunta en la terminal de la sesión, y Claude Desktop y claude.ai solo dicen que te
+  espera en tu ordenador. La línea da el `claude attach` que la abre allí. Mira
+  [Cuando un programa hace una pregunta](#cuando-un-programa-hace-una-pregunta).
 
 ```bash
 augmented-brain session stop task-new-website
@@ -180,6 +184,39 @@ rama base, apunta el resultado en la tarea, para que tus otras sesiones se enter
 aunque esta ya no esté, y la sesión te avisa en el acto. Nunca espera para siempre: 3
 horas como mucho. Necesita `gh`, el comando de GitHub, con tu login. Todas las opciones,
 en [`watch pr`](commands.md#augmented-brain-watch-pr).
+
+## Cuando un programa hace una pregunta
+
+Una sesión usa otros programas a través de servidores MCP (un conector, como uno para
+las herramientas de tu empresa). Algunos te piden que confirmes antes de hacer algo:
+«¿Escribo este registro?». Claude Code enseña esa pregunta solo en la terminal de la
+sesión. La sesión de una tarea corre en segundo plano, sin nadie en su terminal, y
+Claude Desktop y claude.ai solo dicen que te espera en tu ordenador, sin la pregunta. La
+sesión se quedaría parada ahí.
+
+Por eso, en la sesión de una tarea, augmented brain contesta que no en el acto, guarda la
+pregunta y la sesión sigue. Después:
+
+1. La sesión te cuenta en el chat qué pregunta el programa y te manda una
+   notificación. Las dos cosas llegan a Claude Desktop y al móvil.
+2. Contestas en la página **Hoy** del panel: **Aceptar** o **Rechazar**. Funciona también
+   desde el móvil, con el panel en el móvil (mira [El panel](panel.md)).
+3. La sesión se entera en unos segundos. Si aceptaste, vuelve a hacer lo mismo, y esta
+   vez augmented brain le contesta al programa que sí.
+
+Tu sí vale una vez, para esa misma pregunta de ese programa en esa tarea, y solo
+durante dos horas. La sesión no puede contestar por ti: solo espera, con
+`augmented-brain watch question`. El panel queda fuera de su alcance, y el fichero que
+guarda las respuestas es de los que protege el [guardia](guard.md).
+
+Una pregunta que pide algo más que un sí, como un campo que rellenar o una página que
+abrir, se queda en la terminal, como antes. Entonces `session list` dice que la sesión
+está parada y da el `claude attach` que la abre allí; en Linux, con el acceso remoto
+instalado (`augmented-brain remote install`), además te avisa en la siguiente respuesta de
+cualquier sesión. Así te enteras también de una sesión parada en un permiso.
+
+Tus otras sesiones, las que tienes delante, siguen con la pregunta en su terminal, como
+la enseña Claude Code.
 
 ## Limpia lo que queda
 
