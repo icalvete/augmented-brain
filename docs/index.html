@@ -70,7 +70,7 @@
    "name": "Is it free?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "augmented brain is: open source, under the MIT license, with no account and no subscription. But it works with Claude Code, which needs a paid Claude account (Pro or above)."
+    "text": "augmented brain is. It is open source, under the MIT license, with no account and no subscription. But it runs on Claude Code, which needs a paid Claude account (Pro or above)."
    }
   },
   {
@@ -99,7 +99,7 @@
   },
   {
    "@type": "Question",
-   "name": "What happens when I run out of Claude usage?",
+   "name": "What happens when I hit Claude's usage limit?",
    "acceptedAnswer": {
     "@type": "Answer",
     "text": "Your task sessions wait and go on by themselves. On Linux, with remote access installed, augmented brain reads when the limit resets and wakes each session then, with its whole conversation. It tells you when the wait begins and when they are back."
@@ -147,7 +147,7 @@
       <img class="hero-logo" src="img/logo.svg" alt="augmented brain" width="220" height="181">
       <p class="kicker">For Claude Code · Linux, macOS and Windows · free and open source</p>
       <h1>Claude Code that remembers your work.</h1>
-      <p class="lead">augmented brain keeps your tasks, decisions and rules as plain files on your computer. Every session starts where the last one stopped, works with a method, and asks you before anything risky.</p>
+      <p class="lead">augmented brain keeps your tasks, decisions and rules as plain files on your computer. Every session picks up where the last one stopped, follows a method, and asks you before anything risky.</p>
       <div class="actions">
         <a class="btn" href="#start">Install</a>
         <a class="link" href="#how">See how it works</a>
@@ -213,7 +213,7 @@
         <button type="button" data-goto="wed">Wednesday</button>
         <button type="button" class="play" data-pause="Pause" data-play="Play" data-again="Watch again">Pause</button>
       </div>
-      <p class="demo-caption">A recreated example, with made-up tasks. Approving each rule yourself is a choice on the panel’s Guard page. With you, the tasks are yours.</p>
+      <p class="demo-caption">A recreated example, with made-up tasks. Approving each rule yourself is a choice on the panel’s Guard page. The real ones will be yours.</p>
     </div>
   </div>
 
@@ -225,7 +225,7 @@
       </div>
       <div class="versus">
         <div class="side without">
-          <p class="label">Without</p>
+          <p class="label">Without augmented brain</p>
           <div class="bubble you">Let's carry on with the passport.</div>
           <div class="bubble ai">Sure! Which passport? Where are you travelling?</div>
           <p class="after">Fifteen minutes explaining it all again.</p>
@@ -250,7 +250,7 @@
         <div>
           <h3><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18M10 8h5M10 12h5"/></svg></span>A memory</h3>
           <p>Every task, decision and lesson is a Markdown file on your computer. Each session reads them first, so it starts where the last one stopped.</p>
-          <p>Open them with any editor. No account and no cloud: if you stop using augmented brain, your notes stay. <a href="guide/notes.html">Your notes</a>.</p>
+          <p>Open them with any editor. No account and no lock-in: if you stop using augmented brain, your notes stay right there. <a href="guide/notes.html">Your notes</a>.</p>
         </div>
         <pre class="file" aria-label="Example of a task file"><span class="fname">tasks/task-renew-the-passport.md</span><span class="fm">---
 title: Renew the passport
@@ -340,13 +340,13 @@ your hands, before the June trip.
 
   <section id="more">
     <div class="wrap">
-      <div class="head"><h2>And also</h2></div>
+      <div class="head"><h2>There's more</h2></div>
       <ul class="also">
-        <li><b>A backup of yours.</b> Each space can go to a private git repository you choose, by itself after every session. A new computer gets it all back with one command. <a href="guide/backup.html">Backup</a>.</li>
-        <li><b>Work and personal, apart.</b> Each space has its own notes, rules and backup; the folder you open picks it. <a href="guide/spaces.html">Spaces</a>.</li>
+        <li><b>Your own backup.</b> Each space backs itself up after every session, to a private git repository you choose. On a new computer, one command brings it all back. <a href="guide/backup.html">Backup</a>.</li>
+        <li><b>Work and personal, kept apart.</b> Each space has its own notes, rules and backup; the folder you open decides which one you are in. <a href="guide/spaces.html">Spaces</a>.</li>
         <li><b>Reminders and an inbox.</b> “Remind me on Thursday…” comes up on Thursday. A loose idea goes to the inbox, without opening a task. <a href="guide/phrases.html">What to say</a>.</li>
         <li><b>A weekly review.</b> Empty the inbox and look at stalled tasks, one at a time, in about ten minutes. <a href="guide/weekly-review.html">Weekly review</a>.</li>
-        <li><b>Your services.</b> Calendar, mail, documents and Jira can join in. <a href="guide/connect-services.html">Connect services</a>.</li>
+        <li><b>Your other tools.</b> It can work with your calendar, mail, documents and Jira. <a href="guide/connect-services.html">Connect services</a>.</li>
         <li><b>From anywhere.</b> Reach Claude on your computer from your phone or another computer, also after a reboot. <a href="guide/remote.html">Remote access</a>.</li>
       </ul>
     </div>
@@ -356,11 +356,11 @@ your hands, before the June trip.
     <div class="wrap">
       <div class="head"><h2>Questions</h2></div>
       <div class="faq">
-        <details><summary>Is it free?</summary><p>augmented brain is: open source, under the MIT license, with no account and no subscription. But it works with Claude Code, which needs a paid Claude account (Pro or above).</p></details>
+        <details><summary>Is it free?</summary><p>augmented brain is. It is open source, under the MIT license, with no account and no subscription. But it runs on Claude Code, which needs a paid Claude account (Pro or above).</p></details>
         <details><summary>Do my notes leave my machine?</summary><p>augmented brain never sends them anywhere: they stay in files on your machine. Your assistant reads them to work, like any other file it opens, so they travel with the conversation. With a backup, they also go to a private git repository you choose.</p></details>
         <details><summary>Which assistants does it work with?</summary><p>Claude Code, today: in the Claude desktop app or in a terminal. The tools for your notes run as an MCP server, which other assistants speak too. But reading your notes at the start of a session and the guard rely on Claude Code's hooks, so no other assistant is supported yet.</p></details>
         <details><summary>Does it work on Windows?</summary><p>Yes: Windows 10 and 11, with one PowerShell command. Claude runs its commands in Git Bash, which the installer sets up, so the guard works there too. See <a href="guide/install.html">Installing</a>.</p></details>
-        <details><summary>What happens when I run out of Claude usage?</summary><p>Your task sessions wait and go on by themselves. On Linux, with remote access installed, augmented brain reads when the limit resets and wakes each session then, with its whole conversation. It tells you when the wait begins and when they are back. See <a href="guide/task-sessions.html">A session per task</a>.</p></details>
+        <details><summary>What happens when I hit Claude's usage limit?</summary><p>Your task sessions wait and go on by themselves. On Linux, with remote access installed, augmented brain reads when the limit resets and wakes each session then, with its whole conversation. It tells you when the wait begins and when they are back. See <a href="guide/task-sessions.html">A session per task</a>.</p></details>
         <details><summary>What if I stop using it?</summary><p>Your notes stay where they are, as plain files. There is nothing to export.</p></details>
       </div>
       <div class="close">
