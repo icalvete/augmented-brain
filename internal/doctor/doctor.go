@@ -769,13 +769,17 @@ func telegramWaits(e Env, c *config.Config) []Check {
 	return []Check{{OK, i18n.T(l, "doctor.telegram.waits", len(waits)), ""}}
 }
 
+// systemKeychain is this computer's keychain, when Env does not say; a variable, so
+// tests never depend on it.
+var systemKeychain = keyring.Check
+
 // keychainCheck says whether the system keychain is open. A computer without a desktop
 // starts with it locked, and then no secret can be read: lookups answer as if each
 // were missing, Telegram reads as not connected. Said only where it can be known.
 func keychainCheck(e Env, l string) []Check {
 	state := e.Keychain
 	if state == nil {
-		state = keyring.Check
+		state = systemKeychain
 	}
 	switch state() {
 	case keyring.KeychainOpen:

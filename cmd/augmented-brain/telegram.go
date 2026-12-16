@@ -28,6 +28,10 @@ var telegramPath = telegramprog.Path
 // telegramInstall downloads it; a variable, for tests.
 var telegramInstall = telegramprog.Install
 
+// keychainState says whether the system keychain is open or locked; a variable, so
+// tests never depend on this computer's keychain.
+var keychainState = keyring.Check
+
 // setTelegramTimer and unsetTelegramTimer set and remove the timer that looks for the
 // replies tasks wait for; variables, so tests never touch the real systemd or launchd.
 var (
@@ -85,7 +89,7 @@ func cmdTelegram(args []string, in io.Reader, out, errOut io.Writer) int {
 		if rest[0] != "connect" {
 			// Without the program nothing can reach Telegram, but a session in the
 			// keychain still means connected: connect brings the program, with no QR.
-			if keyring.Check() == keyring.KeychainLocked {
+			if keychainState() == keyring.KeychainLocked {
 				fmt.Fprintln(out, i18n.Message(l, keyring.LockedError()))
 			} else if telegramprog.SessionSaved() {
 				fmt.Fprintln(out, i18n.T(l, "telegram.status.noprogram"))
