@@ -209,8 +209,10 @@ Tu respuesta va en el panel, no en el chat: un sí escrito a la sesión no vale.
 sesión lo vuelve a intentar antes de que contestes, augmented brain vuelve a decir que no
 y la sesión te recuerda dónde contestar.
 
-Tu sí vale una vez, para esa misma pregunta de ese programa en esa tarea, y solo
-durante dos horas. La sesión no puede contestar por ti: solo espera, con
+Tu sí vale una vez, para la misma llamada en la que se hizo la pregunta (la misma
+herramienta, los mismos argumentos) en esa tarea, y solo durante dos horas. El programa
+puede redactar su pregunta algo distinta al repetirla; si la sesión cambia lo que envía,
+tu sí no vale. La sesión no puede contestar por ti: solo espera, con
 `augmented-brain watch question`. El panel queda fuera de su alcance, y el fichero que
 guarda las respuestas es de los que protege el [guardia](guard.es.md).
 

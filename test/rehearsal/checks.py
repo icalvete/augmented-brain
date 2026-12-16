@@ -387,6 +387,9 @@ try:
     told = json.loads(out or "{}").get("hookSpecificOutput", {}).get("additionalContext", "")
     qid = re.search(r"watch question (\w+)", told)
     report("the model is told, with the question", qid is not None and RUN in told, told[:120])
+    # 1.6.2: before an MCP call, pre-mcp-call never decides on it.
+    code, out, _ = ab("hook", "pre-mcp-call", inp=json.dumps(dict(done, hook_event_name="PreToolUse")), cwd=work)
+    report("pre-mcp-call lets the call through, silent", code == 0 and out.strip() == "", out[:80])
     # 1.6.1: asked again before the user answers, the model is told again, same question.
     ab("hook", "elicitation", inp=json.dumps(elicit), cwd=work)
     code, out, _ = ab("hook", "post-tool-use", inp=json.dumps(done), cwd=work)

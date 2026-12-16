@@ -2,6 +2,7 @@ package state
 
 import (
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -60,7 +61,16 @@ type Question struct {
 	// answer: the assistant called the tool again before the user answered on the
 	// panel (measured on 15-dic: the user said yes in the chat, which does not count).
 	// Each time it is told again, so it knows why the call was declined once more.
-	Again    int       `json:"again,omitempty"`
+	Again int `json:"again,omitempty"`
+	// Call is the tool call it was asked in: the tool and a digest of its arguments
+	// (CallKey), kept by the PostToolUse hook. The user's yes opens that very call again,
+	// and no other: the server's wording may change from one call to the next (measured
+	// on 16-dic: Hub adds reviewer notes it writes anew each time), the call may not.
+	Call string `json:"call,omitempty"`
+	// Armed is when the same call started again after the user's yes (the PreToolUse
+	// hook): the next question of this server in this task, during that call, is
+	// answered yes. The call's end takes it back.
+	Armed    time.Time `json:"armed,omitzero"`
 	Answer   string    `json:"answer,omitempty"` // "", Accept or Decline
 	Answered time.Time `json:"answered,omitzero"`
 	// Used: the yes opened a call already; it never opens another.
@@ -128,17 +138,20 @@ func Ask(cfgDir string, q Question, now time.Time) (string, error) {
 	return id, err
 }
 
-// TakeYes looks for the user's yes to this question of this server in this task, not
-// used and not older than AnswerKeep. When there is one, it is used up and ok is true.
+// TakeYes looks for the user's yes to a question of this server in this task, not used
+// and not older than AnswerKeep, whose call was started again (Arm). A question whose
+// call is not known (the PostToolUse hook did not run) is matched by its very words
+// instead. When there is one, it is used up and ok is true.
 func TakeYes(cfgDir, task, server, message string, now time.Time) (ok bool) {
 	if task == "" {
 		return false
 	}
 	_ = changeQuestions(cfgDir, now, func(list []Question) []Question {
 		for i, q := range list {
-			if q.Answer == Accept && !q.Used && q.Task == task && q.Server == server && q.Message == message &&
-				now.Sub(q.Answered) <= AnswerKeep {
-				list[i].Used, ok = true, true
+			if q.Answer == Accept && !q.Used && q.Task == task && q.Server == server &&
+				now.Sub(q.Answered) <= AnswerKeep &&
+				(q.Call == "" && q.Message == message || !q.Armed.IsZero() && now.Sub(q.Armed) <= armKeep) {
+				list[i].Used, list[i].Armed, ok = true, time.Time{}, true
 				return list
 			}
 		}
@@ -147,9 +160,56 @@ func TakeYes(cfgDir, task, server, message string, now time.Time) (ok bool) {
 	return ok
 }
 
+// armKeep bounds an armed yes, should the call's end never be heard of (a hook that
+// did not run): a server asks during the call, within seconds of its start.
+const armKeep = 10 * time.Minute
+
+// CallKey names a tool call: the tool and a digest of its arguments, the same for the
+// same arguments whatever their order.
+func CallKey(tool string, args map[string]any) string {
+	data, _ := json.Marshal(args) // map keys come out sorted
+	sum := sha256.Sum256(data)
+	return tool + " " + hex.EncodeToString(sum[:])
+}
+
+// Arm readies the user's yes when its very call starts again in this task: the
+// question was accepted, not used, and asked in a call with this key.
+func Arm(cfgDir, task, call string, now time.Time) (ok bool) {
+	if task == "" || call == "" {
+		return false
+	}
+	_ = changeQuestions(cfgDir, now, func(list []Question) []Question {
+		for i, q := range list {
+			if q.Answer == Accept && !q.Used && q.Task == task && q.Call == call && now.Sub(q.Answered) <= AnswerKeep {
+				list[i].Armed, ok = now, true
+				return list
+			}
+		}
+		return list
+	})
+	return ok
+}
+
+// Disarm takes back the yes armed in this task when a call ends: it opened that call's
+// question, or the server did not ask, and it must not open another call.
+func Disarm(cfgDir, task string, now time.Time) {
+	if task == "" {
+		return
+	}
+	_ = changeQuestions(cfgDir, now, func(list []Question) []Question {
+		for i, q := range list {
+			if q.Task == task && !q.Armed.IsZero() {
+				list[i].Armed = time.Time{}
+			}
+		}
+		return list
+	})
+}
+
 // TakeUntold returns the questions of this session the assistant was not told of yet,
-// and marks them told.
-func TakeUntold(cfgDir, session string, now time.Time) []Question {
+// and marks them told. call is the tool call they were asked in (CallKey): a question
+// keeps the first.
+func TakeUntold(cfgDir, session, call string, now time.Time) []Question {
 	if session == "" {
 		return nil
 	}
@@ -158,6 +218,9 @@ func TakeUntold(cfgDir, session string, now time.Time) []Question {
 		for i, q := range list {
 			if q.Session == session && q.Pending() && !q.Told {
 				list[i].Told = true
+				if list[i].Call == "" {
+					list[i].Call = call
+				}
 				out = append(out, list[i])
 			}
 		}

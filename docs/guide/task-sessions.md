@@ -203,8 +203,10 @@ Your answer goes on the panel, not in the chat: a yes written to the session doe
 count. If the session tries again before you answer, augmented brain says no again and
 the session tells you once more where to answer.
 
-Your yes counts once, for that very question of that program in that task, and only
-for two hours. The session cannot answer for you: it only waits, with
+Your yes counts once, for the very call the question was asked in (the same tool, the
+same arguments) in that task, and only for two hours. The program may word its question
+a little differently when asked again; if the session changes what it sends, your yes
+does not count. The session cannot answer for you: it only waits, with
 `augmented-brain watch question`. The panel is out of its reach, and the file that keeps
 the answers is one of those the [guard](guard.md) protects.
 
