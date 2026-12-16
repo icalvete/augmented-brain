@@ -204,6 +204,10 @@ pregunta y la sesión sigue. Después:
 3. La sesión se entera en unos segundos. Si aceptaste, vuelve a hacer lo mismo, y esta
    vez augmented brain le contesta al programa que sí.
 
+Tu respuesta va en el panel, no en el chat: un sí escrito a la sesión no vale. Si la
+sesión lo vuelve a intentar antes de que contestes, augmented brain vuelve a decir que no
+y la sesión te recuerda dónde contestar.
+
 Tu sí vale una vez, para esa misma pregunta de ese programa en esa tarea, y solo
 durante dos horas. La sesión no puede contestar por ti: solo espera, con
 `augmented-brain watch question`. El panel queda fuera de su alcance, y el fichero que

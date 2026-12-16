@@ -53,8 +53,14 @@ type Question struct {
 	Server  string    `json:"server"`  // the MCP server that asked
 	Message string    `json:"message"` // its question, as it wrote it
 	Asked   time.Time `json:"asked"`
-	// Told is when the assistant was told of it (the PostToolUse hook): once.
-	Told     bool      `json:"told,omitempty"`
+	// Told is when the assistant was told of it (the PostToolUse hook): once per time
+	// it was asked.
+	Told bool `json:"told,omitempty"`
+	// Again counts the times the server asked it again while it waited for the user's
+	// answer: the assistant called the tool again before the user answered on the
+	// panel (measured on 15-dic: the user said yes in the chat, which does not count).
+	// Each time it is told again, so it knows why the call was declined once more.
+	Again    int       `json:"again,omitempty"`
 	Answer   string    `json:"answer,omitempty"` // "", Accept or Decline
 	Answered time.Time `json:"answered,omitzero"`
 	// Used: the yes opened a call already; it never opens another.
@@ -101,13 +107,15 @@ func changeQuestions(cfgDir string, now time.Time, change func([]Question) []Que
 
 // Ask records a question and returns its id. The same question of the same server in
 // the same session, still waiting, is not recorded twice: the assistant may call the
-// tool again before the user answers.
+// tool again before the user answers. Then it counts in Again and is to be told again.
 func Ask(cfgDir string, q Question, now time.Time) (string, error) {
 	var id string
 	err := changeQuestions(cfgDir, now, func(list []Question) []Question {
-		for _, o := range list {
+		for i, o := range list {
 			if o.Pending() && o.Session == q.Session && o.Server == q.Server && o.Message == q.Message {
 				id = o.ID
+				list[i].Again++
+				list[i].Told = false
 				return list
 			}
 		}

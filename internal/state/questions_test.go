@@ -103,6 +103,29 @@ func TestQuestionToldOnce(t *testing.T) {
 	}
 }
 
+// Asked again before the user answered (the assistant called the tool again, say after
+// a yes in the chat), the question is the same one, and the assistant is told again.
+func TestQuestionAskedAgainIsToldAgain(t *testing.T) {
+	dir := t.TempDir()
+	now := time.Date(2026, 12, 15, 9, 31, 0, 0, time.UTC)
+	q := Question{Task: "task-a", Session: "s1", Server: "hub", Message: "Open this Work?"}
+	id, _ := Ask(dir, q, now)
+	if got := TakeUntold(dir, "s1", now); len(got) != 1 || got[0].Again != 0 {
+		t.Fatalf("first time: %+v", got)
+	}
+	again, _ := Ask(dir, q, now.Add(18*time.Minute))
+	if again != id {
+		t.Fatalf("asked again: id %s, want %s", again, id)
+	}
+	got := TakeUntold(dir, "s1", now.Add(18*time.Minute))
+	if len(got) != 1 || got[0].ID != id || got[0].Again != 1 {
+		t.Fatalf("asked again: %+v", got)
+	}
+	if n := len(PendingQuestions(dir, now.Add(18*time.Minute))); n != 1 {
+		t.Errorf("%d questions pending, want 1", n)
+	}
+}
+
 func TestQuestionsForgotten(t *testing.T) {
 	dir := t.TempDir()
 	now := time.Date(2026, 12, 14, 18, 0, 0, 0, time.UTC)

@@ -387,6 +387,11 @@ try:
     told = json.loads(out or "{}").get("hookSpecificOutput", {}).get("additionalContext", "")
     qid = re.search(r"watch question (\w+)", told)
     report("the model is told, with the question", qid is not None and RUN in told, told[:120])
+    # 1.6.1: asked again before the user answers, the model is told again, same question.
+    ab("hook", "elicitation", inp=json.dumps(elicit), cwd=work)
+    code, out, _ = ab("hook", "post-tool-use", inp=json.dumps(done), cwd=work)
+    again = json.loads(out or "{}").get("hookSpecificOutput", {}).get("additionalContext", "")
+    report("asked again, the model is told again", qid is not None and ("watch question " + qid.group(1)) in again, again[:120])
     if qid:
         code, out, err = ab("watch", "question", qid.group(1), "--max", "2s", "--every", "1s")
         report("watch question waits, and gives up at --max", code == 1, (out + err).strip()[:100])

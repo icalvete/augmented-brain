@@ -198,6 +198,10 @@ session goes on. Then:
 3. The session hears of it within a few seconds. If you accepted, it does the same
    again, and this time augmented brain answers the program yes.
 
+Your answer goes on the panel, not in the chat: a yes written to the session does not
+count. If the session tries again before you answer, augmented brain says no again and
+the session tells you once more where to answer.
+
 Your yes counts once, for that very question of that program in that task, and only
 for two hours. The session cannot answer for you: it only waits, with
 `augmented-brain watch question`. The panel is out of its reach, and the file that keeps
