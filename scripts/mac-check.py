@@ -159,7 +159,13 @@ def keychain(base):
 
         html, took = secrets_page()
         report("unlocked: the Secrets page finds it", "in the keychain" in html, f"{took:.1f} s")
+        # How a keychain says it is locked, measured to write the macOS side of
+        # keyring.Check: what show-keychain-info answers, open and locked.
+        icode, iout, itook = run(["security", "show-keychain-info", kc], env=KEYCHAIN_ENV, timeout=15)
+        info("open: show-keychain-info", f"exit {icode}, {itook:.1f} s: {iout[:160]}")
         code, out, _ = run(["security", "lock-keychain", kc], env=KEYCHAIN_ENV)
+        icode, iout, itook = run(["security", "show-keychain-info", kc], env=KEYCHAIN_ENV, timeout=15)
+        info("locked: show-keychain-info", f"exit {icode}, {itook:.1f} s: {iout[:160]}")
         # Proof that it is locked: the value needs it open, and with no one at the
         # screen macOS refuses (or would wait for a password) instead of giving it.
         vcode, vout, vtook = run(["security", "find-generic-password", "-s", "ab-check", "-a", "probe", "-w", kc], env=KEYCHAIN_ENV, timeout=15)
