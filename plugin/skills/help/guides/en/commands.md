@@ -37,6 +37,7 @@ with these guides, or with no question proposes your next step.
 | Add a space | [`space add`](#augmented-brain-space-add) |
 | Check my notes after editing them by hand | [`check`](#augmented-brain-check) |
 | Find out what is wrong | [`doctor`](#augmented-brain-doctor) |
+| Know whether the keychain is open | [`keychain`](#augmented-brain-keychain) |
 | Bring in a memory Claude Code already wrote | [`import`](#augmented-brain-import) |
 | Back up a space now | [`backup`](#augmented-brain-backup) |
 | Connect a space to its backup repository | [`backup setup`](#augmented-brain-backup-setup) |
@@ -274,7 +275,7 @@ something that fails. Under a line that needs work, `→` says what to do. It ch
   folder yet, or, on Linux, linger is off); the panel from another device, once you have
   used it (Tailscale, HTTPS, and an address left published).
 - **The keychain:** on Linux, whether the system keychain is open, locked (with a line
-  that asks for its password and opens it) or not made yet.
+  that asks for its password, opens it and says whether it opened) or not made yet.
 - **Codex:** when Codex is on the computer, whether augmented brain is installed there
   and, if it is, whether Codex runs its hooks and `unified_exec_tty` is off (see
   `codex status`).
@@ -282,6 +283,25 @@ something that fails. Under a line that needs work, `→` says what to do. It ch
 It ends with an error when something fails. When the configuration cannot be read, it
 points to `config history` and `config restore`. See
 [Troubleshooting](troubleshooting.md).
+
+## augmented-brain keychain
+
+Says whether this computer's keychain is open, and how to open it when it is not. It
+never reads a secret, nor the password.
+
+Syntax: `augmented-brain keychain`
+
+```bash
+augmented-brain keychain
+```
+
+The line that opens the keychain on Linux ends with it: `gnome-keyring-daemon` ends
+without an error also when the password is wrong, so without it you cannot tell. When
+the keychain is locked, it looks again for up to 3 seconds before saying so, because
+gnome-keyring opens it a moment after it gets the password.
+
+It ends with 0 when the keychain is open, 1 when it is locked or not made yet, and 2 when
+it cannot be known here (no Secret Service: macOS, Windows, or a Linux without one).
 
 ## augmented-brain import
 
@@ -1275,7 +1295,9 @@ The events:
 - `user-prompt-submit`: before Claude answers a message. It tells Claude which tasks
   changed outside its session since it last looked (another session closed one, the
   panel changed its next step), so it reads them again instead of trusting what it read
-  earlier. It never holds up the message.
+  earlier. While the keychain is locked, it also tells Claude, and you, on every
+  message: a session that started with it open would not know. It never holds up the
+  message.
 - `stop`: after each answer. It takes milliseconds, and:
   - reminds Claude to write in the journal of its session's task, once, after 20
     minutes without writing, or right away after a command that changes something
@@ -1304,7 +1326,9 @@ The events:
   [When a program asks a question](task-sessions.md#when-a-program-asks-a-question).
 - `post-tool-use` and `post-tool-use-failure`: after a call to such a program. When
   `elicitation` has just kept a question of this session, they tell Claude what was
-  asked and how you answer it.
+  asked and how you answer it. They also run after a shell command that reads a secret
+  (`secret-tool`, or `security` on macOS): when the keychain is locked, they tell Claude
+  that this is why the command found nothing.
 - `update-check`: not a call of Claude Code. Once a day, `session-start` runs it in the
   background to ask GitHub for the latest version, so no session waits for the network.
   A new version is told at the next session start.

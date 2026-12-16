@@ -89,22 +89,25 @@ The first time, this command creates the keychain with the password typed; after
 it opens it. It asks for the password without showing it:
 
 ```bash
-read -rsp 'Keychain: ' P; echo; printf '%s' "$P" | gnome-keyring-daemon --unlock --replace --components=secrets --daemonize; unset P
+read -rsp 'Keychain: ' P; echo; printf '%s' "$P" | gnome-keyring-daemon --unlock --replace --components=secrets --daemonize; unset P; augmented-brain keychain
 ```
 
 It prints a couple of lines, such as `Replacing daemon…` and `GNOME_KEYRING_CONTROL=…`:
-that is normal. A wrong password prints the same, and the keychain stays closed. To check
-that it is open, run `augmented-brain doctor` (its keychain line says open or locked), or
-store a test value and take it out again; an error means it is closed:
-
-```bash
-printf x | secret-tool store --label=test service test name test && secret-tool clear service test name test && echo open
-```
+that is normal. `gnome-keyring-daemon` says the same with a wrong password, so the line
+ends with [`augmented-brain keychain`](commands.md#augmented-brain-keychain), which says
+whether the keychain opened. If it says it is locked, the password was not the right one:
+run the line again.
 
 Choose a password just for this keychain, and keep it in your password manager: it is
-needed after every reboot. While the keychain is closed, augmented brain does not take a
-secret for missing: every new Claude session, `doctor`, `restore` and the panel's Secrets
-page say it is locked, with a line that opens it.
+needed after every reboot, and also when the keychain's program stops and comes back
+locked, which can happen without a reboot. Never make a new keychain to get out of a
+locked one: a new keychain loses every secret the old one holds. Keep a copy of your
+secrets somewhere else too, such as your password manager.
+
+While the keychain is closed, augmented brain does not take a secret for missing: every
+new Claude session, `doctor`, `restore` and the panel's Secrets page say it is locked,
+with the line that opens it. A session that is already running hears it before each
+answer, and you see it in its window.
 
 ### 5. Your spaces
 

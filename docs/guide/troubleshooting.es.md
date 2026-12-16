@@ -296,12 +296,15 @@ copia de seguridad» en una carpeta del espacio. O lanza allí `augmented-brain 
 ### «El llavero está cerrado»
 
 En un Linux sin escritorio nadie teclea la contraseña del llavero al arrancar, así que
-tras cada reinicio está cerrado. Mientras lo está, no se puede leer ningún secreto: al
-buscar uno responde como si no estuviera, y Telegram sale como no conectado. Cada sesión
-nueva de Claude, `doctor`, `restore`, `telegram check` y el panel lo dicen, con una línea
-que pide la contraseña sin enseñarla y abre el llavero. Lánzala en una terminal de ese
-ordenador. Con una contraseña equivocada sigue cerrado sin dar error: `doctor` lo dice.
-Lo tienes en [Un servidor sin escritorio](server.es.md).
+tras cada reinicio está cerrado. También vuelve cerrado cuando su programa se para, en
+cualquier Linux, con escritorio o sin él, y sin reiniciar. Mientras está cerrado, no se
+puede leer ningún secreto: al buscar uno responde como si no estuviera, y Telegram sale
+como no conectado. Cada sesión nueva de Claude, `doctor`, `restore`, `telegram check` y
+el panel lo dicen, y una sesión que ya está en marcha se entera antes de cada respuesta.
+Dan una línea que pide la contraseña sin enseñarla, abre el llavero y dice si se ha
+abierto. Lánzala en una terminal de ese ordenador. Si dice que sigue cerrado, la
+contraseña era mala: vuelve a probar. Nunca crees un llavero nuevo en su lugar: pierde
+todos los secretos del viejo. Lo tienes en [Un servidor sin escritorio](server.es.md).
 
 ### Después de recuperar una copia, nada pregunta antes de tocar producción, o Claude no puede hacer push
 

@@ -111,6 +111,18 @@ var cmdHelpMessages = map[string]msg{
 		en: "augmented-brain doctor",
 		es: "augmented-brain doctor",
 	},
+	"cmdhelp.keychain.what": {
+		en: "Says whether this computer's keychain is open, and how to open it when it is not. It never reads a secret, nor the password.",
+		es: "Dice si el llavero de este ordenador está abierto y, si no, cómo abrirlo. Nunca lee un secreto ni la contraseña.",
+	},
+	"cmdhelp.keychain.syntax": {
+		en: "augmented-brain keychain",
+		es: "augmented-brain keychain",
+	},
+	"cmdhelp.keychain.example": {
+		en: "augmented-brain keychain",
+		es: "augmented-brain keychain",
+	},
 	"cmdhelp.import.what": {
 		en: "Brings in a memory Claude Code already wrote. Without --apply it only shows what it would do.",
 		es: "Trae una memoria que Claude Code ya escribió. Sin --apply, solo enseña lo que haría.",

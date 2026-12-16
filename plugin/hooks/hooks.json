@@ -1,5 +1,5 @@
 {
-  "description": "augmented brain: load the space when a session starts, guard commands and file writes (and block them when the guard cannot run), ask before a rule, the profile or the guard's lists are saved when you chose to be asked, tell the assistant which tasks changed outside its session before it answers, remind the assistant to keep the task's journal and warn when the window uses too much memory, keep the summary when the conversation is compacted, back the space up when a session ends, and in a task session running in the background, answer an MCP server's question for now, tell the assistant how the user answers it in the panel, and open the very call the user accepted when it is made again.",
+  "description": "augmented brain: load the space when a session starts, guard commands and file writes (and block them when the guard cannot run), ask before a rule, the profile or the guard's lists are saved when you chose to be asked, tell the assistant which tasks changed outside its session before it answers, warn the assistant and the user when the keychain is found locked while a session runs, remind the assistant to keep the task's journal and warn when the window uses too much memory, keep the summary when the conversation is compacted, back the space up when a session ends, and in a task session running in the background, answer an MCP server's question for now, tell the assistant how the user answers it in the panel, and open the very call the user accepted when it is made again.",
   "hooks": {
     "SessionStart": [
       {
@@ -143,7 +143,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "mcp__.*",
+        "matcher": "mcp__.*|Bash",
         "hooks": [
           {
             "type": "command",
@@ -155,7 +155,7 @@
     ],
     "PostToolUseFailure": [
       {
-        "matcher": "mcp__.*",
+        "matcher": "mcp__.*|Bash",
         "hooks": [
           {
             "type": "command",

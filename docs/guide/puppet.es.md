@@ -84,11 +84,13 @@ La primera vez, el mismo comando crea el llavero con la contraseña que teclea; 
 lo abre. Pide la contraseña sin enseñarla:
 
 ```bash
-read -rsp 'Llavero: ' P; echo; printf '%s' "$P" | gnome-keyring-daemon --unlock --replace --components=secrets --daemonize; unset P
+read -rsp 'Llavero: ' P; echo; printf '%s' "$P" | gnome-keyring-daemon --unlock --replace --components=secrets --daemonize; unset P; augmented-brain keychain
 ```
 
-Mientras está cerrado, augmented brain no da un secreto por perdido: `restore` y la
-página Secretos del panel dicen que no han podido preguntar al llavero.
+La última parte, `augmented-brain keychain`, dice si se ha abierto: con una contraseña
+equivocada, dice que sigue cerrado. Mientras está cerrado, augmented brain no da un
+secreto por perdido: `restore` y la página Secretos del panel dicen que no han podido
+preguntar al llavero.
 
 ### 4. Sus espacios
 

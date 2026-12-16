@@ -80,11 +80,12 @@ The first time, the same command creates the keychain with the password she type
 that, it opens it. It asks for the password without showing it:
 
 ```bash
-read -rsp 'Keychain: ' P; echo; printf '%s' "$P" | gnome-keyring-daemon --unlock --replace --components=secrets --daemonize; unset P
+read -rsp 'Keychain: ' P; echo; printf '%s' "$P" | gnome-keyring-daemon --unlock --replace --components=secrets --daemonize; unset P; augmented-brain keychain
 ```
 
-While it is closed, augmented brain does not take a secret for missing: `restore` and the
-panel's Secrets page say they could not ask the keychain.
+The last part, `augmented-brain keychain`, says whether it opened: with a wrong password,
+it says it is still locked. While it is closed, augmented brain does not take a secret
+for missing: `restore` and the panel's Secrets page say they could not ask the keychain.
 
 ### 4. Her spaces
 

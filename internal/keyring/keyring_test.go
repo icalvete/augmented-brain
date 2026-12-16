@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/icalvete/augmented-brain/internal/i18n"
 )
@@ -131,5 +132,41 @@ func TestLockedError(t *testing.T) {
 		if line := HowToUnlock(l); line != "" && !strings.HasSuffix(msg, line) {
 			t.Errorf("%s: %q does not end with %q", l, msg, line)
 		}
+	}
+}
+
+// Right after the password, the keychain is looked at again for a while: gnome-keyring
+// opens it a moment after --unlock --replace ends. A wrong password leaves it locked
+// at the end of the wait, and an open one is not waited on.
+func TestCheckSettled(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("only Linux has a Secret Service to wait on")
+	}
+	oldAsk, oldSleep := ask, sleep
+	t.Cleanup(func() { ask, sleep = oldAsk, oldSleep })
+	var slept time.Duration
+	sleep = func(d time.Duration) { slept += d }
+	answers := func(locked int) {
+		calls := 0
+		ask = func(string, ...string) (string, string, error) {
+			calls++
+			if calls <= locked {
+				return "b true\n", "", nil
+			}
+			return "b false\n", "", nil
+		}
+	}
+	answers(0)
+	if st := CheckSettled(); st != KeychainOpen || slept != 0 {
+		t.Errorf("open: %v after %v", st, slept)
+	}
+	answers(3)
+	if st := CheckSettled(); st != KeychainOpen {
+		t.Errorf("opening a moment later: %v", st)
+	}
+	slept = 0
+	answers(1000)
+	if st := CheckSettled(); st != KeychainLocked || slept < settle {
+		t.Errorf("wrong password: %v after %v", st, slept)
 	}
 }

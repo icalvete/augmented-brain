@@ -170,6 +170,27 @@ func Check() Keychain {
 	return readLocked(out, errOut, err)
 }
 
+// settle is how long CheckSettled gives a keychain that was just given its password,
+// and how often it looks meanwhile. Variables, for tests.
+var (
+	settle      = 3 * time.Second
+	settleEvery = 250 * time.Millisecond
+	sleep       = time.Sleep
+)
+
+// CheckSettled is Check for right after the password was typed: gnome-keyring-daemon
+// --unlock --replace ends before the new daemon has opened the keychain (measured on
+// gnome-keyring 50: still locked right after, open a second later), so a locked
+// keychain is looked at again for a few seconds before it is called locked.
+func CheckSettled() Keychain {
+	st := Check()
+	for waited := time.Duration(0); st == KeychainLocked && waited < settle; waited += settleEvery {
+		sleep(settleEvery)
+		st = Check()
+	}
+	return st
+}
+
 // readLocked reads busctl's answer ("b true") or gdbus's ("(<true>,)").
 func readLocked(out, errOut string, err error) Keychain {
 	if err != nil {
@@ -192,7 +213,8 @@ func readLocked(out, errOut string, err error) Keychain {
 // it and opens the keychain, for a computer without a desktop, in lang; or "" where it
 // is not known: only gnome-keyring opens this way. The password goes to
 // gnome-keyring-daemon's standard input, never to augmented brain nor to a command line.
-// A wrong password leaves the keychain locked without saying so: Check tells.
+// gnome-keyring-daemon ends with 0 also when the password is wrong, so the line ends
+// with `augmented-brain keychain`, which says whether the keychain opened.
 func HowToUnlock(lang string) string {
 	switch runtime.GOOS {
 	case "linux", "freebsd", "openbsd":

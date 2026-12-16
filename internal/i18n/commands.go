@@ -588,6 +588,7 @@ Usage:
   augmented-brain computer     this computer's name, for its backups and remote sessions (computer name NAME: give it one) (computer primary: the only one that changes your profile and shared rules)
   augmented-brain check        check the notes of this folder's space and rebuild its index
   augmented-brain doctor       say what is missing, and how to fix it
+  augmented-brain keychain     say whether the keychain is open, and how to open it
   augmented-brain import DIR   bring in a memory of Claude Code (--map FILE, --repos-base DIR; --apply to write it)
   augmented-brain backup       save this folder's space to its private repository (--all: every space)
   augmented-brain backup setup URL   connect this folder's space to a private git repository
@@ -622,6 +623,7 @@ Uso:
   augmented-brain computer     el nombre de este ordenador, para sus copias y sesiones remotas (computer name NOMBRE: darle uno) (computer primary: el único que cambia tu perfil y las reglas comunes)
   augmented-brain check        revisa las notas del espacio de esta carpeta y rehace su índice
   augmented-brain doctor       dice qué falta y cómo arreglarlo
+  augmented-brain keychain     dice si el llavero está abierto y cómo abrirlo
   augmented-brain import DIR   trae una memoria de Claude Code (--map FICHERO, --repos-base DIR; --apply para escribirla)
   augmented-brain backup       guarda el espacio de esta carpeta en su repositorio privado (--all: todos los espacios)
   augmented-brain backup setup URL   conecta el espacio de esta carpeta a un repositorio git privado
