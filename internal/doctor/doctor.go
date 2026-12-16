@@ -775,7 +775,7 @@ func telegramWaits(e Env, c *config.Config) []Check {
 func keychainCheck(e Env, l string) []Check {
 	state := e.Keychain
 	if state == nil {
-		state = keyring.Check
+		state = keyring.CheckAsked // someone asked: on a Mac, it may show macOS's password window
 	}
 	switch state() {
 	case keyring.KeychainOpen:
