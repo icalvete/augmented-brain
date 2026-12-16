@@ -33,6 +33,7 @@ español en es/ (la especificación del formato, solo en inglés).
 
 - `en/connect-services.md` · `es/connect-services.md`: Calendar, mail, documents and Jira, through MCP. · Calendario, correo, documentos y Jira, por MCP.
 - `en/telegram.md` · `es/telegram.md`: Your assistant reads and writes your Telegram chats, as one more device. · Tu asistente lee y escribe tus chats de Telegram, como un dispositivo más.
+- `en/dispatch.md` · `es/dispatch.md`: Each message from mail and Jira, in the task it is about. · Cada mensaje del correo y Jira, en la tarea de la que habla.
 - `en/backup.md` · `es/backup.md`: A private repository per space, and a new machine in minutes. · Un repositorio privado por espacio, y una máquina nueva en minutos.
 - `en/config-history.md` · `es/config-history.md`: See what changed in your configuration, and go back. · Ver qué cambió en tu configuración, y volver atrás.
 - `en/anywhere.md` · `es/anywhere.md`: Remote access and the panel together, and what to do when it drops. · Acceso remoto y panel juntos, y qué hacer cuando se cae.

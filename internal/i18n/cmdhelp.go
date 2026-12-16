@@ -499,6 +499,70 @@ var cmdHelpMessages = map[string]msg{
 		en: "augmented-brain telegram check",
 		es: "augmented-brain telegram check",
 	},
+	"cmdhelp.dispatch.what": {
+		en: "Brings what comes in by mail and Jira to the task it is about: see Mail and Jira to their task. It is four commands, on, off, status and now, each with its own section. It needs Claude Code signed in with your claude.ai account, with the Gmail or Atlassian connector on. Without a subcommand, or with another, dispatch prints its usage.",
+		es: "Lleva lo que llega por correo y Jira a la tarea de la que habla: mira Correo y Jira, a su tarea. Son cuatro comandos, on, off, status y now, cada uno con su apartado. Necesita Claude Code con tu cuenta de claude.ai, con el conector de Gmail o el de Atlassian puesto. Sin subcomando, o con otro, dispatch muestra su uso.",
+	},
+	"cmdhelp.dispatch on.what": {
+		en: "Turns the dispatch on: a timer of your system makes a pass every few minutes.",
+		es: "Enciende el reparto: un temporizador de tu sistema hace una pasada cada pocos minutos.",
+	},
+	"cmdhelp.dispatch on.syntax": {
+		en: "augmented-brain dispatch on",
+		es: "augmented-brain dispatch on",
+	},
+	"cmdhelp.dispatch on.example": {
+		en: "augmented-brain dispatch on",
+		es: "augmented-brain dispatch on",
+	},
+	"cmdhelp.dispatch off.what": {
+		en: "Turns the dispatch off: the timer goes.",
+		es: "Apaga el reparto: el temporizador se quita.",
+	},
+	"cmdhelp.dispatch off.syntax": {
+		en: "augmented-brain dispatch off",
+		es: "augmented-brain dispatch off",
+	},
+	"cmdhelp.dispatch off.example": {
+		en: "augmented-brain dispatch off",
+		es: "augmented-brain dispatch off",
+	},
+	"cmdhelp.dispatch status.what": {
+		en: "Says whether the dispatch is on and what the last pass did. Changes nothing.",
+		es: "Dice si el reparto está encendido y qué hizo la última pasada. No cambia nada.",
+	},
+	"cmdhelp.dispatch status.syntax": {
+		en: "augmented-brain dispatch status",
+		es: "augmented-brain dispatch status",
+	},
+	"cmdhelp.dispatch status.example": {
+		en: "augmented-brain dispatch status",
+		es: "augmented-brain dispatch status",
+	},
+	"cmdhelp.dispatch now.what": {
+		en: "Makes a pass right now, at any hour.",
+		es: "Hace una pasada ahora mismo, a cualquier hora.",
+	},
+	"cmdhelp.dispatch now.syntax": {
+		en: "augmented-brain dispatch now",
+		es: "augmented-brain dispatch now",
+	},
+	"cmdhelp.dispatch now.example": {
+		en: "augmented-brain dispatch now",
+		es: "augmented-brain dispatch now",
+	},
+	"cmdhelp.dispatch tick.what": {
+		en: "The timer's pass: dispatch now, but only within the hours of dispatch.toml; outside them it does nothing and ends with 0. You do not run it.",
+		es: "La pasada del temporizador: dispatch now, pero solo dentro de las horas de dispatch.toml; fuera de ellas no hace nada y acaba con 0. No lo lanzas tú.",
+	},
+	"cmdhelp.dispatch tick.syntax": {
+		en: "augmented-brain dispatch tick",
+		es: "augmented-brain dispatch tick",
+	},
+	"cmdhelp.dispatch tick.example": {
+		en: "augmented-brain dispatch tick",
+		es: "augmented-brain dispatch tick",
+	},
 	"cmdhelp.config.what": {
 		en: "The versions of your configuration: two commands, history and restore, each with its own section. Without a subcommand, config prints its usage. See Configuration versions.",
 		es: "Las versiones de tu configuración: dos comandos, history y restore, cada uno con su apartado. Sin subcomando, config muestra su uso. Mira Versiones de la configuración.",

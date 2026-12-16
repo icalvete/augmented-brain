@@ -1096,6 +1096,91 @@ a line that opens the keychain, and ends with an error.
 One line per reply brought. Ends with `0`, also when Telegram is not connected (the waits
 stay); `1` when a chat could not be read or a task not written.
 
+## augmented-brain dispatch
+
+Brings what comes in by mail and Jira to the task it is about: see
+[Mail and Jira to their task](dispatch.md). It is four commands, `on`, `off`, `status`
+and `now`, each with its own section. It needs Claude Code signed in with your claude.ai
+account, with the Gmail or Atlassian connector on. Without a subcommand, or with another,
+`dispatch` prints its usage.
+
+## augmented-brain dispatch on
+
+Turns the dispatch on: a timer of your system makes a pass every few minutes.
+
+Syntax: `augmented-brain dispatch on`
+
+```bash
+augmented-brain dispatch on
+```
+
+The first time it writes `dispatch.toml` in the configuration folder, with its defaults:
+a pass every 15 minutes, from 8 to 20 h, with Haiku, reading mail and Jira (see
+[`dispatch.toml`](configuration.md#dispatchtoml)). Run it again after changing `every`.
+The timer is a systemd user timer on Linux and a LaunchAgent on macOS; elsewhere it says
+so and ends with `1`, and `dispatch now` still works. It also ends with `1` without the
+`claude` program, when `dispatch.toml` cannot be read, or when Claude would sign in with
+an API key or a token instead of your claude.ai subscription (`claude auth status`, which
+calls no model, says so).
+
+## augmented-brain dispatch off
+
+Turns the dispatch off: the timer goes.
+
+Syntax: `augmented-brain dispatch off`
+
+```bash
+augmented-brain dispatch off
+```
+
+What it already brought stays in its tasks and inboxes. Off already, it says so. Ends
+with `0`. Uninstalling augmented brain removes the timer too.
+
+## augmented-brain dispatch status
+
+Says whether the dispatch is on and what the last pass did. Changes nothing.
+
+Syntax: `augmented-brain dispatch status`
+
+```bash
+augmented-brain dispatch status
+```
+
+One line for the timer and its settings, one for the last pass (when, how many messages
+went to tasks, how many to the inbox), and one more if that pass had a problem: a
+connector that asks to sign in, or Claude that could not run. Ends with `0`.
+
+## augmented-brain dispatch now
+
+Makes a pass right now, at any hour.
+
+Syntax: `augmented-brain dispatch now`
+
+```bash
+augmented-brain dispatch now
+```
+
+First it checks, calling no model, that Claude would run on your claude.ai
+subscription (`claude auth status`); with an API key or a token it stops there. Then it
+runs a short Claude with Haiku and only the tools that read your mail and Jira, which
+answers where each message goes. augmented brain checks the answer and writes: a journal
+line in the task, or a capture in the inbox of its space. Each message is brought once;
+a task that is not there or is closed never gets one. If another pass is running, it
+does nothing. One line per message brought, then how many went where. Ends with `0`;
+with `1` when something could not be read or written: the next pass looks again from
+the same point.
+
+## augmented-brain dispatch tick
+
+The timer's pass: `dispatch now`, but only within the hours of `dispatch.toml`; outside
+them it does nothing and ends with `0`. You do not run it.
+
+Syntax: `augmented-brain dispatch tick`
+
+```bash
+augmented-brain dispatch tick
+```
+
 ## augmented-brain config
 
 The versions of your configuration: two commands, `history` and `restore`, each with its own section. Without a subcommand, `config` prints its usage. See

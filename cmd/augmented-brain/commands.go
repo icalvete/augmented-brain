@@ -74,6 +74,14 @@ var commands = []command{
 	{name: "telegram disconnect", flags: func() []string { fs, _ := telegramFlags(io.Discard); return flagNames(fs) }},
 	{name: "telegram check"},
 	{name: "telegram waits", flags: func() []string { fs, _ := telegramWaitsFlags(io.Discard); return flagNames(fs) }},
+	// dispatch is hidden: its subcommands are the ones the usage text lists.
+	{name: "dispatch", hidden: true, run: withoutIn(cmdDispatch)},
+	{name: "dispatch on"},
+	{name: "dispatch off"},
+	{name: "dispatch status"},
+	{name: "dispatch now"},
+	// dispatch tick is run by its timer, not by people: a pass, within the hours set.
+	{name: "dispatch tick", hidden: true},
 	{name: "watch", hidden: true, run: withoutIn(cmdWatch)},
 	{name: "watch pr", flags: func() []string { fs, _ := watchFlags(io.Discard); return flagNames(fs) }},
 	{name: "watch question", flags: func() []string { fs, _ := watchQuestionFlags(io.Discard); return flagNames(fs) }},

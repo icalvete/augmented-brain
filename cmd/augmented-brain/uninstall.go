@@ -249,6 +249,8 @@ func cmdUninstall(args []string, in io.Reader, out, errOut io.Writer) int {
 				_, _ = unsetTelegramTimer()
 				fail(os.Remove(tp))
 			}
+			// The dispatch's timer would go on calling a program that is gone.
+			_, _ = unsetDispatchTimer()
 			fail(removeSelf(self, lang))
 		} else {
 			fmt.Fprintln(errOut, i18n.T(lang, "uninstall.keptself", self))

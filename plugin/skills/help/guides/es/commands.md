@@ -1114,6 +1114,92 @@ dice, con una línea que abre el llavero, y termina con error.
 Una línea por respuesta llevada. Acaba con `0`, también si Telegram no está conectado (las
 esperas se quedan); con `1` si no pudo leer un chat o escribir una tarea.
 
+## augmented-brain dispatch
+
+Lleva lo que llega por correo y Jira a la tarea de la que habla: mira
+[Correo y Jira, a su tarea](dispatch.md). Son cuatro comandos, `on`, `off`, `status`
+y `now`, cada uno con su apartado. Necesita Claude Code con tu cuenta de claude.ai, con
+el conector de Gmail o el de Atlassian puesto. Sin subcomando, o con otro, `dispatch`
+muestra su uso.
+
+## augmented-brain dispatch on
+
+Enciende el reparto: un temporizador de tu sistema hace una pasada cada pocos minutos.
+
+Sintaxis: `augmented-brain dispatch on`
+
+```bash
+augmented-brain dispatch on
+```
+
+La primera vez escribe `dispatch.toml` en la carpeta de configuración, con sus valores
+de fábrica: una pasada cada 15 minutos, de 8 a 20 h, con Haiku, leyendo correo y Jira
+(mira [`dispatch.toml`](configuration.md#dispatchtoml)). Vuelve a lanzarlo después
+de cambiar `every`. El temporizador es uno de usuario de systemd en Linux y un
+LaunchAgent en macOS; en otro sistema lo dice y acaba con `1`, y `dispatch now` sigue
+funcionando. También acaba con `1` sin el programa `claude`, si no puede leer
+`dispatch.toml`, o si Claude entraría con una clave de API o un token en vez de con tu
+suscripción de claude.ai (lo dice `claude auth status`, que no llama a ningún modelo).
+
+## augmented-brain dispatch off
+
+Apaga el reparto: el temporizador se quita.
+
+Sintaxis: `augmented-brain dispatch off`
+
+```bash
+augmented-brain dispatch off
+```
+
+Lo que ya trajo sigue en sus tareas y buzones. Si ya estaba apagado, lo dice. Acaba con
+`0`. Desinstalar augmented brain también quita el temporizador.
+
+## augmented-brain dispatch status
+
+Dice si el reparto está encendido y qué hizo la última pasada. No cambia nada.
+
+Sintaxis: `augmented-brain dispatch status`
+
+```bash
+augmented-brain dispatch status
+```
+
+Una línea para el temporizador y sus ajustes, otra para la última pasada (cuándo,
+cuántos mensajes fueron a tareas y cuántos al buzón) y una más si esa pasada tuvo un
+problema: un conector que pide volver a entrar, o un Claude que no pudo arrancar. Acaba
+con `0`.
+
+## augmented-brain dispatch now
+
+Hace una pasada ahora mismo, a cualquier hora.
+
+Sintaxis: `augmented-brain dispatch now`
+
+```bash
+augmented-brain dispatch now
+```
+
+Primero comprueba, sin llamar a ningún modelo, que Claude entraría con tu suscripción
+de claude.ai (`claude auth status`); con una clave de API o un token se para ahí.
+Después lanza un Claude corto con Haiku y solo las herramientas que leen tu correo y Jira, que
+contesta adónde va cada mensaje. augmented brain comprueba la respuesta y escribe: una
+línea en el diario de la tarea, o una captura en el buzón de su espacio. Cada mensaje
+llega una sola vez; una tarea que no existe o está cerrada nunca recibe ninguno. Si hay
+otra pasada en marcha, no hace nada. Una línea por mensaje llevado, y después cuántos
+fueron a cada sitio. Acaba con `0`; con `1` si algo no se pudo leer o escribir: la
+siguiente pasada vuelve a mirar desde el mismo punto.
+
+## augmented-brain dispatch tick
+
+La pasada del temporizador: `dispatch now`, pero solo dentro de las horas de
+`dispatch.toml`; fuera de ellas no hace nada y acaba con `0`. No lo lanzas tú.
+
+Sintaxis: `augmented-brain dispatch tick`
+
+```bash
+augmented-brain dispatch tick
+```
+
 ## augmented-brain config
 
 Las versiones de tu configuración: dos comandos, `history` y `restore`, cada uno con su apartado. Sin subcomando, `config` muestra su uso. Mira
