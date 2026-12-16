@@ -95,7 +95,11 @@ func ToolDone(in io.Reader, out io.Writer, cfgDir, event string) error {
 	}
 	var notes []string
 	for _, q := range qs {
-		notes = append(notes, i18n.T(lang, "hook.question", q.Server, q.Message, session.InTheirLanguage(lang), q.ID))
+		key := "hook.question"
+		if q.Again > 0 {
+			key = "hook.question.again"
+		}
+		notes = append(notes, i18n.T(lang, key, q.Server, q.Message, session.InTheirLanguage(lang), q.ID))
 	}
 	return write(out, output{HookSpecificOutput: specific{HookEventName: event, AdditionalContext: strings.Join(notes, "\n\n")}})
 }

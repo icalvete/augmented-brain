@@ -72,6 +72,13 @@ func TestElicitationInTaskSession(t *testing.T) {
 	if n := len(state.PendingQuestions(cfgDir, time.Now())); n != 1 {
 		t.Errorf("%d questions waiting, want 1", n)
 	}
+	// ...and the assistant is told why, so a yes in the chat does not leave it guessing.
+	text, _ = run(t, toolDone(cfgDir), after)["additionalContext"].(string)
+	for _, want := range []string{"again", "chat", "watch question " + qs[0].ID, "arguments"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("the note when asked again lacks %q:\n%s", want, text)
+		}
+	}
 
 	if err := state.Answer(cfgDir, qs[0].ID, state.Accept, time.Now()); err != nil {
 		t.Fatal(err)
