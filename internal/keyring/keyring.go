@@ -170,6 +170,35 @@ func Check() Keychain {
 	return readLocked(out, errOut, err)
 }
 
+// CheckAsked is Check for when the person asked (the keychain command, doctor, the
+// panel's health check): on macOS it also tells an open login keychain from a locked
+// one, by asking `security show-keychain-info` for the default keychain. Open, it
+// answers at once; locked, it waits for the password in a window of macOS (measured on
+// the macOS runners: no answer in 15 s), so it is called locked when it does not answer
+// in its 2 s. That window is why hooks never call it: a locked Mac would show one on
+// every message.
+func CheckAsked() Keychain {
+	if runtime.GOOS != "darwin" {
+		return Check()
+	}
+	_, errOut, err := ask("security", "show-keychain-info")
+	return readMacInfo(errOut, err)
+}
+
+// readMacInfo reads how `security show-keychain-info` ended.
+func readMacInfo(errOut string, err error) Keychain {
+	switch {
+	case err == nil:
+		return KeychainOpen
+	case errors.Is(err, context.DeadlineExceeded),
+		strings.Contains(errOut, "User interaction is not allowed"):
+		return KeychainLocked
+	case strings.Contains(errOut, "could not be found") || strings.Contains(errOut, "No default keychain"):
+		return KeychainNone
+	}
+	return KeychainUnknown
+}
+
 // settle is how long CheckSettled gives a keychain that was just given its password,
 // and how often it looks meanwhile. Variables, for tests.
 var (
@@ -183,7 +212,10 @@ var (
 // gnome-keyring 50: still locked right after, open a second later), so a locked
 // keychain is looked at again for a few seconds before it is called locked.
 func CheckSettled() Keychain {
-	st := Check()
+	st := CheckAsked()
+	if runtime.GOOS == "darwin" {
+		return st // security unlock-keychain ends once the keychain is open: nothing to wait for
+	}
 	for waited := time.Duration(0); st == KeychainLocked && waited < settle; waited += settleEvery {
 		sleep(settleEvery)
 		st = Check()
@@ -217,6 +249,8 @@ func readLocked(out, errOut string, err error) Keychain {
 // with `augmented-brain keychain`, which says whether the keychain opened.
 func HowToUnlock(lang string) string {
 	switch runtime.GOOS {
+	case "darwin":
+		return i18n.T(lang, "keyring.unlock.cmd.mac")
 	case "linux", "freebsd", "openbsd":
 	default:
 		return ""

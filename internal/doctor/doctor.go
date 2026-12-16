@@ -770,8 +770,9 @@ func telegramWaits(e Env, c *config.Config) []Check {
 }
 
 // systemKeychain is this computer's keychain, when Env does not say; a variable, so
-// tests never depend on it.
-var systemKeychain = keyring.Check
+// tests never depend on it. CheckAsked: someone asked for the health check, so on a Mac
+// it may show macOS's password window.
+var systemKeychain = keyring.CheckAsked
 
 // keychainCheck says whether the system keychain is open. A computer without a desktop
 // starts with it locked, and then no secret can be read: lookups answer as if each

@@ -3,6 +3,7 @@ package session
 import (
 	"github.com/icalvete/augmented-brain/internal/testenv"
 	"os"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -28,7 +29,10 @@ func TestContextKeychainLocked(t *testing.T) {
 	t.Cleanup(func() { keychainState = func() keyring.Keychain { return keyring.KeychainOpen } })
 	want := []string{"this computer's keychain is locked", "Never say a secret is missing", "never make a new keychain while it is locked"}
 	if line := keyring.HowToUnlock("es"); line != "" {
-		want = append(want, line, "Contraseña del llavero")
+		want = append(want, line)
+		if runtime.GOOS != "darwin" {
+			want = append(want, "Contraseña del llavero")
+		}
 	}
 	for name, got := range map[string]string{"Context": Context(c, s), "AllParts": strings.Join(AllParts(c, s, "", ""), "\n"), "task": strings.Join(AllParts(c, s, "", "task-x"), "\n")} {
 		for _, w := range want {

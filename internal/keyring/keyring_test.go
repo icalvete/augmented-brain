@@ -1,6 +1,7 @@
 package keyring
 
 import (
+	"context"
 	"errors"
 	"os"
 	"os/exec"
@@ -114,6 +115,13 @@ func TestCheckFallsBackToGdbus(t *testing.T) {
 // gnome-keyring-daemon on its standard input.
 func TestHowToUnlock(t *testing.T) {
 	line := HowToUnlock("en")
+	if runtime.GOOS == "darwin" {
+		// macOS's own command asks for the password; the line then says how it stands.
+		if line != "security unlock-keychain; augmented-brain keychain" {
+			t.Errorf("macOS: %q", line)
+		}
+		return
+	}
 	if line == "" {
 		t.Skip("no gnome-keyring-daemon here")
 	}
@@ -168,5 +176,27 @@ func TestCheckSettled(t *testing.T) {
 	answers(1000)
 	if st := CheckSettled(); st != KeychainLocked || slept < settle {
 		t.Errorf("wrong password: %v after %v", st, slept)
+	}
+}
+
+// How macOS's show-keychain-info ends, read as the keychain's state: it answers at once
+// when the keychain is open, and waits for a password window when it is locked.
+func TestReadMacInfo(t *testing.T) {
+	cases := []struct {
+		name   string
+		errOut string
+		err    error
+		want   Keychain
+	}{
+		{"open", "", nil, KeychainOpen},
+		{"waits for the password", "", context.DeadlineExceeded, KeychainLocked},
+		{"no window can be shown", "security: SecKeychainCopySettings: User interaction is not allowed.", exitWith(t, 36), KeychainLocked},
+		{"no keychain", "security: SecKeychainCopyDefault: A default keychain could not be found.", exitWith(t, 1), KeychainNone},
+		{"anything else", "something odd", exitWith(t, 1), KeychainUnknown},
+	}
+	for _, c := range cases {
+		if got := readMacInfo(c.errOut, c.err); got != c.want {
+			t.Errorf("%s: %v, want %v", c.name, got, c.want)
+		}
 	}
 }
