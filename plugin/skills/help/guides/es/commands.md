@@ -284,8 +284,9 @@ algo que falla. Debajo de una línea que pide arreglo, `→` dice qué hacer. Re
   puesto con `remote install` (un aviso si su servicio no está en marcha, Claude aún no
   confía en su carpeta o, en Linux, el linger está apagado); el panel desde otro
   dispositivo, si lo has usado (Tailscale, HTTPS y una dirección que se quedó publicada).
-- **El llavero:** en Linux, si el llavero del sistema está abierto, cerrado (con una
-  línea que pide su contraseña, lo abre y dice si se ha abierto) o aún sin crear.
+- **El llavero:** en Linux y macOS, si el llavero del sistema está abierto, cerrado
+  (con una línea que pide su contraseña, lo abre y dice si se ha abierto) o aún sin
+  crear. En un Mac con el llavero cerrado, macOS puede enseñar su ventana de contraseña.
 - **Codex:** si Codex está en el ordenador, si augmented brain está instalado allí y, si
   lo está, si Codex ejecuta sus hooks y `unified_exec_tty` está apagado (ver
   `codex status`).
@@ -309,8 +310,12 @@ error también cuando la contraseña es mala, así que sin él no lo sabrías. S
 está cerrado, vuelve a mirar durante 3 segundos como mucho antes de decirlo, porque
 gnome-keyring lo abre un momento después de recibir la contraseña.
 
+En macOS pregunta por el llavero de inicio de sesión. Si está cerrado, macOS puede
+enseñar su propia ventana pidiendo la contraseña; la línea que lo abre allí es
+`security unlock-keychain; augmented-brain keychain`, que la pide en la terminal.
+
 Acaba con 0 si el llavero está abierto, con 1 si está cerrado o aún sin crear, y con 2
-si aquí no se puede saber (sin Secret Service: macOS, Windows o un Linux que no lo tiene).
+si aquí no se puede saber (Windows, o un Linux sin Secret Service).
 
 ## augmented-brain import
 

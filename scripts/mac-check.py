@@ -140,6 +140,8 @@ def keychain(base):
     pw = "ab-check-%d" % os.getpid()
     _, before, _ = run(["security", "list-keychains", "-d", "user"], env=KEYCHAIN_ENV)
     old = [k.strip().strip('"') for k in before.splitlines() if k.strip()]
+    _, default_before, _ = run(["security", "default-keychain", "-d", "user"], env=KEYCHAIN_ENV)
+    default_before = default_before.strip().strip('"')
     try:
         run(["security", "create-keychain", "-p", pw, kc], env=KEYCHAIN_ENV)
         run(["security", "list-keychains", "-d", "user", "-s", kc, *old], env=KEYCHAIN_ENV)
@@ -161,11 +163,15 @@ def keychain(base):
         report("unlocked: the Secrets page finds it", "in the keychain" in html, f"{took:.1f} s")
         # How a keychain says it is locked, measured to write the macOS side of
         # keyring.Check: what show-keychain-info answers, open and locked.
-        icode, iout, itook = run(["security", "show-keychain-info", kc], env=KEYCHAIN_ENV, timeout=15)
-        info("open: show-keychain-info", f"exit {icode}, {itook:.1f} s: {iout[:160]}")
+        # `augmented-brain keychain` reads the default keychain: the throwaway one is
+        # made the default for this part, and the old default comes back at the end.
+        run(["security", "default-keychain", "-d", "user", "-s", kc], env=KEYCHAIN_ENV)
+        kcode, kout, ktook = run([AB, "keychain"], env=KEYCHAIN_ENV, timeout=20)
+        report("open: augmented-brain keychain says open", kcode == 0, f"exit {kcode}, {ktook:.1f} s: {kout[:120]}")
         code, out, _ = run(["security", "lock-keychain", kc], env=KEYCHAIN_ENV)
-        icode, iout, itook = run(["security", "show-keychain-info", kc], env=KEYCHAIN_ENV, timeout=15)
-        info("locked: show-keychain-info", f"exit {icode}, {itook:.1f} s: {iout[:160]}")
+        kcode, kout, ktook = run([AB, "keychain"], env=KEYCHAIN_ENV, timeout=20)
+        report("locked: augmented-brain keychain says locked, in a few seconds", kcode == 1 and ktook < 10,
+               f"exit {kcode}, {ktook:.1f} s: {kout[:160]}")
         # Proof that it is locked: the value needs it open, and with no one at the
         # screen macOS refuses (or would wait for a password) instead of giving it.
         vcode, vout, vtook = run(["security", "find-generic-password", "-s", "ab-check", "-a", "probe", "-w", kc], env=KEYCHAIN_ENV, timeout=15)
@@ -179,6 +185,8 @@ def keychain(base):
         report("locked: the Secrets page answers in a few seconds", took < 10, f"{took:.1f} s, says {state!r}")
         report("locked: a secret is never called missing because it could not look", state != "not on this computer", state)
     finally:
+        if default_before:
+            run(["security", "default-keychain", "-d", "user", "-s", default_before], env=KEYCHAIN_ENV)
         run(["security", "list-keychains", "-d", "user", "-s", *old], env=KEYCHAIN_ENV)
         run(["security", "delete-keychain", kc], env=KEYCHAIN_ENV)
 

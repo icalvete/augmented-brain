@@ -274,8 +274,9 @@ something that fails. Under a line that needs work, `→` says what to do. It ch
   `remote install` (a warning when its service is not running, Claude does not trust its
   folder yet, or, on Linux, linger is off); the panel from another device, once you have
   used it (Tailscale, HTTPS, and an address left published).
-- **The keychain:** on Linux, whether the system keychain is open, locked (with a line
-  that asks for its password, opens it and says whether it opened) or not made yet.
+- **The keychain:** on Linux and macOS, whether the system keychain is open, locked
+  (with a line that asks for its password, opens it and says whether it opened) or not
+  made yet. On a Mac with the keychain locked, macOS may show its own password window.
 - **Codex:** when Codex is on the computer, whether augmented brain is installed there
   and, if it is, whether Codex runs its hooks and `unified_exec_tty` is off (see
   `codex status`).
@@ -300,8 +301,12 @@ without an error also when the password is wrong, so without it you cannot tell.
 the keychain is locked, it looks again for up to 3 seconds before saying so, because
 gnome-keyring opens it a moment after it gets the password.
 
+On macOS it asks about the login keychain. When it is locked, macOS may show its own
+window asking for the password; the line that opens it there is
+`security unlock-keychain; augmented-brain keychain`, which asks in the terminal.
+
 It ends with 0 when the keychain is open, 1 when it is locked or not made yet, and 2 when
-it cannot be known here (no Secret Service: macOS, Windows, or a Linux without one).
+it cannot be known here (Windows, or a Linux without a Secret Service).
 
 ## augmented-brain import
 

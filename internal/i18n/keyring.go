@@ -10,6 +10,13 @@ var keyringMessages = map[string]msg{
 		en: `printf 'Keychain password: '; stty -echo; read -r p; stty echo; echo; printf %s "$p" | gnome-keyring-daemon --unlock --replace --components=secrets --daemonize >/dev/null; unset p; augmented-brain keychain`,
 		es: `printf 'Contraseña del llavero: '; stty -echo; read -r p; stty echo; echo; printf %s "$p" | gnome-keyring-daemon --unlock --replace --components=secrets --daemonize >/dev/null; unset p; augmented-brain keychain`,
 	},
+	// macOS: security asks for the login keychain's password in the terminal (it is the
+	// Mac's own password, unless it was changed apart) and ends with an error when it is
+	// wrong; augmented-brain keychain says how it stands after.
+	"keyring.unlock.cmd.mac": {
+		en: `security unlock-keychain; augmented-brain keychain`,
+		es: `security unlock-keychain; augmented-brain keychain`,
+	},
 	"keyring.err.locked": {
 		en: "the keychain is locked, so its secrets cannot be read. Open it in a terminal of this computer with this line, which asks for its password, then try again: %s",
 		es: "el llavero está cerrado, así que sus secretos no se pueden leer. Ábrelo en una terminal de este ordenador con esta línea, que pide su contraseña, y vuelve a probar: %s",
