@@ -300,11 +300,14 @@ that are missing with the command shown. See [Backup and restore](backup.md).
 ### "The keychain is locked"
 
 On a Linux computer with no desktop, nobody types the keychain's password at boot, so
-after every reboot it is locked. While it is, no secret can be read: a lookup answers as
-if the secret were not there, and Telegram reads as not connected. Every new Claude
-session, `doctor`, `restore`, `telegram check` and the panel say so, with a line that
-asks for the password without showing it and opens the keychain. Run it in a terminal of
-that computer. A wrong password leaves it locked without an error: `doctor` tells. See
+after every reboot it is locked. It also comes back locked when its program stops, on any
+Linux, desktop or not, with no reboot. While it is locked, no secret can be read: a lookup
+answers as if the secret were not there, and Telegram reads as not connected. Every new
+Claude session, `doctor`, `restore`, `telegram check` and the panel say so, and a session
+already running hears it before each answer. They give a line that asks for the password
+without showing it, opens the keychain and says whether it opened. Run it in a terminal
+of that computer. If it says it is still locked, the password was wrong: try again.
+Never make a new keychain instead: it loses every secret the old one holds. See
 [A server with no desktop](server.md).
 
 ## The panel and remote access

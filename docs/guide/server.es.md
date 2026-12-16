@@ -91,23 +91,25 @@ La primera vez, este comando crea el llavero con la contraseña que tecleas; des
 abre. Pide la contraseña sin enseñarla:
 
 ```bash
-read -rsp 'Llavero: ' P; echo; printf '%s' "$P" | gnome-keyring-daemon --unlock --replace --components=secrets --daemonize; unset P
+read -rsp 'Llavero: ' P; echo; printf '%s' "$P" | gnome-keyring-daemon --unlock --replace --components=secrets --daemonize; unset P; augmented-brain keychain
 ```
 
 Escribe un par de líneas, como `Replacing daemon…` y `GNOME_KEYRING_CONTROL=…`: es
-normal. Una contraseña equivocada escribe lo mismo, y el llavero se queda cerrado. Para
-comprobar que está abierto, lanza `augmented-brain doctor` (su línea del llavero dice
-abierto o cerrado), o guarda un valor de prueba y vuelve a quitarlo; un error quiere decir
-que está cerrado:
-
-```bash
-printf x | secret-tool store --label=test service test name test && secret-tool clear service test name test && echo abierto
-```
+normal. `gnome-keyring-daemon` dice lo mismo con una contraseña equivocada, así que la
+línea acaba con [`augmented-brain keychain`](commands.es.md#augmented-brain-keychain), que
+dice si el llavero se ha abierto. Si dice que está cerrado, la contraseña no era la
+buena: vuelve a lanzar la línea.
 
 Elige una contraseña solo para este llavero y guárdala en tu gestor de contraseñas: hace
-falta tras cada reinicio. Mientras el llavero está cerrado, augmented brain no da un
-secreto por perdido: cada sesión nueva de Claude, `doctor`, `restore` y la página
-Secretos del panel dicen que está cerrado, con una línea que lo abre.
+falta tras cada reinicio, y también cuando el programa del llavero se para y vuelve
+cerrado, que puede pasar sin reiniciar. Nunca crees un llavero nuevo para salir de uno
+cerrado: un llavero nuevo pierde todos los secretos del viejo. Guarda además una copia de
+tus secretos en otro sitio, como tu gestor de contraseñas.
+
+Mientras el llavero está cerrado, augmented brain no da un secreto por perdido: cada
+sesión nueva de Claude, `doctor`, `restore` y la página Secretos del panel dicen que está
+cerrado, con la línea que lo abre. Una sesión que ya está en marcha se entera antes de
+cada respuesta, y tú lo ves en su ventana.
 
 ### 5. Tus espacios
 

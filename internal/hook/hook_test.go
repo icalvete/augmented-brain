@@ -202,8 +202,9 @@ func TestMain(m *testing.M) {
 	testenv.CleanGit()
 	LatestVersion = func() (string, error) { return "", nil }
 	StartUpdateCheck = func() error { return nil }
-	state.ScanProc = false // the Claude sessions open on the machine running the tests are not theirs
-	Processes = nil        // nor is the memory of the window running them
+	state.ScanProc = false                             // the Claude sessions open on the machine running the tests are not theirs
+	Processes = nil                                    // nor is the memory of the window running them
+	KeychainLocked = func(string) string { return "" } // nor is its keychain
 	os.Exit(m.Run())
 }
 

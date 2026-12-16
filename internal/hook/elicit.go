@@ -99,9 +99,16 @@ func yesOrNo(i input) bool {
 // to an MCP tool: when the Elicitation hook declined a question of this session that
 // the assistant has not heard of, it tells the assistant what was asked, and how the
 // user answers it. It keeps the call the question was asked in, which the user's yes
-// opens again, and takes back a yes armed for this call (CallStarts).
+// opens again, and takes back a yes armed for this call (CallStarts). After a shell
+// command that read the keychain, it says when the keychain is locked (keychainAfterBash).
 func ToolDone(in io.Reader, out io.Writer, cfgDir, event string) error {
 	i := read(in)
+	if i.ToolName == "Bash" {
+		if text := keychainAfterBash(i, cfgDir); text != "" {
+			return write(out, output{HookSpecificOutput: specific{HookEventName: event, AdditionalContext: text}})
+		}
+		return nil
+	}
 	if !strings.HasPrefix(i.ToolName, "mcp__") {
 		return nil
 	}

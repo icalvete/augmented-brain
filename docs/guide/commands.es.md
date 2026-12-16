@@ -38,6 +38,7 @@ guías, o sin pregunta te propone el siguiente paso.
 | Añadir un espacio | [`space add`](#augmented-brain-space-add) |
 | Revisar mis notas después de editarlas a mano | [`check`](#augmented-brain-check) |
 | Saber qué falla | [`doctor`](#augmented-brain-doctor) |
+| Saber si el llavero está abierto | [`keychain`](#augmented-brain-keychain) |
 | Traer una memoria que Claude Code ya escribió | [`import`](#augmented-brain-import) |
 | Hacer ya la copia de un espacio | [`backup`](#augmented-brain-backup) |
 | Conectar un espacio a su repositorio de copia | [`backup setup`](#augmented-brain-backup-setup) |
@@ -285,13 +286,32 @@ algo que falla. Debajo de una línea que pide arreglo, `→` dice qué hacer. Re
   confía en su carpeta o, en Linux, el linger está apagado); el panel desde otro
   dispositivo, si lo has usado (Tailscale, HTTPS y una dirección que se quedó publicada).
 - **El llavero:** en Linux, si el llavero del sistema está abierto, cerrado (con una
-  línea que pide su contraseña y lo abre) o aún sin crear.
+  línea que pide su contraseña, lo abre y dice si se ha abierto) o aún sin crear.
 - **Codex:** si Codex está en el ordenador, si augmented brain está instalado allí y, si
   lo está, si Codex ejecuta sus hooks y `unified_exec_tty` está apagado (ver
   `codex status`).
 
 Acaba con error si algo falla. Si la configuración no se puede leer, te lleva a
 `config history` y `config restore`. Lo tienes en [Si algo falla](troubleshooting.es.md).
+
+## augmented-brain keychain
+
+Dice si el llavero de este ordenador está abierto y, si no, cómo abrirlo. Nunca lee un
+secreto ni la contraseña.
+
+Sintaxis: `augmented-brain keychain`
+
+```bash
+augmented-brain keychain
+```
+
+La línea que abre el llavero en Linux acaba con él: `gnome-keyring-daemon` acaba sin
+error también cuando la contraseña es mala, así que sin él no lo sabrías. Si el llavero
+está cerrado, vuelve a mirar durante 3 segundos como mucho antes de decirlo, porque
+gnome-keyring lo abre un momento después de recibir la contraseña.
+
+Acaba con 0 si el llavero está abierto, con 1 si está cerrado o aún sin crear, y con 2
+si aquí no se puede saber (sin Secret Service: macOS, Windows o un Linux que no lo tiene).
 
 ## augmented-brain import
 
@@ -1302,7 +1322,9 @@ Los eventos:
 - `user-prompt-submit`: antes de que Claude conteste a un mensaje. Le dice a Claude qué
   tareas han cambiado fuera de su sesión desde la última vez que miró (otra sesión cerró
   una, el panel cambió su siguiente paso), para que las vuelva a leer en vez de fiarse de
-  lo que leyó antes. Nunca retiene el mensaje.
+  lo que leyó antes. Mientras el llavero está cerrado, además se lo dice a Claude, y a ti,
+  en cada mensaje: una sesión que empezó con él abierto no lo sabría. Nunca retiene el
+  mensaje.
 - `stop`: después de cada respuesta. Tarda milisegundos, y:
   - recuerda a Claude que escriba en el diario de la tarea de su sesión, una vez,
     después de 20 minutos sin escribir, o en el acto tras un comando que cambia algo
@@ -1332,7 +1354,9 @@ Los eventos:
   [Cuando un programa hace una pregunta](task-sessions.es.md#cuando-un-programa-hace-una-pregunta).
 - `post-tool-use` y `post-tool-use-failure`: tras una llamada a uno de esos programas.
   Cuando `elicitation` acaba de guardar una pregunta de esta sesión, le cuentan a Claude
-  qué se preguntó y cómo la contestas.
+  qué se preguntó y cómo la contestas. También corren tras una orden de shell que lee un
+  secreto (`secret-tool`, o `security` en macOS): si el llavero está cerrado, le dicen a
+  Claude que por eso la orden no ha encontrado nada.
 - `update-check`: no es una llamada de Claude Code. Una vez al día, `session-start` lo
   lanza por detrás para preguntar a GitHub cuál es la última versión, y así ninguna sesión
   espera a la red. Una versión nueva se dice al empezar la sesión siguiente.

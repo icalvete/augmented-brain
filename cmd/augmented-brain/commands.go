@@ -41,6 +41,7 @@ var commands = []command{
 	{name: "computer primary"},
 	{name: "check", run: noArgs(func(out, errOut io.Writer) int { return cmdCheck(out, errOut) })},
 	{name: "doctor", run: noArgs(func(out, errOut io.Writer) int { return cmdDoctor(out, errOut) })},
+	{name: "keychain", run: noArgs(func(out, errOut io.Writer) int { return cmdKeychain(out, errOut) })},
 	{name: "import", run: withoutIn(cmdImport), flags: func() []string { fs, _, _, _ := importFlags(io.Discard); return flagNames(fs) }},
 	{name: "backup", run: withoutIn(cmdBackup), flags: func() []string { fs, _, _, _ := backupFlags(io.Discard); return flagNames(fs) }},
 	{name: "backup setup", flags: func() []string { return []string{"shared"} }},

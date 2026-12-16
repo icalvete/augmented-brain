@@ -50,6 +50,7 @@
     "work",
     "yes"
   ],
+  "keychain": [],
   "mcp": [],
   "panel": [
     "no-browser"

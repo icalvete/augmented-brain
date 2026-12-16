@@ -26,7 +26,7 @@ func TestContextKeychainLocked(t *testing.T) {
 	}
 	keychainState = func() keyring.Keychain { return keyring.KeychainLocked }
 	t.Cleanup(func() { keychainState = func() keyring.Keychain { return keyring.KeychainOpen } })
-	want := []string{"this computer's keychain is locked", "Never say a secret is missing while it is locked"}
+	want := []string{"this computer's keychain is locked", "Never say a secret is missing", "never make a new keychain while it is locked"}
 	if line := keyring.HowToUnlock("es"); line != "" {
 		want = append(want, line, "Contraseña del llavero")
 	}
@@ -35,6 +35,30 @@ func TestContextKeychainLocked(t *testing.T) {
 			if !strings.Contains(got, w) {
 				t.Errorf("%s lacks %q", name, w)
 			}
+		}
+	}
+}
+
+// A session already running hears of a keychain found locked, with the line that opens
+// it, to tell the user now; an open keychain, or one whose state cannot be known, says
+// nothing.
+func TestKeychainLockedNow(t *testing.T) {
+	t.Cleanup(func() { keychainState = func() keyring.Keychain { return keyring.KeychainOpen } })
+	for _, st := range []keyring.Keychain{keyring.KeychainOpen, keyring.KeychainUnknown, keyring.KeychainNone} {
+		keychainState = func() keyring.Keychain { return st }
+		if got := KeychainLockedNow("es"); got != "" {
+			t.Errorf("state %v: want nothing, got %q", st, got)
+		}
+	}
+	keychainState = func() keyring.Keychain { return keyring.KeychainLocked }
+	got := KeychainLockedNow("es")
+	want := []string{"keychain is locked now", "PushNotification", "never make a new keychain"}
+	if line := keyring.HowToUnlock("es"); line != "" {
+		want = append(want, line, "augmented-brain keychain")
+	}
+	for _, w := range want {
+		if !strings.Contains(got, w) {
+			t.Errorf("lacks %q:\n%s", w, got)
 		}
 	}
 }

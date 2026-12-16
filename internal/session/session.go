@@ -525,10 +525,31 @@ func keychainNote(lang string) string {
 	if keychainState() != keyring.KeychainLocked {
 		return ""
 	}
-	note := "\nWarning: this computer's keychain is locked, so no secret can be read from it: secret-tool lookup answers as if the secret were not there. " +
-		"Never say a secret is missing while it is locked. Tell the user in your first answer"
+	return "\nWarning: this computer's keychain is locked, so no secret can be read from it: secret-tool lookup answers as if the secret were not there. " +
+		lockedAdvice(lang, "in your first answer")
+}
+
+// KeychainLockedNow is what a session already running hears when the keychain is found
+// locked (its program stopped and came back locked, as on 16-dec-2026, when nobody
+// heard for two hours and the secrets were lost), or "" while it is open or its state
+// cannot be known. Hooks call it before each answer and after a command that reads a
+// secret.
+func KeychainLockedNow(lang string) string {
+	if keychainState() != keyring.KeychainLocked {
+		return ""
+	}
+	return "Warning from augmented brain: this computer's keychain is locked now, though it may have been open when this session started (its program may have stopped and come back locked). " +
+		"No secret can be read from it, and secret-tool lookup answers as if the secret were not there. " +
+		lockedAdvice(lang, "now, in this answer, and with PushNotification too if this session runs in the background,")
+}
+
+// lockedAdvice is what the assistant must do while the keychain is locked; when says
+// when it tells the user.
+func lockedAdvice(lang, when string) string {
+	note := "Never say a secret is missing, never store one again and never make a new keychain while it is locked: a new keychain loses every secret the old one holds. " +
+		"Tell the user " + when
 	if line := keyring.HowToUnlock(lang); line != "" {
-		return note + ", and give them this line to run in a terminal of this computer, in a block of its own; it asks for the password without showing it:\n\n    " + line + "\n"
+		return note + " and give them this line to run in a terminal of this computer, in a block of its own; it asks for the password without showing it, then says whether the keychain opened:\n\n    " + line + "\n"
 	}
 	return note + ": they open it in the program that keeps it.\n"
 }

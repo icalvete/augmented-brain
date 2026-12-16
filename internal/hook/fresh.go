@@ -9,6 +9,7 @@ import (
 	"github.com/icalvete/augmented-brain/internal/config"
 	"github.com/icalvete/augmented-brain/internal/filelock"
 	"github.com/icalvete/augmented-brain/internal/fresh"
+	"github.com/icalvete/augmented-brain/internal/i18n"
 )
 
 // FreshWait is the most UserPromptSubmit waits for the notes lock before telling the
@@ -34,7 +35,9 @@ func freshBaseline(s *config.Space, i input, cfgDir string) {
 // UserPromptSubmit runs before the assistant answers a message (the user's, another
 // session's, a background task's): it tells the assistant which tasks changed outside
 // this session since it last looked, so it does not act on an index read hours ago.
-// It never blocks the message: any problem means nothing is said.
+// It also says, to both, when the keychain is locked (KeychainLocked): a session that
+// started with it open would not know. It never blocks the message: any problem means
+// nothing is said.
 func UserPromptSubmit(in io.Reader, out io.Writer, cfgDir string) error {
 	i := read(in)
 	c, s, err := load(cfgDir, i.Cwd)
@@ -42,7 +45,12 @@ func UserPromptSubmit(in io.Reader, out io.Writer, cfgDir string) error {
 		return nil
 	}
 	notice := userNotice(c.Language, cfgDir)
+	locked := KeychainLocked(c.Language)
+	if locked != "" {
+		notice = joinNonEmpty(i18n.T(c.Language, "hook.keychain.locked"), notice)
+	}
 	say := func(text string) error {
+		text = joinNonEmpty(locked, text)
 		if text == "" && notice == "" {
 			return nil
 		}
