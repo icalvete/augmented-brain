@@ -250,15 +250,14 @@ func readLocked(out, errOut string, err error) Keychain {
 func HowToUnlock(lang string) string {
 	switch runtime.GOOS {
 	case "darwin":
-		return i18n.T(lang, "keyring.unlock.cmd.mac")
 	case "linux", "freebsd", "openbsd":
+		if _, err := exec.LookPath("gnome-keyring-daemon"); err != nil {
+			return ""
+		}
 	default:
 		return ""
 	}
-	if _, err := exec.LookPath("gnome-keyring-daemon"); err != nil {
-		return ""
-	}
-	return i18n.T(lang, "keyring.unlock.cmd")
+	return i18n.T(lang, unlockKey())
 }
 
 // LockedError says the keychain is locked and how to open it, in the language of
@@ -267,7 +266,15 @@ func LockedError() error {
 	if HowToUnlock("en") == "" {
 		return i18n.Errorf("keyring.err.locked.other")
 	}
-	return i18n.Errorf("keyring.err.locked", i18n.Word("keyring.unlock.cmd"))
+	return i18n.Errorf("keyring.err.locked", i18n.Word(unlockKey()))
+}
+
+// unlockKey is the message that holds this system's unlock line (HowToUnlock).
+func unlockKey() string {
+	if runtime.GOOS == "darwin" {
+		return "keyring.unlock.cmd.mac"
+	}
+	return "keyring.unlock.cmd"
 }
 
 // IsLocked says whether err is LockedError's.
