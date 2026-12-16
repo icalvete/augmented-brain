@@ -14,6 +14,13 @@
     "untouchable_hosts",
     "work_folders"
   ],
+  "dispatch.toml": [
+    "channels",
+    "every",
+    "from",
+    "model",
+    "to"
+  ],
   "guard.toml": [
     "reach",
     "remote_devices",

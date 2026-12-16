@@ -31,6 +31,7 @@ program keeps them when it changes the file, also inside a list that takes many 
 | `profile.md` | Your profile | `profile_save`, the Profile page | Yes, in the default space's backup, or in the shared notes' repository when they have one |
 | `shared.toml` | The repository of the shared notes, to keep them in step with your other computers | `backup setup --shared` | No |
 | `machine.toml` | This computer's name, for its backups and remote sessions | `computer name` | No |
+| `dispatch.toml` | How the dispatch of mail and Jira works | `dispatch on` | No |
 
 Why so many files: a program before the one that added a setting refuses a setting of
 `config.toml` it does not know, but ignores a file it does not know. So each new kind of
@@ -271,6 +272,30 @@ A line of `guard.toml`, `session.toml`, `shared.toml` or `machine.toml` the prog
 refused: a newer version may add settings there, and an earlier one keeps working.
 `doctor` and the start of a session name it, with the right name when it looks like a
 typo, because a misspelled setting there does nothing.
+
+## `dispatch.toml`
+
+Next to `config.toml`, `dispatch.toml` holds how [the dispatch](dispatch.md) works on
+this computer. `augmented-brain dispatch on` writes it the first time, with these values:
+
+```toml
+every = 15
+from = 8
+to = 20
+model = "haiku"
+channels = ["gmail", "jira"]
+```
+
+- `every`: minutes between two passes, 5 to 720. After changing it, run
+  `augmented-brain dispatch on` again.
+- `from`, `to`: the hours, 0 to 24, between which the timer's passes run. `from = 22`
+  with `to = 6` goes over midnight; the same hour twice means all day. `dispatch now`
+  runs at any hour.
+- `model`: the model that sorts what came in: `haiku`, `sonnet`, `opus` or a full name.
+- `channels`: what a pass reads, through your claude.ai connectors: `"gmail"`, `"jira"`.
+
+A missing setting takes its default. A value out of range stops the passes, with the
+reason in `dispatch status`: a timer never runs on a guess.
 
 ## `remote.toml`
 

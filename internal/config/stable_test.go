@@ -25,10 +25,11 @@ func tags(t reflect.Type) []string {
 // one entry per file (remote.toml is frozen in internal/remote).
 func TestStableSettings(t *testing.T) {
 	now := stable.Surface{
-		FileName:    settings(),
-		GuardFile:   tags(reflect.TypeFor[Guard]()),
-		SessionFile: tags(reflect.TypeFor[Session]()),
-		MachineFile: tags(reflect.TypeFor[Machine]()),
+		FileName:     settings(),
+		GuardFile:    tags(reflect.TypeFor[Guard]()),
+		SessionFile:  tags(reflect.TypeFor[Session]()),
+		MachineFile:  tags(reflect.TypeFor[Machine]()),
+		DispatchFile: tags(reflect.TypeFor[Dispatch]()),
 	}
 	stable.Check(t, filepath.Join("testdata", "stable-settings.json"), now)
 }

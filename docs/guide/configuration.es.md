@@ -34,6 +34,7 @@ lista de varias líneas.
 | `profile.md` | Tu perfil | `profile_save`, la página Perfil | Sí, en la copia del espacio por defecto, o en el repositorio de las notas compartidas si tienen uno |
 | `shared.toml` | El repositorio de las notas compartidas, para mantenerlas al día con tus otros ordenadores | `backup setup --shared` | No |
 | `machine.toml` | El nombre de este ordenador, para sus copias y sesiones remotas | `computer name` | No |
+| `dispatch.toml` | Cómo funciona el reparto de correo y Jira | `dispatch on` | No |
 
 Por qué tantos ficheros: un programa anterior al que añadió un ajuste rechaza un ajuste
 de `config.toml` que no conoce, pero no hace caso de un fichero que no conoce. Así que
@@ -289,6 +290,33 @@ Una línea de `guard.toml`, `session.toml`, `shared.toml` o `machine.toml` que e
 cuenta, pero no se rechaza: una versión más nueva puede añadir ajustes ahí, y una anterior
 sigue funcionando. `doctor` y el inicio de una sesión la nombran, con el nombre correcto
 si parece una errata, porque un ajuste mal escrito ahí no hace nada.
+
+## `dispatch.toml`
+
+Junto a `config.toml`, `dispatch.toml` guarda cómo funciona [el reparto](dispatch.es.md)
+en este ordenador. `augmented-brain dispatch on` lo escribe la primera vez, con estos
+valores:
+
+```toml
+every = 15
+from = 8
+to = 20
+model = "haiku"
+channels = ["gmail", "jira"]
+```
+
+- `every`: minutos entre dos pasadas, de 5 a 720. Después de cambiarlo, vuelve a lanzar
+  `augmented-brain dispatch on`.
+- `from`, `to`: las horas, de 0 a 24, entre las que hay pasadas del temporizador.
+  `from = 22` con `to = 6` cruza la medianoche; la misma hora dos veces es todo el día.
+  `dispatch now` funciona a cualquier hora.
+- `model`: el modelo que clasifica lo que llega: `haiku`, `sonnet`, `opus` o un nombre
+  completo.
+- `channels`: lo que lee una pasada, a través de tus conectores de claude.ai:
+  `"gmail"`, `"jira"`.
+
+Un ajuste que falta toma su valor de fábrica. Un valor fuera de rango para las pasadas,
+con el motivo en `dispatch status`: un temporizador nunca funciona a ciegas.
 
 ## `remote.toml`
 

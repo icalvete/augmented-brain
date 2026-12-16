@@ -194,6 +194,7 @@ y en inglés:
   [La revisión semanal](https://icalvete.github.io/augmented-brain/guide/weekly-review.es.html).
 - **Ponlo a tu medida**: [Conecta tus servicios](https://icalvete.github.io/augmented-brain/guide/connect-services.es.html),
   [Telegram (tu cuenta)](https://icalvete.github.io/augmented-brain/guide/telegram.es.html),
+  [Correo y Jira, a su tarea](https://icalvete.github.io/augmented-brain/guide/dispatch.es.html),
   [Copia de seguridad y restauración](https://icalvete.github.io/augmented-brain/guide/backup.es.html),
   [Versiones de la configuración](https://icalvete.github.io/augmented-brain/guide/config-history.es.html),
   [Desde el móvil u otro ordenador](https://icalvete.github.io/augmented-brain/guide/anywhere.es.html),
