@@ -1319,9 +1319,14 @@ Los eventos:
   resumen en `archive/sessions/` y lo enlaza desde el diario de la tarea.
 - `session-end`: acaba la sesión. Apunta que acabó bien, y arranca la copia de seguridad
   por detrás.
+- `pre-mcp-call`: antes de una llamada a un programa que usa la sesión (un servidor
+  MCP). Si aceptaste en el panel una pregunta hecha en esa misma llamada (la misma
+  herramienta y los mismos argumentos), deja listo ese sí para esta llamada. Nunca para
+  una llamada.
 - `elicitation`: un programa que usa la sesión (un servidor MCP) te hace una pregunta. En
   la sesión de una tarea que corre en segundo plano contesta que no en el acto y guarda
-  la pregunta, o contesta que sí cuando ya aceptaste esa misma pregunta en el panel. En
+  la pregunta, o contesta que sí cuando la aceptaste en el panel y la sesión repite la
+  misma llamada en la que se hizo. En
   cualquier otra sesión, o con una pregunta que pide algo más que un sí, no hace nada, y
   la pregunta se queda en la terminal. Mira
   [Cuando un programa hace una pregunta](task-sessions.es.md#cuando-un-programa-hace-una-pregunta).

@@ -1292,9 +1292,13 @@ The events:
   `archive/sessions/` and points the task's journal at it.
 - `session-end`: the session ends. It notes that it ended well, and starts the backup in
   the background.
+- `pre-mcp-call`: before a call to a program the session uses (an MCP server). When
+  you accepted on the panel a question asked in this very call (the same tool and the
+  same arguments), it readies that yes for this call. It never stops a call.
 - `elicitation`: a program the session uses (an MCP server) asks you a question. In a
   task's session that runs in the background it answers no at once and keeps the
-  question, or answers yes when you already accepted that very question in the panel. In
+  question, or answers yes when you accepted it in the panel and the session makes the
+  very call it was asked in again. In
   any other session, or for a question that wants more than a yes, it does nothing, and
   the question stays in the terminal. See
   [When a program asks a question](task-sessions.md#when-a-program-asks-a-question).

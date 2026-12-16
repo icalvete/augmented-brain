@@ -377,6 +377,7 @@ var hookEvents = []hookEvent{
 	{"user-prompt-submit", func(in io.Reader, out io.Writer, dir string, _ int) error { return hook.UserPromptSubmit(in, out, dir) }},
 	{"stop", func(in io.Reader, out io.Writer, dir string, _ int) error { return hook.Stop(in, out, dir) }},
 	{"post-compact", func(in io.Reader, _ io.Writer, dir string, _ int) error { return hook.PostCompact(in, dir) }},
+	{"pre-mcp-call", func(in io.Reader, _ io.Writer, dir string, _ int) error { return hook.CallStarts(in, dir) }},
 	{"elicitation", func(in io.Reader, out io.Writer, dir string, _ int) error { return hook.Elicitation(in, out, dir) }},
 	{"post-tool-use", func(in io.Reader, out io.Writer, dir string, _ int) error {
 		return hook.ToolDone(in, out, dir, "PostToolUse")

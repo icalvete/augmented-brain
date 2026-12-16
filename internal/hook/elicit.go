@@ -17,8 +17,9 @@ import (
 // background (session start) has nobody at its terminal, so it would stay stopped there.
 //
 // In those sessions, and only there, the Elicitation hook answers at once: yes when the
-// user already said yes in the panel to this very question of this server for this task
-// (state.TakeYes), no otherwise, recording the question (state.Ask). The PostToolUse
+// user already said yes in the panel to this question of this server for this task, and
+// the assistant made again the very call it was asked in (state.TakeYes; the PreToolUse
+// hook, CallStarts, arms that yes), no otherwise, recording the question (state.Ask). The PostToolUse
 // hook then tells the assistant what was asked and how the user answers it, and the
 // assistant tells the user in the chat, which Desktop and the phone do show. A question
 // that wants more than a yes (fields to fill in, a page to open) is left to its dialog,
@@ -58,6 +59,24 @@ func Elicitation(in io.Reader, out io.Writer, cfgDir string) error {
 		HookEventName: "Elicitation", Action: state.Decline}})
 }
 
+// CallStarts answers PreToolUse before a call to an MCP tool in a task session: when
+// the user said yes on the panel to a question asked in this very call (the same tool,
+// the same arguments), it arms that yes, so the server's question during this call is
+// answered yes even if the server words it differently this time. It never decides on
+// the call itself: it writes nothing.
+func CallStarts(in io.Reader, cfgDir string) error {
+	i := read(in)
+	if !strings.HasPrefix(i.ToolName, "mcp__") {
+		return nil
+	}
+	c, _, err := load(cfgDir, i.Cwd)
+	if err != nil || quiet(cfgDir, c, i.Cwd) {
+		return nil
+	}
+	state.Arm(cfgDir, launchedTask(cfgDir, i), state.CallKey(i.ToolName, i.ToolInput), Now())
+	return nil
+}
+
 // yesOrNo says the question can be answered with a plain yes: a form whose schema
 // requires no field. A page to open (mode url) or fields to fill in cannot.
 func yesOrNo(i input) bool {
@@ -79,13 +98,16 @@ func yesOrNo(i input) bool {
 // ToolDone answers PostToolUse (and PostToolUseFailure, event names which) after a call
 // to an MCP tool: when the Elicitation hook declined a question of this session that
 // the assistant has not heard of, it tells the assistant what was asked, and how the
-// user answers it.
+// user answers it. It keeps the call the question was asked in, which the user's yes
+// opens again, and takes back a yes armed for this call (CallStarts).
 func ToolDone(in io.Reader, out io.Writer, cfgDir, event string) error {
 	i := read(in)
 	if !strings.HasPrefix(i.ToolName, "mcp__") {
 		return nil
 	}
-	qs := state.TakeUntold(cfgDir, i.SessionID, Now())
+	now := Now()
+	qs := state.TakeUntold(cfgDir, i.SessionID, state.CallKey(i.ToolName, i.ToolInput), now)
+	state.Disarm(cfgDir, launchedTask(cfgDir, i), now)
 	if len(qs) == 0 {
 		return nil
 	}
