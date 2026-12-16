@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/icalvete/augmented-brain/internal/hostmem"
+	"github.com/icalvete/augmented-brain/internal/keyring"
 	"github.com/icalvete/augmented-brain/internal/leftovers"
 	"github.com/icalvete/augmented-brain/internal/state"
 )
@@ -20,5 +21,6 @@ func TestMain(m *testing.M) {
 	elevated = func() bool { return false }
 	gsudoMode = func() (string, error) { return "", os.ErrNotExist }
 	localLeftovers = func() (leftovers.Env, bool) { return leftovers.Env{}, false }
+	systemKeychain = func() keyring.Keychain { return keyring.KeychainOpen } // not this computer's
 	os.Exit(m.Run())
 }

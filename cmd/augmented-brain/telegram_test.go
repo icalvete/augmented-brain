@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/icalvete/augmented-brain/internal/keyring"
 	"github.com/icalvete/augmented-brain/internal/telegramprog"
 )
 
@@ -17,9 +18,10 @@ func TestTelegramStatusWithoutTheProgram(t *testing.T) {
 	}
 	t.Setenv("AB_CONFIG_DIR", t.TempDir()) // no configuration: the language comes from AB_LANGUAGE
 	t.Setenv("AB_LANGUAGE", "en")
-	oldPath, oldSaved := telegramPath, telegramprog.SessionSaved
-	t.Cleanup(func() { telegramPath, telegramprog.SessionSaved = oldPath, oldSaved })
+	oldPath, oldSaved, oldKeychain := telegramPath, telegramprog.SessionSaved, keychainState
+	t.Cleanup(func() { telegramPath, telegramprog.SessionSaved, keychainState = oldPath, oldSaved, oldKeychain })
 	telegramPath = func() string { return "" }
+	keychainState = func() keyring.Keychain { return keyring.KeychainOpen } // not this computer's
 	for _, saved := range []bool{true, false} {
 		telegramprog.SessionSaved = func() bool { return saved }
 		var out, errOut bytes.Buffer
