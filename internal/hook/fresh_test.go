@@ -254,3 +254,50 @@ func TestSessionStartShowsWhatOtherSpacesSent(t *testing.T) {
 		t.Fatalf("still listed after it was done:\n%s", got)
 	}
 }
+
+// A session at work hears of a change of its own task after its next command, within
+// the turn: a line the dispatch wrote in its journal does not wait for the person's
+// next message.
+func TestToolDoneTellsWhatChanged(t *testing.T) {
+	cfgDir, work := setupSpace(t)
+	withClaudePID(t, "5558")
+	otherSession(t, cfgDir, func(b *brain.Brain) {
+		if _, err := b.NewTask(brain.NewTaskInput{Title: "Logo"}); err != nil {
+			t.Fatal(err)
+		}
+	})
+	start(t, cfgDir, work, "startup")
+	// This session is task-logo's own, opened by `session start`.
+	if err := os.MkdirAll(filepath.Join(cfgDir, "state", "sessions"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(cfgDir, "state", "sessions", "task-logo.json"), []byte(`{"id":"abcd1234","task":"task-logo"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	tool := func(name string) string {
+		t.Helper()
+		o := run(t, func(in *bytes.Reader, out *bytes.Buffer) error { return ToolDone(in, out, cfgDir, "PostToolUse") },
+			map[string]any{"cwd": work, "session_id": "abcd1234-0000-4000-8000-000000000000", "tool_name": name, "tool_input": map[string]any{"command": "ls"}})
+		if o == nil {
+			return ""
+		}
+		return o["additionalContext"].(string)
+	}
+	if got := tool("Bash"); got != "" {
+		t.Fatalf("news with nothing changed: %s", got)
+	}
+	otherSession(t, cfgDir, func(b *brain.Brain) {
+		if _, err := b.Journal("task-logo", "Ha llegado por correo, de Ana"); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if got := tool("Bash"); !strings.Contains(got, "task-logo") {
+		t.Fatalf("after a command: %q", got)
+	}
+	if again := tool("mcp__plugin_brain_augmented-brain__task_get"); again != "" {
+		t.Fatalf("told twice: %s", again)
+	}
+	if got := prompt(t, cfgDir, work); got != "" {
+		t.Fatalf("told again at the next message: %s", got)
+	}
+}

@@ -22,7 +22,8 @@
 // What is reported: a change of what the index says (status, who it waits on, next
 // step, title, summary, area, parent) of any task; any change of a task this session
 // read or wrote (it is the one it works with); a new task; a task that is gone. A
-// journal entry of another session in a task this session never touched is not news.
+// journal entry of another session in a task this session never touched is not news,
+// unless it is the task the session was opened for (CheckOwn).
 //
 // Every operation reads one small JSON file and stats the tasks: well under a
 // millisecond for a hundred tasks; only files whose time or size moved are read.
@@ -242,6 +243,12 @@ func donor(cfgDir string, sp Space) (Seen, bool) {
 // outside it, and records the tasks as seen. With no seen file, or one of another
 // space (the session moved), it only takes a new one, silently.
 func Check(cfgDir, key string, sp Space, now time.Time) (Report, error) {
+	return CheckOwn(cfgDir, key, sp, now, "")
+}
+
+// CheckOwn is Check for a session opened for a task (own): any change of that task is
+// news to it, a journal line too, as if it had touched it.
+func CheckOwn(cfgDir, key string, sp Space, now time.Time, own string) (Report, error) {
 	if key == "" {
 		return Report{}, nil
 	}
@@ -264,7 +271,7 @@ func Check(cfgDir, key string, sp Space, now time.Time) (Report, error) {
 			r.Changes = append(r.Changes, change(id, "new", c))
 		case o.Hash == c.Hash:
 			// unchanged
-		case o.Touched || o.Index != c.Index:
+		case o.Touched || o.Index != c.Index || (own != "" && id == own):
 			r.Changes = append(r.Changes, change(id, "changed", c))
 		}
 		c.Touched = had && o.Touched

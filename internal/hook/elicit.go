@@ -103,14 +103,15 @@ func yesOrNo(i input) bool {
 // command that read the keychain, it says when the keychain is locked (keychainAfterBash).
 func ToolDone(in io.Reader, out io.Writer, cfgDir, event string) error {
 	i := read(in)
+	if i.ToolName == askTool {
+		return askDone(i, out, cfgDir, event)
+	}
+	news := freshAfterTool(i, cfgDir)
 	if i.ToolName == "Bash" {
-		if text := keychainAfterBash(i, cfgDir); text != "" {
+		if text := joinNonEmpty(keychainAfterBash(i, cfgDir), news); text != "" {
 			return write(out, output{HookSpecificOutput: specific{HookEventName: event, AdditionalContext: text}})
 		}
 		return nil
-	}
-	if i.ToolName == askTool {
-		return askDone(i, out, cfgDir, event)
 	}
 	if !strings.HasPrefix(i.ToolName, "mcp__") {
 		return nil
@@ -119,6 +120,9 @@ func ToolDone(in io.Reader, out io.Writer, cfgDir, event string) error {
 	qs := state.TakeUntold(cfgDir, i.SessionID, state.CallKey(i.ToolName, i.ToolInput), now)
 	state.Disarm(cfgDir, launchedTask(cfgDir, i), now)
 	if len(qs) == 0 {
+		if news != "" {
+			return write(out, output{HookSpecificOutput: specific{HookEventName: event, AdditionalContext: news}})
+		}
 		return nil
 	}
 	lang := ""
@@ -135,6 +139,9 @@ func ToolDone(in io.Reader, out io.Writer, cfgDir, event string) error {
 			key += ".panel"
 		}
 		notes = append(notes, i18n.T(lang, key, q.Server, q.Message, session.InTheirLanguage(lang), q.ID, askInput(lang, q)))
+	}
+	if news != "" {
+		notes = append(notes, news)
 	}
 	return write(out, output{HookSpecificOutput: specific{HookEventName: event, AdditionalContext: strings.Join(notes, "\n\n")}})
 }
