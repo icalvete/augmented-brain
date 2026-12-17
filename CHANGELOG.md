@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+## 1.7.2
+
+Released 2026-12-17.
+
+- **The dispatch now tells you what it brought.** A note in a task that nobody reads is
+  not news. With Telegram connected, each pass that brought something sends you one
+  message, from your own account to your Saved Messages: what came, from whom, and to
+  which task or inbox it went.
+- **The session of a task that got something hears of it at once.** If it was waiting,
+  the dispatch wakes it with a message and it tells you what came; before, it only saw
+  it when you next wrote to it.
+- **A session at work hears that its task changed within its turn.** Before, a new line
+  in its task's journal (what the dispatch brought, another session's note) reached it
+  only at your next message; now it comes after its next command. And the task a
+  session was opened for counts as its own: any change of it is news.
+- **`augmented-brain dispatch on` works the first time.** On a computer where the
+  dispatch had never run, it refused, saying Claude would run on an API key: the folder
+  it checks the subscription in did not exist yet. It now makes that folder first. When
+  Claude Code cannot be started at all (for instance while it updates itself), it says
+  so, instead of blaming an API key.
+- **When the dispatch is in doubt, it goes to the inbox.** Between two tasks, it names
+  both in the inbox; between work and nothing, it counts as work. Nothing doubtful is
+  dropped without you seeing it.
+
 ## 1.7.1
 
 Released 2026-12-17.
