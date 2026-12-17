@@ -24,6 +24,14 @@ import (
 // answer comes back "[No preference]"), and the guard keeps the assistant from running
 // this hook by hand.
 
+// collectsClicks says the plugin this session loaded has the hook that takes the user's
+// click. A session keeps the hooks it started with: one that started before 1.7.0 and
+// goes on after an update runs this program without that hook, so a question put with
+// buttons would get a click nobody takes (measured on 17-dic: the user approved, and
+// the call was declined again). Such a session is told the panel's way instead. The
+// plugin that has the hook says so in the command of this one (AB_PLUGIN_ASKS=1).
+func collectsClicks() bool { return Getenv("AB_PLUGIN_ASKS") == "1" }
+
 // askTool is Claude Code's tool that asks the user a question with options.
 const askTool = "AskUserQuestion"
 

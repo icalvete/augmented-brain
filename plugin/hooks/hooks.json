@@ -157,7 +157,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "PATH=\"$HOME/.local/bin:$PATH\" augmented-brain hook post-tool-use 2>/dev/null || true",
+            "command": "PATH=\"$HOME/.local/bin:$PATH\" AB_PLUGIN_ASKS=1 augmented-brain hook post-tool-use 2>/dev/null || true",
             "timeout": 10
           }
         ]
@@ -169,7 +169,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "PATH=\"$HOME/.local/bin:$PATH\" augmented-brain hook post-tool-use-failure 2>/dev/null || true",
+            "command": "PATH=\"$HOME/.local/bin:$PATH\" AB_PLUGIN_ASKS=1 augmented-brain hook post-tool-use-failure 2>/dev/null || true",
             "timeout": 10
           }
         ]
