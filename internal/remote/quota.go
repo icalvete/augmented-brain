@@ -223,7 +223,7 @@ func (s System) WakeQuota(c *config.Config, message func(task string) string) (Q
 		}
 		e := next[task]
 		e.Tries++
-		if err := s.wakeStopped(claude, records[task], agents[task], message(task)); err != nil {
+		if err := s.wakeStopped(c.Dir, claude, records[task], agents[task], message(task)); err != nil {
 			rep.Task, rep.Problem, rep.GaveUp = task, err.Error(), e.Tries >= quotaTries
 		} else {
 			e.Woken, rep.Woken = s.now(), task
@@ -254,7 +254,7 @@ func (s System) WakeQuota(c *config.Config, message func(task string) string) (Q
 
 // wakeStopped gives the session of record r a new turn with message: stopped first when
 // it has a process, then resumed in the background under its own id.
-func (s System) wakeStopped(claude string, r launchRecord, a claudeAgent, message string) error {
+func (s System) wakeStopped(cfgDir, claude string, r launchRecord, a claudeAgent, message string) error {
 	if !s.loggedIn(claude) {
 		return ErrLoggedOut
 	}
@@ -295,6 +295,19 @@ func (s System) wakeStopped(claude string, r launchRecord, a claudeAgent, messag
 			msg = strings.TrimSpace(msg + " " + err.Error())
 		}
 		return fmt.Errorf("the session did not come back: %s", msg)
+	case m[1] != r.ID && strings.HasPrefix(a.SessionID, m[1]):
+		// Not a copy: the conversation had moved on to an id of its own (a session
+		// respawned or restarted keeps its short id but goes on in a new conversation),
+		// and Claude resumes it under that id. The old one is stopped: the new one is
+		// the task's session from here on (17-dic, 2.1.35x: the wake took it for a copy,
+		// removed it and left the task with no session).
+		data, _ := json.MarshalIndent(launchRecord{ID: m[1], Task: r.Task, Name: r.Name, Folder: r.Folder, Started: time.Now().UTC()}, "", "  ")
+		if err := paths.WriteAtomic(launchRecordPath(cfgDir, r.Task), append(data, '\n'), 0o600); err != nil {
+			return err
+		}
+		_ = s.pin(m[1])
+		_, _ = s.Run(claude, "rm", r.ID)
+		_ = s.unpin(r.ID)
 	case m[1] != r.ID:
 		// A copy: it would work in the task's folder beside the one on record.
 		_, _ = s.Run(claude, "stop", m[1])
@@ -329,7 +342,7 @@ func (s System) WakeTask(c *config.Config, task, message string) (bool, error) {
 	if !listed || a.Status == "busy" {
 		return false, nil
 	}
-	if err := s.wakeStopped(claude, r, a, message); err != nil {
+	if err := s.wakeStopped(c.Dir, claude, r, a, message); err != nil {
 		return false, err
 	}
 	return true, nil

@@ -289,6 +289,19 @@ func TestDispatchOnAndOff(t *testing.T) {
 	if _, out, _ := dispatchRun(t, "status"); !strings.Contains(out, "Encendido: cada 15 minutos") || !strings.Contains(out, "Aún no ha habido ninguna pasada.") {
 		t.Errorf("status:\n%s", out)
 	}
+	// The same hour twice is all day, and status says so.
+	file := filepath.Join(c.Dir, config.DispatchFile)
+	data, _ := os.ReadFile(file)
+	allDay := strings.Replace(strings.Replace(string(data), "\nfrom = 8\n", "\nfrom = 0\n", 1), "\nto = 20\n", "\nto = 0\n", 1)
+	if allDay == string(data) {
+		t.Fatalf("the settings have no from = 8 and to = 20:\n%s", data)
+	}
+	if err := os.WriteFile(file, []byte(allDay), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, out, _ := dispatchRun(t, "status"); !strings.Contains(out, "cada 15 minutos, a todas horas") {
+		t.Errorf("status all day:\n%s", out)
+	}
 	if code, out, _ := dispatchRun(t, "off"); code != 0 || !strings.Contains(out, "El reparto está apagado.") {
 		t.Errorf("off: %d %s", code, out)
 	}
