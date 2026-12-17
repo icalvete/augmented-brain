@@ -37,8 +37,9 @@ func declinedQuestion(t *testing.T) (cfgDir, work, sid string, q state.Question,
 
 func ask(work, sid string, input map[string]any, answers map[string]any) map[string]any {
 	m := map[string]any{"cwd": work, "session_id": sid, "tool_name": "AskUserQuestion", "tool_input": input}
-	if answers != nil {
-		m["tool_response"] = map[string]any{"questions": input["questions"], "answers": answers}
+	if answers != nil { // as Claude Code sends it after the dialog: the choice in the input too
+		m["tool_response"] = map[string]any{"questions": input["questions"], "answers": answers, "annotations": map[string]any{}}
+		m["tool_input"] = map[string]any{"questions": input["questions"], "answers": answers, "annotations": map[string]any{}}
 	}
 	return m
 }
@@ -109,7 +110,9 @@ func TestOnlyTheUsersClickCounts(t *testing.T) {
 		if h["permissionDecision"] != "deny" || !strings.Contains(reason, "Light the bakery oven?") {
 			t.Errorf("%s: let through before the user saw it: %v", name, h)
 		}
-		run(t, toolDone(cfgDir), ask(work, sid, in, map[string]any{askedText(in): "Approve"}))
+		if name != "chosen beforehand" {
+			run(t, toolDone(cfgDir), ask(work, sid, in, map[string]any{askedText(in): "Approve"}))
+		}
 	}
 	for name, answers := range map[string]map[string]any{
 		"skipped":     {text: "[No preference]"},

@@ -413,7 +413,8 @@ try:
         verdict = json.loads(out or "{}").get("hookSpecificOutput", {})
         report("pre-ask stops it in other words", verdict.get("permissionDecision") == "deny" and RUN in verdict.get("permissionDecisionReason", ""), out[:80])
         yes = first["options"][0]["label"]
-        clicked = dict(asking, hook_event_name="PostToolUse", tool_response={"questions": put["questions"], "answers": {first["question"]: yes}})
+        chose = {"questions": put["questions"], "answers": {first["question"]: yes}, "annotations": {}}
+        clicked = dict(asking, hook_event_name="PostToolUse", tool_input=chose, tool_response=chose)
         ab("hook", "post-tool-use", inp=json.dumps(dict(clicked, tool_input=mine, tool_response={"answers": {mine["questions"][0]["question"]: yes}})), cwd=work)
         code, _, _ = ab("watch", "question", qid.group(1) if qid else "", "--max", "1s", "--every", "1s")
         report("a click under other words answers nothing", code == 1, "")
