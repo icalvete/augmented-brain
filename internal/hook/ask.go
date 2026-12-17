@@ -17,7 +17,7 @@ import (
 // What makes the click count is that the user saw the server's own words and chose the
 // yes: PostToolUse (askDone) takes the answer only when the question put is, word for
 // word, the one augmented brain wrote for a question of this session still waiting
-// (askText), with its two options and nothing chosen beforehand. An assistant that
+// (askText), with its two options, and reads the answer from what the tool returned. An assistant that
 // rewords it gets no answer recorded; PreToolUse (AskStarts) refuses such a call before
 // the user sees it, and says how it must read. Claude Code ignores the answers an
 // assistant fills in itself (measured the same day: the user can only skip, and the
@@ -162,9 +162,12 @@ func AskStarts(in io.Reader, out io.Writer, cfgDir string) error {
 // question (state.Answer), and the assistant is told what to do with it. Anything else
 // (skipped, other words typed, a question worded otherwise) answers nothing.
 func askDone(i input, out io.Writer, cfgDir, event string) error {
+	// The answer is read from what the tool returned. Its input says nothing here: after
+	// the click Claude Code writes the user's choice into it too (measured on 17-dic,
+	// 2.1.350), and answers an assistant filled in come back as "[No preference]".
 	qs := waiting(cfgDir, i)
-	put, answered := asked(i)
-	if len(qs) == 0 || answered {
+	put, _ := asked(i)
+	if len(qs) == 0 {
 		return nil
 	}
 	var res struct {
