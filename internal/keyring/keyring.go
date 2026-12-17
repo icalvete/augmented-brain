@@ -1,5 +1,6 @@
 // Package keyring says whether a secret is in the system keychain of this computer,
-// never what it holds. It asks the keychain's own command: secret-tool on Linux (the
+// never what it holds, except for the encrypted copy of the values (values.go, and only
+// there). It asks the keychain's own command: secret-tool on Linux (the
 // Secret Service, attributes service and name), security on macOS (a generic password,
 // service and account). Whatever the command prints is thrown away unread.
 //
