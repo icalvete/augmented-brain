@@ -383,6 +383,12 @@ try:
     action = json.loads(out or "{}").get("hookSpecificOutput", {}).get("action")
     report("in a task session it is declined at once", action == "decline", out[:80])
     done = {"hook_event_name": "PostToolUse", "session_id": qsid, "cwd": work, "tool_name": "mcp__bakery-orders__send"}
+    # 1.7.1: a session whose plugin has no hook for the buttons is told the panel's way.
+    code, out, _ = ab("hook", "post-tool-use", inp=json.dumps(done), cwd=work)
+    told = json.loads(out or "{}").get("hookSpecificOutput", {}).get("additionalContext", "")
+    report("a session with an older plugin is told the panel", "watch question" in told and "AskUserQuestion" not in told, told[:120])
+    ab("hook", "elicitation", inp=json.dumps(elicit), cwd=work)  # asked again: told again, as this plugin's hook
+    os.environ["AB_PLUGIN_ASKS"] = "1"
     code, out, _ = ab("hook", "post-tool-use", inp=json.dumps(done), cwd=work)
     told = json.loads(out or "{}").get("hookSpecificOutput", {}).get("additionalContext", "")
     qid = re.search(r"watch question (\w+)", told)
@@ -423,6 +429,7 @@ try:
         report("the user's click on the yes is their answer", code == 0, (out + err).strip()[:100])
 finally:
     os.remove(record)
+    os.environ.pop("AB_PLUGIN_ASKS", None)
 names = list(spaces())
 if len(names) > 1:
     src, dst = names[1], names[0]

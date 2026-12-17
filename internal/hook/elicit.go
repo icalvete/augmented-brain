@@ -131,6 +131,9 @@ func ToolDone(in io.Reader, out io.Writer, cfgDir, event string) error {
 		if q.Again > 0 {
 			key = "hook.question.again"
 		}
+		if !collectsClicks() {
+			key += ".panel"
+		}
 		notes = append(notes, i18n.T(lang, key, q.Server, q.Message, session.InTheirLanguage(lang), q.ID, askInput(lang, q)))
 	}
 	return write(out, output{HookSpecificOutput: specific{HookEventName: event, AdditionalContext: strings.Join(notes, "\n\n")}})

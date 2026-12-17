@@ -139,7 +139,8 @@ func TestInstallFolderFirst(t *testing.T) {
 	if err := json.Unmarshal(hooks, &h); err != nil {
 		t.Fatal(err)
 	}
-	first := regexp.MustCompile(`^PATH="\$HOME/\.local/bin:\$PATH" augmented-brain hook `)
+	// AB_PLUGIN_ASKS=1 tells the program this plugin takes the user's click (hook.collectsClicks).
+	first := regexp.MustCompile(`^PATH="\$HOME/\.local/bin:\$PATH" (AB_PLUGIN_ASKS=1 )?augmented-brain hook `)
 	n := 0
 	for event, groups := range h.Hooks {
 		for _, g := range groups {

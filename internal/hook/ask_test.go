@@ -18,6 +18,7 @@ func askStarts(cfgDir string) func(*bytes.Reader, *bytes.Buffer) error {
 // and whose assistant was told: it returns the question and the input the note gave.
 func declinedQuestion(t *testing.T) (cfgDir, work, sid string, q state.Question, input map[string]any) {
 	t.Helper()
+	pluginAsks(t)
 	cfgDir, work = setupSpace(t)
 	launched(t, cfgDir, "abcd1234", "task-hub", work)
 	sid = "abcd1234-0000-0000"
@@ -33,6 +34,33 @@ func declinedQuestion(t *testing.T) (cfgDir, work, sid string, q state.Question,
 		t.Fatalf("the input in the note is not JSON: %v\n%s", err, text[from:])
 	}
 	return cfgDir, work, sid, q, input
+}
+
+// pluginAsks makes the session's plugin one that says it takes the user's click.
+func pluginAsks(t *testing.T) {
+	t.Helper()
+	old := Getenv
+	t.Cleanup(func() { Getenv = old })
+	Getenv = func(k string) string {
+		if k == "AB_PLUGIN_ASKS" {
+			return "1"
+		}
+		return old(k)
+	}
+}
+
+// A session that started with a plugin older than the buttons is told the panel's way:
+// nothing in it would take the click.
+func TestOldPluginIsToldThePanel(t *testing.T) {
+	cfgDir, work := setupSpace(t)
+	launched(t, cfgDir, "abcd1234", "task-hub", work)
+	sid := "abcd1234-0000-0000"
+	call := map[string]any{"cwd": work, "session_id": sid, "tool_name": "mcp__hub__light", "tool_input": map[string]any{"oven": 2}}
+	run(t, elicit(cfgDir), question(work, sid, "Light the bakery oven?"))
+	text, _ := run(t, toolDone(cfgDir), call)["additionalContext"].(string)
+	if strings.Contains(text, "AskUserQuestion") || !strings.Contains(text, "Today page") || !strings.Contains(text, "watch question") || !strings.Contains(text, "session restart") {
+		t.Errorf("the note is not the panel's:\n%s", text)
+	}
 }
 
 func ask(work, sid string, input map[string]any, answers map[string]any) map[string]any {
