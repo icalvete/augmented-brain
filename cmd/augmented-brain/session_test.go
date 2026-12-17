@@ -478,3 +478,10 @@ func TestSessionStartRefusesClosedTask(t *testing.T) {
 		t.Errorf("claude was asked:\n%s", all)
 	}
 }
+
+// A title with an "@" must not leave the session out of SendMessage's reach.
+func TestSessionNameHasNoAt(t *testing.T) {
+	if got := sessionName("box", "DKIM of @example.com"); got != "box · DKIM of (at)example.com" {
+		t.Fatalf("got %q", got)
+	}
+}
