@@ -20,6 +20,7 @@ import (
 	"github.com/icalvete/augmented-brain/internal/i18n"
 	"github.com/icalvete/augmented-brain/internal/memory"
 	"github.com/icalvete/augmented-brain/internal/remote"
+	"github.com/icalvete/augmented-brain/internal/telegramprog"
 )
 
 // The dispatch's timer, the claude program and the model's run; variables, so tests
@@ -257,6 +258,7 @@ func dispatchPass(c *config.Config, d config.Dispatch, out, errOut io.Writer) in
 
 	items, keys := dispatch.Sort(answer, tasks, spaces, def, st.Seen)
 	failed := false
+	var brought []dispatch.Item
 	for _, it := range items {
 		line, err := dispatchWrite(c, it)
 		if err != nil {
@@ -271,7 +273,14 @@ func dispatchPass(c *config.Config, d config.Dispatch, out, errOut io.Writer) in
 		} else {
 			st.Last.Inbox++
 		}
+		brought = append(brought, it)
 		fmt.Fprintln(out, line)
+	}
+	// A note nobody reads is not news: the person hears of it, on Telegram.
+	if len(brought) > 0 {
+		if err := dispatchTellMe(dispatchNews(l, brought, tasks)); err != nil && !errors.Is(err, errNoTelegram) {
+			fmt.Fprintln(errOut, i18n.T(l, "dispatch.tell.failed", i18n.Message(l, err)))
+		}
 	}
 	st.Remember(keys, now)
 	st.Last.Problem = dispatch.Problem(answer.Errors)
@@ -293,6 +302,53 @@ func dispatchPass(c *config.Config, d config.Dispatch, out, errOut io.Writer) in
 		return 1
 	}
 	return 0
+}
+
+// errNoTelegram: Telegram is not set up here, so the news stays in the notes.
+var errNoTelegram = errors.New("telegram is not set up")
+
+// dispatchTellMe sends text to the person's own Saved Messages on Telegram, from their
+// account. A variable, for tests.
+var dispatchTellMe = func(text string) error {
+	path := telegramprog.Path()
+	if path == "" || !telegramprog.SessionSaved() {
+		return errNoTelegram
+	}
+	var r struct {
+		Sent int `json:"sent"`
+	}
+	err := telegramprog.Call(context.Background(), path, []string{"send", "--chat", "me"}, text, &r)
+	if errors.Is(err, telegramprog.ErrNotConnected) {
+		return errNoTelegram
+	}
+	return err
+}
+
+// dispatchNews is the one message a pass sends: what came, from whom, and where it went.
+func dispatchNews(l string, items []dispatch.Item, tasks []dispatch.Task) string {
+	title := map[string]string{}
+	for _, t := range tasks {
+		title[t.Space+"/"+t.ID] = t.Title
+	}
+	var b strings.Builder
+	b.WriteString(i18n.T(l, "dispatch.news.head", len(items)))
+	for _, it := range items {
+		where := i18n.T(l, "dispatch.news.inbox", it.Space)
+		if it.Route == dispatch.ToTask {
+			t := title[it.Space+"/"+it.Task]
+			if t == "" {
+				t = it.Task
+			}
+			where = i18n.T(l, "dispatch.news.task", t, it.Space)
+		}
+		summary := guard.RedactSecrets(it.Summary)
+		fmt.Fprintf(&b, "\n\n• %s, %s: %s\n  → %s", dispatchChannels(l, []string{it.Channel}), guard.RedactSecrets(it.From), summary, where)
+	}
+	s := b.String()
+	if r := []rune(s); len(r) > 4000 {
+		s = string(r[:4000]) + "…"
+	}
+	return s
 }
 
 // dispatchAsk runs the model: outside any Claude session this command was typed in,

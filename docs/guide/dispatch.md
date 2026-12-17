@@ -71,6 +71,12 @@ augmented-brain dispatch off
    - **In the inbox:** a capture, in the space the message belongs to. It comes up in
      your [weekly review](weekly-review.md).
 
+**You hear of it too.** If your Telegram is [connected](telegram.md), each pass that
+brought something sends you one message, from your own account to your Saved Messages:
+what came, from whom, and to which task or inbox it went. Telegram does not ring for
+what you send yourself: you see it when you open Telegram. Without Telegram, it stays in
+the notes.
+
 A session working on that task hears of the change before its next answer. If none is
 open, whoever opens the task finds it there.
 

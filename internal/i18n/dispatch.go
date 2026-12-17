@@ -37,6 +37,16 @@ var dispatchMessages = map[string]msg{
 		en: "Claude Code could not be started, so the dispatch did not run: no model was called. If Claude Code was updating itself, try again in a minute. What failed: %v",
 		es: "No se pudo arrancar Claude Code, así que el reparto no ha funcionado: no se ha llamado a ningún modelo. Si Claude Code se estaba actualizando, vuelve a probar en un minuto. Lo que falló: %v",
 	},
+	"dispatch.news.head": {
+		en: "augmented brain · dispatch: %d new",
+		es: "augmented brain · reparto: %d nuevos",
+	},
+	"dispatch.news.task":  {en: "task «%s» (%s)", es: "tarea «%s» (%s)"},
+	"dispatch.news.inbox": {en: "inbox of %s: no task covers it", es: "buzón de %s: ninguna tarea lo cubre"},
+	"dispatch.tell.failed": {
+		en: "What came in is in its tasks, but telling you on Telegram failed: %v",
+		es: "Lo que ha llegado está en sus tareas, pero avisarte por Telegram ha fallado: %v",
+	},
 	"dispatch.off":        {en: "The dispatch is off. What it already brought stays in its tasks.", es: "El reparto está apagado. Lo que ya trajo sigue en sus tareas."},
 	"dispatch.off.wasoff": {en: "The dispatch was already off.", es: "El reparto ya estaba apagado."},
 	"dispatch.status.on": {
