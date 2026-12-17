@@ -76,8 +76,12 @@ what came, from whom, and to which task or inbox it went. Telegram does not ring
 what you send yourself: you see it when you open Telegram. Without Telegram, it stays in
 the notes.
 
-A session working on that task hears of the change before its next answer. If none is
-open, whoever opens the task finds it there.
+**The task's session hears of it too.** If the task has its own session (opened with
+`augmented-brain session start`, Linux) and it is waiting, the dispatch wakes it with a
+message: it reads what came and tells you in a line or two. It keeps its conversation.
+A session at work is left alone: it hears of the change before its next answer. At most
+three sessions a pass, since each wake costs one turn of your subscription. If no session
+is open, whoever opens the task finds it there.
 
 A few things keep it right:
 

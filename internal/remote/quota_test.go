@@ -302,3 +302,26 @@ func TestWakeQuotaWaitsForTheDaemon(t *testing.T) {
 		t.Fatal("an earlier line, or another session's, counts")
 	}
 }
+
+func TestWakeTaskOnlyAWaitingSession(t *testing.T) {
+	q := newQuotaFake(t)
+	q.session("task-a", "aaaa1111")
+	c, _ := q.load()
+	// No session on record for the task: nothing, and no error.
+	if ok, err := q.sys.WakeTask(c, "task-none", "news"); ok || err != nil {
+		t.Fatalf("a task with no session: %v %v", ok, err)
+	}
+	// Busy: left alone.
+	q.busy["aaaa1111"] = 1
+	if ok, err := q.sys.WakeTask(c, "task-a", "news"); ok || err != nil || len(q.sent) != 0 {
+		t.Fatalf("a busy session was woken: %v %v %v", ok, err, q.sent)
+	}
+	// Waiting: woken with the message, under its own id.
+	delete(q.busy, "aaaa1111")
+	if ok, err := q.sys.WakeTask(c, "task-a", "news for task-a"); !ok || err != nil {
+		t.Fatalf("a waiting session: %v %v", ok, err)
+	}
+	if len(q.sent) != 1 || q.sent[0] != "aaaa1111: news for task-a" {
+		t.Fatalf("sent %v", q.sent)
+	}
+}
