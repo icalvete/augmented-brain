@@ -81,8 +81,8 @@ lo ves al abrir Telegram. Sin Telegram, se queda en las notas.
 **La sesión de la tarea también se entera.** Si la tarea tiene sesión propia (abierta con
 `augmented-brain session start`, en Linux) y está esperando, el reparto la despierta con
 un mensaje: lee lo que ha llegado y te lo cuenta en una o dos líneas. Conserva su
-conversación. Una sesión que está trabajando no se toca: se entera antes de su
-siguiente respuesta. Como mucho tres sesiones por pasada, porque cada aviso gasta un
+conversación. Una sesión que está trabajando no se para: se entera después de su
+siguiente comando. Como mucho tres sesiones por pasada, porque cada aviso gasta un
 turno de tu suscripción. Si no hay ninguna abierta, quien abra la tarea lo encuentra ahí.
 
 Unas cuantas cosas lo mantienen en su sitio:

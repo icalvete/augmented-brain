@@ -60,18 +60,39 @@ func UserPromptSubmit(in io.Reader, out io.Writer, cfgDir string) error {
 		}
 		return write(out, o)
 	}
+	return say(freshNews(cfgDir, c.Language, s, launchedTask(cfgDir, i), FreshWait))
+}
+
+// FreshToolWait is the most a tool's end waits for the notes lock: it runs after every
+// command, so it gives up sooner than a prompt does.
+var FreshToolWait = 100 * time.Millisecond
+
+// freshNews says which tasks changed outside this session since it last looked, and
+// marks them seen: "" when none did, or when it cannot tell within wait.
+func freshNews(cfgDir, lang string, s *config.Space, own string, wait time.Duration) string {
 	key := fresh.HookKey(Getenv)
 	if key == "" || s == nil {
-		return say("")
+		return ""
 	}
-	unlock, err := filelock.LockWithin(filepath.Join(cfgDir, backup.NotesLock), FreshWait)
+	unlock, err := filelock.LockWithin(filepath.Join(cfgDir, backup.NotesLock), wait)
 	if err != nil {
-		return say("")
+		return ""
 	}
-	r, err := fresh.Check(cfgDir, key, fresh.SpaceOf(s.Name, s.Memory), Now())
+	r, err := fresh.CheckOwn(cfgDir, key, fresh.SpaceOf(s.Name, s.Memory), Now(), own)
 	unlock()
 	if err != nil {
-		return say("")
+		return ""
 	}
-	return say(fresh.Text(c.Language, r))
+	return fresh.Text(lang, r)
+}
+
+// freshAfterTool is freshNews for a session at work: it hears that its tasks changed
+// (what the dispatch brought, another session's note) within the turn, not only at the
+// person's next message.
+func freshAfterTool(i input, cfgDir string) string {
+	c, s, err := load(cfgDir, i.Cwd)
+	if err != nil || quiet(cfgDir, c, i.Cwd) {
+		return ""
+	}
+	return freshNews(cfgDir, c.Language, s, launchedTask(cfgDir, i), FreshToolWait)
 }

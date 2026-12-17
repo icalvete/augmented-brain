@@ -79,7 +79,7 @@ the notes.
 **The task's session hears of it too.** If the task has its own session (opened with
 `augmented-brain session start`, Linux) and it is waiting, the dispatch wakes it with a
 message: it reads what came and tells you in a line or two. It keeps its conversation.
-A session at work is left alone: it hears of the change before its next answer. At most
+A session at work is not stopped: it hears of it after its next command. At most
 three sessions a pass, since each wake costs one turn of your subscription. If no session
 is open, whoever opens the task finds it there.
 
