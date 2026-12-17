@@ -212,7 +212,7 @@ func cmdSession(args []string, out, errOut io.Writer) int {
 	} else if dir, code = sessionFolder(c, s, sys, id, task.Header.Repos, *folder, out, errOut); code != 0 {
 		return code
 	}
-	name := set.NamePrefix + " · " + task.Header.Title
+	name := sessionName(set.NamePrefix, task.Header.Title)
 	shared := len(s.WorkFolders) > 0 && *folder == "" && len(task.Header.Repos) == 0
 	launch := remote.Launch{Task: id, Name: name, Folder: dir, Shared: shared, Model: *model,
 		Resumed: resumedMessage(l, id, os.Getenv(messagingSocket))}
@@ -549,4 +549,12 @@ func isBareRepo(p string) bool {
 		}
 	}
 	return false
+}
+
+// sessionName is the name a task's session gets in Claude, and the one other sessions
+// message it by. An "@" reads there as name@team: a title with one ("DKIM of
+// @example.com") left the session out of reach of SendMessage (17-dic), so it is
+// written "(at)", as Claude's own list already shows it.
+func sessionName(prefix, title string) string {
+	return prefix + " · " + strings.ReplaceAll(title, "@", "(at)")
 }
