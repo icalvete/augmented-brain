@@ -2,6 +2,42 @@
 
 ## Sin publicar
 
+## 1.7.0
+
+Publicada el 2026-12-17.
+
+- **La pregunta de un programa en la sesión de una tarea se contesta ahora en el chat.**
+  Cuando un programa que usa una sesión de fondo (un servidor MCP) te pide confirmar
+  algo, la sesión te hace la pregunta con las palabras del programa y dos botones,
+  **Aprobar** y **Rechazar**, que Claude Desktop y claude.ai sí enseñan, también en el
+  móvil. Un clic la contesta; ya no hace falta abrir el panel. La página Hoy del panel
+  sigue valiendo, por si los botones no te llegaron. Solo vale tu clic: una pregunta que
+  la sesión redacte a su manera se para antes de que la veas, y el guardia deniega un
+  comando que apunte la respuesta a mano. Mira
+  [Cuando un programa hace una pregunta](docs/guide/task-sessions.es.md#cuando-un-programa-hace-una-pregunta).
+- **En un Mac, `doctor` y `augmented-brain keychain` dicen ahora si el llavero está
+  abierto.** Antes augmented brain no lo sabía en macOS. Si está cerrado, dan
+  `security unlock-keychain; augmented-brain keychain`, que pide la contraseña en la
+  terminal y después dice si se ha abierto. En un Mac las sesiones no lo preguntan antes
+  de cada mensaje, porque con el llavero cerrado macOS enseñaría una ventana de
+  contraseña cada vez.
+- **Nuevo: el reparto lleva lo que llega por correo y Jira a su tarea.** Se enciende con
+  `augmented-brain dispatch on`. Cada 15 minutos, de 8 a 20 h, un Claude corto que solo
+  puede leer mira tu correo y Jira con tus conectores de claude.ai. Cada mensaje va al
+  diario de la tarea de la que habla, o a tu buzón si ninguna lo cubre. Cada uno llega
+  una sola vez, y nunca se envía ni se cambia nada. Solo funciona con tu suscripción de
+  claude.ai, nunca con una clave de API. Está apagado hasta que lo enciendes;
+  mira [Correo y Jira, a su tarea](docs/guide/dispatch.es.md).
+- **Un llavero que se cierra mientras trabajas se avisa al momento, y la línea que lo
+  abre dice si se ha abierto.** Si el programa del llavero se paraba y volvía cerrado,
+  una sesión ya en marcha no lo sabía: los secretos salían como perdidos y nadie se
+  enteraba en horas. Ahora cada sesión se entera antes de cada respuesta y tú lo ves en
+  su ventana, también justo después de una orden que lee un secreto. La línea que lo
+  abre acababa en silencio aun con una contraseña mala; ahora acaba con el comando nuevo
+  `augmented-brain keychain`, que dice «abierto» o «sigue cerrado». Además, a las
+  sesiones se les dice que nunca creen un llavero nuevo para salir de uno cerrado, que
+  pierde todos los secretos que guarda.
+
 ## 1.6.2
 
 Publicada el 2026-12-16.

@@ -2,6 +2,41 @@
 
 ## Unreleased
 
+## 1.7.0
+
+Released 2026-12-17.
+
+- **A program's question in a task's session is now answered in the chat.** When a
+  program a background session uses (an MCP server) asks you to confirm something, the
+  session puts the question to you with the program's own words and two buttons,
+  **Approve** and **Decline**, which Claude Desktop and claude.ai show, on the phone
+  too. One click answers it; you no longer have to open the panel. The panel's Today
+  page still works, for when the buttons did not reach you. Only your click counts: a
+  question the session words its own way is stopped before you see it, and the guard
+  denies a command that would record the answer by hand. See
+  [When a program asks a question](docs/guide/task-sessions.md#when-a-program-asks-a-question).
+- **On a Mac, `doctor` and `augmented-brain keychain` now say whether the keychain is
+  open.** Before, augmented brain could not tell on macOS. When it is locked, they give
+  `security unlock-keychain; augmented-brain keychain`, which asks for the password in
+  the terminal and then says whether it opened. Sessions do not ask before every message
+  on a Mac, because a locked keychain makes macOS show a password window each time.
+- **New: the dispatch brings what comes in by mail and Jira to its task.** Turn it on
+  with `augmented-brain dispatch on`. Every 15 minutes, from 8 to 20 h, a short Claude
+  that can only read looks at your mail and Jira through your claude.ai connectors. Each
+  message goes to the journal of the task it is about, or to your inbox if no task
+  covers it. Each one comes once, and nothing is ever sent or changed. It runs only on
+  your claude.ai subscription, never on an API key. It is off until
+  you turn it on; see [Mail and Jira to their task](docs/guide/dispatch.md).
+- **A keychain that locks while you work is told at once, and the line that opens it
+  says whether it opened.** If the keychain's program stopped and came back locked, a
+  session already running did not know: secrets read as missing, and nobody heard for
+  hours. Now every session hears it before each answer and you see it in its window,
+  also right after a command that reads a secret. The line that opens it used to end
+  in silence even with a wrong password; it now ends with the new command
+  `augmented-brain keychain`, which says "open" or "still locked". Sessions are also
+  told never to make a new keychain to get out of a locked one, which loses every
+  secret it holds.
+
 ## 1.6.2
 
 Released 2026-12-16.
