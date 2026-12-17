@@ -39,6 +39,8 @@ with these guides, or with no question proposes your next step.
 | Check my notes after editing them by hand | [`check`](#augmented-brain-check) |
 | Find out what is wrong | [`doctor`](#augmented-brain-doctor) |
 | Know whether the keychain is open | [`keychain`](#augmented-brain-keychain) |
+| Keep a copy of my secrets' values | [`secrets copy on`](#augmented-brain-secrets-copy-on) |
+| Get my secrets back after losing the keychain | [`secrets restore`](#augmented-brain-secrets-restore) |
 | Bring in a memory Claude Code already wrote | [`import`](#augmented-brain-import) |
 | Back up a space now | [`backup`](#augmented-brain-backup) |
 | Connect a space to its backup repository | [`backup setup`](#augmented-brain-backup-setup) |
@@ -308,6 +310,86 @@ window asking for the password; the line that opens it there is
 
 It ends with 0 when the keychain is open, 1 when it is locked or not made yet, and 2 when
 it cannot be known here (Windows, or a Linux without a Secret Service).
+
+## augmented-brain secrets
+
+Keeps an encrypted copy of the values of the secrets in your list (the ones the Secrets
+page of the panel shows), so a keychain that is lost, locked with a password nobody
+remembers, or made again does not take them with it. The copy travels with your backup
+and opens only with a passphrase you choose. See [Backups](backup.md#your-secrets-values).
+It is five commands, `copy`, `copy on`, `copy off`, `copy now` and `restore`, each with
+its own section. It works on Linux and macOS. Without a subcommand, or with another,
+`secrets` prints its usage.
+
+## augmented-brain secrets copy
+
+Says whether the copy is on here, when this computer last brought it up to date, and
+which secrets of your list it lacks. It changes nothing.
+
+Syntax: `augmented-brain secrets copy`
+
+```bash
+augmented-brain secrets copy
+```
+
+## augmented-brain secrets copy on
+
+Turns the copy on for this computer. It asks for a passphrase twice, without showing
+it, keeps it in the keychain, so each backup makes the copy without asking, and makes
+the first copy.
+
+Syntax: `augmented-brain secrets copy on`
+
+```bash
+augmented-brain secrets copy on
+```
+
+Keep the passphrase somewhere else too, in your password manager or on paper: if the
+keychain is lost, it is the only way to open the copy. It takes at least 12 characters.
+On your other computers, use the same one: when a copy is already there, a passphrase
+that does not open it is refused.
+
+## augmented-brain secrets copy off
+
+Turns the copy off for this computer: its passphrase leaves the keychain, and backups
+stop bringing the copy up to date. The copy made so far stays in your backup.
+
+Syntax: `augmented-brain secrets copy off`
+
+```bash
+augmented-brain secrets copy off
+```
+
+## augmented-brain secrets copy now
+
+Brings the copy up to date now, as a backup does before it saves.
+
+Syntax: `augmented-brain secrets copy now [--mine]`
+
+```bash
+augmented-brain secrets copy now
+```
+
+- `--mine`: when another computer copied a different value of a secret, this
+  computer's value wins.
+
+Without `--mine`, a value another computer copied, and this one has not seen, is never
+written over: a token changed there must not lose to an old one here. The command names
+those secrets. With the keychain locked, the copy stays as it was and it ends with `1`.
+
+## augmented-brain secrets restore
+
+Asks for the passphrase and puts back in this keychain every secret of the copy that the
+keychain lacks. A secret the keychain already holds is never written over. Run it after
+a `restore` on a new computer, or after the keychain was made again.
+
+Syntax: `augmented-brain secrets restore`
+
+```bash
+augmented-brain secrets restore
+```
+
+It ends with `1` when there is no copy here or the passphrase does not open it.
 
 ## augmented-brain import
 

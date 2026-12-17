@@ -123,6 +123,74 @@ var cmdHelpMessages = map[string]msg{
 		en: "augmented-brain keychain",
 		es: "augmented-brain keychain",
 	},
+	"cmdhelp.secrets.what": {
+		en: "Keeps an encrypted copy of the values of the secrets in your list (the ones the Secrets page of the panel shows), so a keychain that is lost, locked with a password nobody remembers, or made again does not take them with it. The copy travels with your backup and opens only with a passphrase you choose. See Backups. It is five commands, copy, copy on, copy off, copy now and restore, each with its own section. It works on Linux and macOS. Without a subcommand, or with another, secrets prints its usage.",
+		es: "Guarda una copia cifrada del valor de los secretos de tu lista (los que enseña la página Secretos del panel), para que un llavero perdido, cerrado con una contraseña que nadie recuerda o hecho de nuevo no se los lleve. La copia viaja con tu copia de seguridad y solo se abre con una frase de paso que eliges tú. Mira Copias de seguridad. Son cinco comandos, copy, copy on, copy off, copy now y restore, cada uno con su apartado. Funciona en Linux y macOS. Sin subcomando, o con otro, secrets escribe cómo se usa.",
+	},
+	"cmdhelp.secrets copy.what": {
+		en: "Says whether the copy is on here, when this computer last brought it up to date, and which secrets of your list it lacks. It changes nothing.",
+		es: "Dice si la copia está activada aquí, cuándo la puso al día este ordenador por última vez y qué secretos de tu lista le faltan. No cambia nada.",
+	},
+	"cmdhelp.secrets copy.syntax": {
+		en: "augmented-brain secrets copy",
+		es: "augmented-brain secrets copy",
+	},
+	"cmdhelp.secrets copy.example": {
+		en: "augmented-brain secrets copy",
+		es: "augmented-brain secrets copy",
+	},
+	"cmdhelp.secrets copy on.what": {
+		en: "Turns the copy on for this computer. It asks for a passphrase twice, without showing it, keeps it in the keychain, so each backup makes the copy without asking, and makes the first copy.",
+		es: "Activa la copia en este ordenador. Pide una frase de paso dos veces, sin enseñarla, la guarda en el llavero, para que cada copia de seguridad haga la copia sin preguntar, y hace la primera copia.",
+	},
+	"cmdhelp.secrets copy on.syntax": {
+		en: "augmented-brain secrets copy on",
+		es: "augmented-brain secrets copy on",
+	},
+	"cmdhelp.secrets copy on.example": {
+		en: "augmented-brain secrets copy on",
+		es: "augmented-brain secrets copy on",
+	},
+	"cmdhelp.secrets copy off.what": {
+		en: "Turns the copy off for this computer: its passphrase leaves the keychain, and backups stop bringing the copy up to date. The copy made so far stays in your backup.",
+		es: "Desactiva la copia en este ordenador: su frase sale del llavero y las copias de seguridad dejan de ponerla al día. La copia hecha hasta ahora sigue en tu copia de seguridad.",
+	},
+	"cmdhelp.secrets copy off.syntax": {
+		en: "augmented-brain secrets copy off",
+		es: "augmented-brain secrets copy off",
+	},
+	"cmdhelp.secrets copy off.example": {
+		en: "augmented-brain secrets copy off",
+		es: "augmented-brain secrets copy off",
+	},
+	"cmdhelp.secrets copy now.what": {
+		en: "Brings the copy up to date now, as a backup does before it saves.",
+		es: "Pone la copia al día ahora, como hace una copia de seguridad antes de guardar.",
+	},
+	"cmdhelp.secrets copy now.syntax": {
+		en: "augmented-brain secrets copy now [--mine]",
+		es: "augmented-brain secrets copy now [--mine]",
+	},
+	"cmdhelp.secrets copy now.options": {
+		en: "--mine\twhen another computer copied a different value of a secret, this computer's value wins.",
+		es: "--mine\tsi otro ordenador copió un valor distinto de un secreto, gana el de este ordenador.",
+	},
+	"cmdhelp.secrets copy now.example": {
+		en: "augmented-brain secrets copy now",
+		es: "augmented-brain secrets copy now",
+	},
+	"cmdhelp.secrets restore.what": {
+		en: "Asks for the passphrase and puts back in this keychain every secret of the copy that the keychain lacks. A secret the keychain already holds is never written over. Run it after a restore on a new computer, or after the keychain was made again.",
+		es: "Pide la frase de paso y devuelve a este llavero cada secreto de la copia que le falte. Un secreto que el llavero ya tiene nunca se pisa. Lánzalo después de un restore en un ordenador nuevo, o cuando el llavero se haya hecho de nuevo.",
+	},
+	"cmdhelp.secrets restore.syntax": {
+		en: "augmented-brain secrets restore",
+		es: "augmented-brain secrets restore",
+	},
+	"cmdhelp.secrets restore.example": {
+		en: "augmented-brain secrets restore",
+		es: "augmented-brain secrets restore",
+	},
 	"cmdhelp.import.what": {
 		en: "Brings in a memory Claude Code already wrote. Without --apply it only shows what it would do.",
 		es: "Trae una memoria que Claude Code ya escribió. Sin --apply, solo enseña lo que haría.",

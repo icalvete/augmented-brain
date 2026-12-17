@@ -589,6 +589,9 @@ Usage:
   augmented-brain check        check the notes of this folder's space and rebuild its index
   augmented-brain doctor       say what is missing, and how to fix it
   augmented-brain keychain     say whether the keychain is open, and how to open it
+  augmented-brain secrets copy   how the encrypted copy of your secrets' values stands (secrets copy on: turn it on, with a passphrase) (secrets copy off: turn it off)
+  augmented-brain secrets copy now   bring that copy up to date now (--mine: this computer's values win)
+  augmented-brain secrets restore   put back in the keychain the secrets of the encrypted copy it lacks
   augmented-brain import DIR   bring in a memory of Claude Code (--map FILE, --repos-base DIR; --apply to write it)
   augmented-brain backup       save this folder's space to its private repository (--all: every space)
   augmented-brain backup setup URL   connect this folder's space to a private git repository
@@ -625,6 +628,9 @@ Uso:
   augmented-brain check        revisa las notas del espacio de esta carpeta y rehace su índice
   augmented-brain doctor       dice qué falta y cómo arreglarlo
   augmented-brain keychain     dice si el llavero está abierto y cómo abrirlo
+  augmented-brain secrets copy   cómo está la copia cifrada del valor de tus secretos (secrets copy on: activarla, con una frase de paso) (secrets copy off: desactivarla)
+  augmented-brain secrets copy now   pone esa copia al día ahora (--mine: ganan los valores de este ordenador)
+  augmented-brain secrets restore   devuelve al llavero los secretos de la copia cifrada que le falten
   augmented-brain import DIR   trae una memoria de Claude Code (--map FICHERO, --repos-base DIR; --apply para escribirla)
   augmented-brain backup       guarda el espacio de esta carpeta en su repositorio privado (--all: todos los espacios)
   augmented-brain backup setup URL   conecta el espacio de esta carpeta a un repositorio git privado

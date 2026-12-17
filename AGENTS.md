@@ -62,7 +62,8 @@ it feels to a newcomer.
 | `internal/setup`, `internal/doctor`, `internal/claudecode`, `internal/update` | `init` and `space add`; the health check; the plugin in Claude Code; the new-version check. |
 | `internal/termqr` | A QR code drawn with characters, for a terminal: the panel's remote address, Telegram's login code. |
 | `internal/repostat` | Whether a repository has work not committed or not pushed. |
-| `internal/keyring` | Whether the system keychain holds a secret, never its value. |
+| `internal/keyring` | Whether the keychain holds a secret; values only in `values.go`. |
+| `internal/secretcopy` | The encrypted copy of secrets' values. |
 | `internal/hostmem` | The memory of the program hosting a Claude session. |
 | `internal/i18n` | Every message a person reads, English and Spanish side by side. |
 | `internal/paths` | Paths, and `WriteAtomic`, the one way to replace a file. |

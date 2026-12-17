@@ -18,6 +18,7 @@ import (
 	"github.com/icalvete/augmented-brain/internal/i18n"
 	"github.com/icalvete/augmented-brain/internal/keyring"
 	"github.com/icalvete/augmented-brain/internal/paths"
+	"github.com/icalvete/augmented-brain/internal/secretcopy"
 )
 
 // backupFlags are backup's flags: --all, --space and --auto (the automatic backup the
@@ -302,6 +303,12 @@ func missingSecrets(lang, dir string, out io.Writer) {
 	if len(unknown) > 0 {
 		fmt.Fprintln(out, i18n.T(lang, "restore.secrets.unknown", len(unknown)))
 		listSecrets(unknown, out)
+	}
+	// The backup brought their values too, encrypted: say how to put them back.
+	if len(missing)+len(locked)+len(unknown) > 0 {
+		if data, err := os.ReadFile(filepath.Join(dir, secretcopy.File)); err == nil && len(secretcopy.Parse(data)) > 0 {
+			fmt.Fprintln(out, i18n.T(lang, "restore.secretcopy"))
+		}
 	}
 }
 

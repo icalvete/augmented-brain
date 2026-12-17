@@ -38,6 +38,8 @@ guías, o sin pregunta te propone el siguiente paso.
 | Revisar mis notas después de editarlas a mano | [`check`](#augmented-brain-check) |
 | Saber qué falla | [`doctor`](#augmented-brain-doctor) |
 | Saber si el llavero está abierto | [`keychain`](#augmented-brain-keychain) |
+| Guardar una copia del valor de mis secretos | [`secrets copy on`](#augmented-brain-secrets-copy-on) |
+| Recuperar mis secretos tras perder el llavero | [`secrets restore`](#augmented-brain-secrets-restore) |
 | Traer una memoria que Claude Code ya escribió | [`import`](#augmented-brain-import) |
 | Hacer ya la copia de un espacio | [`backup`](#augmented-brain-backup) |
 | Conectar un espacio a su repositorio de copia | [`backup setup`](#augmented-brain-backup-setup) |
@@ -316,6 +318,86 @@ enseñar su propia ventana pidiendo la contraseña; la línea que lo abre allí 
 
 Acaba con 0 si el llavero está abierto, con 1 si está cerrado o aún sin crear, y con 2
 si aquí no se puede saber (Windows, o un Linux sin Secret Service).
+
+## augmented-brain secrets
+
+Guarda una copia cifrada del valor de los secretos de tu lista (los que enseña la página
+Secretos del panel), para que un llavero perdido, cerrado con una contraseña que nadie
+recuerda o hecho de nuevo no se los lleve. La copia viaja con tu copia de seguridad y
+solo se abre con una frase de paso que eliges tú. Mira
+[Copias de seguridad](backup.md#el-valor-de-tus-secretos). Son cinco comandos,
+`copy`, `copy on`, `copy off`, `copy now` y `restore`, cada uno con su apartado.
+Funciona en Linux y macOS. Sin subcomando, o con otro, `secrets` escribe cómo se usa.
+
+## augmented-brain secrets copy
+
+Dice si la copia está activada aquí, cuándo la puso al día este ordenador por última vez
+y qué secretos de tu lista le faltan. No cambia nada.
+
+Sintaxis: `augmented-brain secrets copy`
+
+```bash
+augmented-brain secrets copy
+```
+
+## augmented-brain secrets copy on
+
+Activa la copia en este ordenador. Pide una frase de paso dos veces, sin enseñarla, la
+guarda en el llavero, para que cada copia de seguridad haga la copia sin preguntar, y
+hace la primera copia.
+
+Sintaxis: `augmented-brain secrets copy on`
+
+```bash
+augmented-brain secrets copy on
+```
+
+Guarda la frase también en otro sitio, en tu gestor de contraseñas o en papel: si se
+pierde el llavero, es la única forma de abrir la copia. Tiene que tener al menos 12
+caracteres. En tus otros ordenadores, usa la misma: si ya hay una copia, una frase que no
+la abre se rechaza.
+
+## augmented-brain secrets copy off
+
+Desactiva la copia en este ordenador: su frase sale del llavero y las copias de seguridad
+dejan de ponerla al día. La copia hecha hasta ahora sigue en tu copia de seguridad.
+
+Sintaxis: `augmented-brain secrets copy off`
+
+```bash
+augmented-brain secrets copy off
+```
+
+## augmented-brain secrets copy now
+
+Pone la copia al día ahora, como hace una copia de seguridad antes de guardar.
+
+Sintaxis: `augmented-brain secrets copy now [--mine]`
+
+```bash
+augmented-brain secrets copy now
+```
+
+- `--mine`: si otro ordenador copió un valor distinto de un secreto, gana el de este
+  ordenador.
+
+Sin `--mine`, un valor que copió otro ordenador, y que este no ha visto, nunca se pisa:
+un token cambiado allí no debe perder frente a uno viejo de aquí. El comando nombra esos
+secretos. Con el llavero cerrado, la copia se queda como estaba y termina con `1`.
+
+## augmented-brain secrets restore
+
+Pide la frase de paso y devuelve a este llavero cada secreto de la copia que le falte.
+Un secreto que el llavero ya tiene nunca se pisa. Lánzalo después de un `restore` en un
+ordenador nuevo, o cuando el llavero se haya hecho de nuevo.
+
+Sintaxis: `augmented-brain secrets restore`
+
+```bash
+augmented-brain secrets restore
+```
+
+Termina con `1` si aquí no hay copia o la frase no la abre.
 
 ## augmented-brain import
 

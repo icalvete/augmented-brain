@@ -183,13 +183,51 @@ Some things are left out on purpose:
 - **The repositories where Claude may commit and push** (`git_allowed_repos` and
   `git_ask_repos`). They travel with the space, but someone else may have changed the
   backup, so `restore` only names them, and you add them again if you still want to.
-- **Your secrets' values.** Only their names travel. `restore` names the secrets this
-  machine's keychain does not have yet, each with the command to store it, and those it
-  could not check when the keychain does not answer, or on Windows, where it cannot be
-  asked. When the keychain is locked, it says so, with a line that opens it.
+- **Your secrets' values**, unless you turned on their encrypted copy (next section).
+  Otherwise only their names travel. `restore` names the secrets this machine's keychain
+  does not have yet, each with the command to store it, and those it could not check
+  when the keychain does not answer, or on Windows, where it cannot be asked. When the
+  keychain is locked, it says so, with a line that opens it.
 - **This machine's choices**: the model you expect and whether Claude asks before it
   saves a rule (`session.toml`), and remote access (`remote.toml`). Choose them again on
   the new machine.
+
+## Your secrets' values
+
+A keychain can be lost: a broken disk, a new computer, or a keychain locked with a
+password nobody remembers, which has to be made again. Its secrets go with it. To keep
+them, turn on the encrypted copy:
+
+```bash
+augmented-brain secrets copy on
+```
+
+It asks you for a passphrase, twice, and keeps it in the keychain. From then on, each
+backup also saves the values of the secrets in your list, encrypted with that
+passphrase, in `secrets.enc`, beside the list. Keep the passphrase somewhere else too,
+in your password manager or on paper: with the keychain lost, it is the only way to open
+the copy. Nobody can recover it for you.
+
+- Only the secrets in your list are copied (the Secrets page of the panel). Those other
+  programs keep (gh, your browser) are not.
+- The names travel in clear, as in the list. The values never do: not on disk, not on a
+  command line, and never through Claude.
+- With the keychain locked, the copy stays as it was. `augmented-brain secrets copy`
+  says when it was last brought up to date and which secrets it lacks.
+- On several computers, use the same passphrase. Each copies what its keychain holds,
+  and the copies join. A value changed on one computer is not written over by an old one
+  on another: that one says the values differ.
+
+To get them back, on a new computer after `restore`, or after the keychain was made
+again:
+
+```bash
+augmented-brain secrets restore
+```
+
+It asks for the passphrase and puts back in the keychain each secret it lacks; one the
+keychain already holds is never written over. See
+[`secrets`](commands.md#augmented-brain-secrets).
 
 ## Several computers
 

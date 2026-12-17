@@ -68,6 +68,13 @@
     "memory",
     "work"
   ],
+  "secrets copy": [],
+  "secrets copy now": [
+    "mine"
+  ],
+  "secrets copy off": [],
+  "secrets copy on": [],
+  "secrets restore": [],
   "session list": [],
   "session restart": [
     "old",

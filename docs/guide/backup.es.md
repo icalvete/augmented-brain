@@ -189,13 +189,50 @@ Algunas cosas se quedan fuera a propósito:
 - **Los repositorios donde Claude puede hacer commit y push** (`git_allowed_repos` y
   `git_ask_repos`). Viajan con el espacio, pero alguien podría haber cambiado la copia,
   así que `restore` solo los nombra, y los vuelves a añadir si lo sigues queriendo.
-- **El valor de tus secretos.** Solo viajan sus nombres. `restore` nombra los secretos
-  que el llavero de esta máquina aún no tiene, cada uno con el comando para guardarlo, y
-  los que no ha podido comprobar cuando el llavero no responde, o en Windows, donde no se
-  le puede preguntar. Si el llavero está cerrado, lo dice, con una línea que lo abre.
+- **El valor de tus secretos**, salvo que hayas activado su copia cifrada (apartado
+  siguiente). Si no, solo viajan sus nombres. `restore` nombra los secretos que el
+  llavero de esta máquina aún no tiene, cada uno con el comando para guardarlo, y los que
+  no ha podido comprobar cuando el llavero no responde, o en Windows, donde no se le
+  puede preguntar. Si el llavero está cerrado, lo dice, con una línea que lo abre.
 - **Lo que elegiste en esta máquina**: el modelo que esperas y si Claude pregunta antes
   de guardar una regla (`session.toml`), y el acceso remoto (`remote.toml`). Vuelve a
   elegirlos en la máquina nueva.
+
+## El valor de tus secretos
+
+Un llavero se puede perder: un disco roto, un ordenador nuevo, o un llavero cerrado con
+una contraseña que nadie recuerda, que hay que hacer de nuevo. Sus secretos se van con
+él. Para conservarlos, activa la copia cifrada:
+
+```bash
+augmented-brain secrets copy on
+```
+
+Te pide una frase de paso, dos veces, y la guarda en el llavero. Desde entonces, cada
+copia de seguridad guarda también el valor de los secretos de tu lista, cifrado con esa
+frase, en `secrets.enc`, junto a la lista. Guarda la frase también en otro sitio, en tu
+gestor de contraseñas o en papel: con el llavero perdido, es la única forma de abrir la
+copia. Nadie puede recuperarla por ti.
+
+- Solo se copian los secretos de tu lista (la página Secretos del panel). Los que guardan
+  otros programas (gh, tu navegador) no.
+- Los nombres viajan en claro, como en la lista. Los valores nunca: ni en disco, ni en
+  una línea de órdenes, ni pasan nunca por Claude.
+- Con el llavero cerrado, la copia se queda como estaba. `augmented-brain secrets copy`
+  dice cuándo se puso al día por última vez y qué secretos le faltan.
+- En varios ordenadores, usa la misma frase. Cada uno copia lo que tiene su llavero, y
+  las copias se juntan. Un valor cambiado en un ordenador no lo pisa uno viejo de otro:
+  ese avisa de que los valores no coinciden.
+
+Para recuperarlos, en un ordenador nuevo después de `restore`, o cuando el llavero se
+haya hecho de nuevo:
+
+```bash
+augmented-brain secrets restore
+```
+
+Pide la frase y devuelve al llavero cada secreto que le falte; uno que el llavero ya
+tiene nunca se pisa. Mira [`secrets`](commands.es.md#augmented-brain-secrets).
 
 ## Varios ordenadores
 
