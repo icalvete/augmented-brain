@@ -62,7 +62,7 @@ augmented-brain dispatch off
    No puede enviar, editar ni borrar nada, ni ejecutar un comando.
 2. Ese Claude lee lo que ha llegado desde la pasada anterior y contesta, para cada
    mensaje: esta tarea, el buzón, o ningún sitio (boletines, avisos automáticos,
-   publicidad). Si duda, el buzón: entre dos tareas, las nombra las dos allí, y entre
+   publicidad, y lo que has escrito tú o tu asistente en tu nombre). Si duda, el buzón: entre dos tareas, las nombra las dos allí, y entre
    trabajo y nada, cuenta como trabajo.
 3. augmented brain comprueba la respuesta y escribe, por su cuenta:
    - **En una tarea:** una línea en su diario con quién escribe, la fecha y un resumen.

@@ -61,6 +61,10 @@ var dispatchMessages = map[string]msg{
 		en: "On: every %d minutes, from %d to %d h, reading %s with %s.",
 		es: "Encendido: cada %d minutos, de %d a %d h, leyendo %s con %s.",
 	},
+	"dispatch.status.allday": {
+		en: "On: every %d minutes, at all hours, reading %s with %s.",
+		es: "Encendido: cada %d minutos, a todas horas, leyendo %s con %s.",
+	},
 	"dispatch.status.off": {
 		en: "Off. To turn it on: augmented-brain dispatch on",
 		es: "Apagado. Para encenderlo: augmented-brain dispatch on",

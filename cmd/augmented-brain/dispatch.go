@@ -157,7 +157,11 @@ func dispatchOn(c *config.Config, d config.Dispatch, out, errOut io.Writer) int 
 func dispatchStatus(c *config.Config, d config.Dispatch, out, errOut io.Writer) int {
 	l := c.Language
 	if dispatchTimerOn() {
-		fmt.Fprintln(out, i18n.T(l, "dispatch.status.on", d.Every, d.From, d.To, dispatchChannels(l, d.Channels), d.Model))
+		if d.From == d.To {
+			fmt.Fprintln(out, i18n.T(l, "dispatch.status.allday", d.Every, dispatchChannels(l, d.Channels), d.Model))
+		} else {
+			fmt.Fprintln(out, i18n.T(l, "dispatch.status.on", d.Every, d.From, d.To, dispatchChannels(l, d.Channels), d.Model))
+		}
 	} else {
 		fmt.Fprintln(out, i18n.T(l, "dispatch.status.off"))
 	}

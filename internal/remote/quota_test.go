@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -18,20 +19,24 @@ type quotaFake struct {
 	*fake
 	pid    map[string]int // id -> its process; 0 is stopped
 	lag    int
-	copyAs string // --resume starts a copy under this id instead
+	copyAs string            // --resume starts a copy under this id instead
+	conv   map[string]string // id -> the conversation it went on in, when not its own
 	now    time.Time
 	sent   []string
 	slept  int // how many times it waited
 }
 
 func newQuotaFake(t *testing.T) *quotaFake {
-	q := &quotaFake{fake: newFake(t), pid: map[string]int{}, now: time.Unix(1794526000, 0)}
+	q := &quotaFake{fake: newFake(t), pid: map[string]int{}, conv: map[string]string{}, now: time.Unix(1794526000, 0)}
 	q.sys.Now = func() time.Time { return q.now }
 	q.sys.Sleep = func(time.Duration) { q.slept++ }
 	q.agentList = func() []map[string]any {
 		var list []map[string]any
 		for id, pid := range q.pid {
 			a := map[string]any{"id": id, "kind": "background", "state": "done", "sessionId": "s-" + id}
+			if c := q.conv[id]; c != "" {
+				a["sessionId"] = c
+			}
 			if pid > 0 && q.lag > 0 && q.live[id+"/stopping"] {
 				q.lag--
 			} else if q.live[id+"/stopping"] {
@@ -63,7 +68,10 @@ func newQuotaFake(t *testing.T) *quotaFake {
 		if len(args) != 4 || args[0] != "--bg" || args[1] != "--resume" {
 			return "", errors.New("unexpected command")
 		}
-		id := strings.TrimPrefix(args[2], "s-")
+		id, moved := strings.CutPrefix(args[2], "s-")
+		if !moved {
+			id = args[2][:8] // a conversation of its own: Claude resumes it under its id
+		}
 		if q.pid[id] > 0 || q.copyAs != "" {
 			other := q.copyAs
 			if other == "" {
@@ -323,5 +331,32 @@ func TestWakeTaskOnlyAWaitingSession(t *testing.T) {
 	}
 	if len(q.sent) != 1 || q.sent[0] != "aaaa1111: news for task-a" {
 		t.Fatalf("sent %v", q.sent)
+	}
+}
+
+// A session respawned or restarted keeps its short id but goes on in a conversation of
+// its own: woken, Claude resumes it under that conversation's id. That is the task's
+// session from then on, not a copy to remove (17-dic: the wake removed it and left
+// the task with no session).
+func TestWakeTaskFollowsAConversationThatMoved(t *testing.T) {
+	q := newQuotaFake(t)
+	q.session("task-a", "aaaa1111")
+	q.conv["aaaa1111"] = "bbbb2222-0000-4000-8000-000000000000"
+	c, _ := q.load()
+	if ok, err := q.sys.WakeTask(c, "task-a", "news for task-a"); !ok || err != nil {
+		t.Fatalf("a session whose conversation moved: %v %v", ok, err)
+	}
+	if len(q.sent) != 1 || q.sent[0] != "bbbb2222: news for task-a" {
+		t.Fatalf("sent %v", q.sent)
+	}
+	r, ok := readLaunch(q.cfgDir, "task-a")
+	if !ok || r.ID != "bbbb2222" || r.Folder != filepath.Join(q.root, "p") {
+		t.Fatalf("record %+v", r)
+	}
+	if q.pid["bbbb2222"] == 0 {
+		t.Fatal("the session it woke was stopped as a copy")
+	}
+	if !slices.Contains(q.calls, "claude rm aaaa1111") && !slices.ContainsFunc(q.calls, func(s string) bool { return strings.HasSuffix(s, " rm aaaa1111") }) {
+		t.Fatalf("the old id was not taken out: %v", q.calls)
 	}
 }

@@ -60,8 +60,8 @@ augmented-brain dispatch off
    tasks, in every space, and only the tools that **read** your mail and Jira. It cannot
    send, edit or delete anything, nor run a command.
 2. That Claude reads what came in since the last pass and answers, for each message:
-   this task, the inbox, or nowhere (newsletters, automatic notices, advertising). In
-   doubt, the inbox: between two tasks it names both there, and between work and
+   this task, the inbox, or nowhere (newsletters, automatic notices, advertising, and
+   what you, or your assistant in your name, wrote). In doubt, the inbox: between two tasks it names both there, and between work and
    nothing it counts as work.
 3. augmented brain checks the answer and writes, on its own:
    - **In a task:** a line in its journal with who wrote, the date and a summary. If the
