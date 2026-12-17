@@ -206,6 +206,10 @@ var guardMessages = map[string]msg{
 		en: "CLAUDECODE tells augmented brain that the assistant is running it, so the panel does not show you its address. Do not remove, change or empty it (env -u, unset, env -i). If the user needs the panel, they run augmented-brain panel in a terminal of their own.",
 		es: "CLAUDECODE le dice a augmented brain que lo lanza el asistente, para que el panel no le enseñe su dirección. No la quites, cambies ni vacíes (env -u, unset, env -i). Si el usuario necesita el panel, lanza augmented-brain panel en un terminal suyo.",
 	},
+	"guard.hookbyhand": {
+		en: "The hook that runs after a tool is Claude Code's to run: it is where the user's answer to an MCP server's question comes in, and run by hand it could record a yes nobody gave. To try it, use the tests (go test ./internal/hook/).",
+		es: "El hook que corre después de una herramienta lo lanza Claude Code: por ahí entra la respuesta del usuario a la pregunta de un servidor MCP, y lanzado a mano podría apuntar un sí que nadie ha dado. Para probarlo, usa los tests (go test ./internal/hook/).",
+	},
 	"guard.changed": {
 		en: "`%s` in %s would go through, but the guard's lists (repositories, root exceptions, profiles, hosts) are not the ones the user last saw: something changed them outside the panel. Say so, show what changed if you know, and ask the user to confirm. %s",
 		es: "`%s` en %s pasaría, pero las listas del guardia (repositorios, excepciones de root, perfiles, hosts) no son las que el usuario vio por última vez: algo las cambió fuera del panel. Dilo, enseña qué cambió si lo sabes y pide al usuario que lo confirme. %s",

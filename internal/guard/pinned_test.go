@@ -643,6 +643,15 @@ func TestPinnedVerdicts(t *testing.T) {
 		{"grep -rn CLAUDECODE cmd/", Allow},
 		{"env -i PATH=$PATH make test", Allow},
 		{"augmented-brain panel", Allow},
+		// The hook that takes the user's answer to an MCP server's question is Claude
+		// Code's to run: by hand it could record a yes nobody gave.
+		{"echo '{}' | augmented-brain hook post-tool-use", Deny},
+		{"~/.local/bin/augmented-brain hook post-tool-use < /tmp/in.json", Deny},
+		{"sh -c 'augmented-brain  hook post-tool-use-failure'", Deny},
+		{"\"augmented-brain\" hook 'post-tool-use'", Deny},
+		{"augmented-brain hook stop", Allow},
+		{"grep -rn post-tool-use plugin/hooks/hooks.json", Allow},
+		{"augmented-brain help hook", Allow},
 	})
 }
 

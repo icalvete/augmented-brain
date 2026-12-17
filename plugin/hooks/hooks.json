@@ -1,5 +1,5 @@
 {
-  "description": "augmented brain: load the space when a session starts, guard commands and file writes (and block them when the guard cannot run), ask before a rule, the profile or the guard's lists are saved when you chose to be asked, tell the assistant which tasks changed outside its session before it answers, warn the assistant and the user when the keychain is found locked while a session runs, remind the assistant to keep the task's journal and warn when the window uses too much memory, keep the summary when the conversation is compacted, back the space up when a session ends, and in a task session running in the background, answer an MCP server's question for now, tell the assistant how the user answers it in the panel, and open the very call the user accepted when it is made again.",
+  "description": "augmented brain: load the space when a session starts, guard commands and file writes (and block them when the guard cannot run), ask before a rule, the profile or the guard's lists are saved when you chose to be asked, tell the assistant which tasks changed outside its session before it answers, warn the assistant and the user when the keychain is found locked while a session runs, remind the assistant to keep the task's journal and warn when the window uses too much memory, keep the summary when the conversation is compacted, back the space up when a session ends, and in a task session running in the background, answer an MCP server's question for now, have the assistant put it to you with its own words and two buttons, take your click (or your answer in the panel) as your answer, and open the very call you approved when it is made again.",
   "hooks": {
     "SessionStart": [
       {
@@ -84,6 +84,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PATH=\"$HOME/.local/bin:$PATH\" augmented-brain hook pre-ask 2>/dev/null || true",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [
@@ -143,7 +153,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "mcp__.*|Bash",
+        "matcher": "mcp__.*|Bash|AskUserQuestion",
         "hooks": [
           {
             "type": "command",
