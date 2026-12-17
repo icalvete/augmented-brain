@@ -31,13 +31,18 @@ var (
 	readSecret  = keyring.Read
 	storeSecret = keyring.Store
 	dropSecret  = keyring.Remove
+	// keychainNow asks first whether the keychain is open: on a Mac, reading a value
+	// from a locked one opens a password window, and the backup runs with nobody there.
+	keychainNow = keyring.CheckAsked
 )
 
 // State is what this computer knows of the copy.
 type State struct {
-	Done     time.Time `json:"done"`                // last time it was brought up to date
-	Copied   int       `json:"copied"`              // secrets of the list in the copy then
-	NotThere []string  `json:"not_there,omitempty"` // in the list, not in this keychain
+	Done     time.Time        `json:"done"`                // last time it was brought up to date
+	Copied   int              `json:"copied"`              // secrets of the list in the copy then
+	NotThere []string         `json:"not_there,omitempty"` // in the list, not in this keychain
+	Differ   []string         `json:"differ,omitempty"`    // another computer copied another value
+	Seen     map[string]int64 `json:"seen,omitempty"`      // Update's memory of this computer
 }
 
 // ErrOff is Refresh's answer when the copy is not on here: no passphrase in the keychain.
@@ -63,16 +68,24 @@ func Off() error { return dropSecret(PassService, PassName) }
 
 // Refresh brings the copy in cfgDir up to date with this keychain: every secret of the
 // list it holds. It does nothing (ErrOff) when the copy is not on here, and stops
-// without touching the file when the keychain is locked (keyring.IsLocked). The backup
-// calls it before each commit, and so does `secrets copy on`.
-func Refresh(cfgDir string, now time.Time) (State, error) {
+// without touching the file when the keychain is locked (keyring.IsLocked). A value
+// another computer copied and this one has not seen is left as it is (State.Differ),
+// unless mine. The backup calls it before each commit, and so does `secrets copy`.
+func Refresh(cfgDir string, mine bool, now time.Time) (State, error) {
+	if keychainNow() == keyring.KeychainLocked {
+		return State{}, keyring.LockedError()
+	}
 	pass, err := Passphrase()
 	if err != nil {
 		return State{}, err
 	}
 	names, _ := brain.SecretNames(cfgDir)
 	values := map[string][]byte{}
-	var st State
+	last, _ := LastState(cfgDir)
+	st := State{Seen: last.Seen}
+	if st.Seen == nil {
+		st.Seen = map[string]int64{}
+	}
 	for _, n := range names {
 		v, err := readSecret(n.Service, n.Name)
 		switch {
@@ -84,7 +97,7 @@ func Refresh(cfgDir string, now time.Time) (State, error) {
 			return State{}, err // locked, or the keychain did not answer: leave the copy as it is
 		}
 	}
-	if _, err := Update(filepath.Join(cfgDir, File), NewKeys(pass), values, now); err != nil {
+	if _, st.Differ, err = Update(filepath.Join(cfgDir, File), NewKeys(pass), values, st.Seen, mine, now); err != nil {
 		return State{}, err
 	}
 	st.Done, st.Copied = now.UTC(), len(values)

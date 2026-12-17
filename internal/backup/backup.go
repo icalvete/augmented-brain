@@ -26,6 +26,7 @@ import (
 	"github.com/icalvete/augmented-brain/internal/i18n"
 	"github.com/icalvete/augmented-brain/internal/memory"
 	"github.com/icalvete/augmented-brain/internal/paths"
+	"github.com/icalvete/augmented-brain/internal/secretcopy"
 	"github.com/icalvete/augmented-brain/internal/setup"
 )
 
@@ -306,6 +307,7 @@ func run(c *config.Config, s *config.Space, host string) (*Result, error) {
 	if err := ownRepo(s); err != nil {
 		return nil, err
 	}
+	refreshCopy(c.Dir)
 	res := &Result{}
 	t := spaceTree(c, s)
 	if err := t.commit(host, res); err != nil {
@@ -319,6 +321,12 @@ func run(c *config.Config, s *config.Space, host string) (*Result, error) {
 	}
 	return res, nil
 }
+
+// refreshCopy brings the encrypted copy of the secrets' values up to date before a
+// backup, when it is on here. It never stops the backup: with the keychain locked or
+// not answering, the copy stays as it was, and doctor tells how old it is. A variable:
+// tests never touch the keychain of the computer running them.
+var refreshCopy = func(cfgDir string) { _, _ = secretcopy.Refresh(cfgDir, false, time.Now()) }
 
 // tree is a folder of notes that is a git repository backed up to url: a space's
 // memory, or the shared notes. What differs between them is what travels beside the
@@ -539,15 +547,15 @@ func writeMeta(c *config.Config, s *config.Space) error {
 		return err
 	}
 	profile := filepath.Join(dir, "profile.md")
-	secrets := filepath.Join(dir, config.SecretsFile)
 	shared := filepath.Join(dir, config.SharedFolder)
 	if err := os.RemoveAll(shared); err != nil {
 		return err
 	}
-	// With a repository of their own (shared.toml), the shared notes, the profile and
-	// the names of the secrets travel there, and only there: two copies would drift.
+	// With a repository of their own (shared.toml), the shared notes, the profile, the
+	// names of the secrets and the encrypted copy of their values travel there, and only
+	// there: two copies would drift.
 	if !carries || SharedBackup(c.Dir) != "" {
-		for _, f := range []string{profile, secrets} {
+		for _, f := range []string{profile, filepath.Join(dir, config.SecretsFile), filepath.Join(dir, secretcopy.File)} {
 			if err := os.Remove(f); err != nil && !errors.Is(err, os.ErrNotExist) {
 				return err
 			}
@@ -555,13 +563,16 @@ func writeMeta(c *config.Config, s *config.Space) error {
 		return nil
 	}
 	// The names of the user's secrets travel with the profile, in their own file: a
-	// program before 0.6.0 restoring this backup never reads it.
-	if data, err := os.ReadFile(filepath.Join(c.Dir, config.SecretsFile)); err == nil {
-		if err := os.WriteFile(secrets, data, 0o600); err != nil {
+	// program before 0.6.0 restoring this backup never reads it. So does the encrypted
+	// copy of their values, when it is on.
+	for _, name := range []string{config.SecretsFile, secretcopy.File} {
+		if data, err := os.ReadFile(filepath.Join(c.Dir, name)); err == nil {
+			if err := os.WriteFile(filepath.Join(dir, name), data, 0o600); err != nil {
+				return err
+			}
+		} else if err := os.Remove(filepath.Join(dir, name)); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return err
 		}
-	} else if err := os.Remove(secrets); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return err
 	}
 	if _, err := os.Stat(c.SharedDir()); err == nil {
 		if err := paths.CopyTree(c.SharedDir(), shared); err != nil {
@@ -667,6 +678,11 @@ func Restore(cfgDir string, o RestoreOptions) (*config.Space, error) {
 			_ = brain.SaveSecretList(cfgDir, brain.CleanSecretNames(list))
 		}
 	}
+	// The encrypted copy of their values, when this machine has none: `augmented-brain
+	// secrets restore` puts them back in the keychain, with the passphrase.
+	if err := copyIfNone(filepath.Join(mem, MetaDir, secretcopy.File), filepath.Join(cfgDir, secretcopy.File)); err != nil {
+		return nil, err
+	}
 	// The index is generated: rebuild it for this machine.
 	if m, problems, err := memory.LoadSpace(mem, filepath.Join(cfgDir, config.SharedFolder)); err == nil && len(problems) == 0 {
 		_, _ = m.WriteIndex(c.Language)
@@ -739,6 +755,18 @@ func copyProfile(meta, cfgDir string) error {
 		return nil
 	}
 	return os.WriteFile(filepath.Join(cfgDir, "profile.md"), data, 0o600)
+}
+
+// copyIfNone copies the file src to dst when src exists and dst does not.
+func copyIfNone(src, dst string) error {
+	data, err := os.ReadFile(src)
+	if err != nil {
+		return nil
+	}
+	if _, err := os.Stat(dst); err == nil {
+		return nil
+	}
+	return paths.WriteAtomic(dst, data, 0o600)
 }
 
 // copyShared brings the shared notes kept in a backup's MetaDir meta to cfgDir, when

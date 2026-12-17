@@ -13,8 +13,14 @@ import (
 // fakeKeychain stands in for the system keychain in one test.
 func fakeKeychain(t *testing.T, held map[string]string, locked *bool) {
 	t.Helper()
-	oldR, oldS, oldD := readSecret, storeSecret, dropSecret
-	t.Cleanup(func() { readSecret, storeSecret, dropSecret = oldR, oldS, oldD })
+	oldR, oldS, oldD, oldK := readSecret, storeSecret, dropSecret, keychainNow
+	t.Cleanup(func() { readSecret, storeSecret, dropSecret, keychainNow = oldR, oldS, oldD, oldK })
+	keychainNow = func() keyring.Keychain {
+		if locked != nil && *locked {
+			return keyring.KeychainLocked
+		}
+		return keyring.KeychainOpen
+	}
 	readSecret = func(service, name string) ([]byte, error) {
 		if locked != nil && *locked {
 			return nil, keyring.LockedError()
@@ -56,13 +62,13 @@ func TestRefreshThenRecover(t *testing.T) {
 	cfg := listOf(t, "telegram/bot", "aws/key", "gone/one")
 	held := map[string]string{"telegram/bot": "123:made-up", "aws/key": "made-up-key"}
 	fakeKeychain(t, held, nil)
-	if _, err := Refresh(cfg, t0); !errors.Is(err, ErrOff) {
+	if _, err := Refresh(cfg, false, t0); !errors.Is(err, ErrOff) {
 		t.Fatalf("off: %v", err)
 	}
 	if err := On([]byte("made-up phrase")); err != nil {
 		t.Fatal(err)
 	}
-	st, err := Refresh(cfg, t0)
+	st, err := Refresh(cfg, false, t0)
 	if err != nil || st.Copied != 2 || len(st.NotThere) != 1 || st.NotThere[0] != "gone/one" {
 		t.Fatalf("state %+v, %v", st, err)
 	}
@@ -93,12 +99,12 @@ func TestRefreshLockedLeavesCopy(t *testing.T) {
 	held := map[string]string{"a/b": "1"}
 	fakeKeychain(t, held, &locked)
 	_ = On([]byte("p"))
-	if _, err := Refresh(cfg, t0); err != nil {
+	if _, err := Refresh(cfg, false, t0); err != nil {
 		t.Fatal(err)
 	}
 	before, _ := os.ReadFile(filepath.Join(cfg, File))
 	locked = true
-	if _, err := Refresh(cfg, t0); !keyring.IsLocked(err) {
+	if _, err := Refresh(cfg, false, t0); !keyring.IsLocked(err) {
 		t.Fatalf("locked: %v", err)
 	}
 	if after, _ := os.ReadFile(filepath.Join(cfg, File)); string(before) != string(after) {
@@ -112,7 +118,7 @@ func TestOff(t *testing.T) {
 	held := map[string]string{"a/b": "1"}
 	fakeKeychain(t, held, nil)
 	_ = On([]byte("p"))
-	_, _ = Refresh(cfg, t0)
+	_, _ = Refresh(cfg, false, t0)
 	if err := Off(); err != nil {
 		t.Fatal(err)
 	}

@@ -201,10 +201,16 @@ func (k *Keys) Newest(lines []Line) (map[string]Line, []string) {
 // line, sealed with the salt the copy already uses. Each name keeps only its newest line
 // that opens; lines this passphrase cannot open are kept as they are, never dropped. It
 // writes the file only when something changed, and says which names changed.
-func Update(path string, k *Keys, values map[string][]byte, now time.Time) ([]string, error) {
+//
+// seen remembers, for each name, the time of the line this computer last wrote or found
+// equal to its keychain; Update keeps it current. A value that differs from a line this
+// computer has not seen is not written over it: another computer wrote it, and it may be
+// the newer one (a token changed there, and an old one here). Those names come back in
+// differ; with mine, this keychain wins for them too.
+func Update(path string, k *Keys, values map[string][]byte, seen map[string]int64, mine bool, now time.Time) (changed, differ []string, err error) {
 	data, err := os.ReadFile(path)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return nil, err
+		return nil, nil, err
 	}
 	lines := Parse(data)
 	newest, _ := k.Newest(lines)
@@ -213,27 +219,30 @@ func Update(path string, k *Keys, values map[string][]byte, now time.Time) ([]st
 		salt = l.Salt
 		break
 	}
-	var changed []string
 	keep := map[string]Line{}
 	for key, l := range newest {
 		keep[key] = l
 	}
-	names := make([]string, 0, len(values))
-	for key := range values {
-		names = append(names, key)
-	}
-	sort.Strings(names)
-	for _, key := range names {
+	for _, key := range sortedKeys(values) {
 		v := values[key]
-		if cur, ok := newest[key]; ok && bytes.Equal(cur.plain, v) {
+		cur, ok := newest[key]
+		if ok && bytes.Equal(cur.plain, v) {
+			seen[key] = cur.When.Unix()
 			continue
+		}
+		if ok && !mine {
+			if s, had := seen[key]; !had || cur.When.Unix() > s {
+				differ = append(differ, key)
+				continue
+			}
 		}
 		l, err := k.Seal(key, v, salt, now)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		salt = l.Salt
 		keep[key] = l
+		seen[key] = l.When.Unix()
 		changed = append(changed, key)
 	}
 	var out []Line
@@ -247,16 +256,16 @@ func Update(path string, k *Keys, values map[string][]byte, now time.Time) ([]st
 	}
 	text := Format(out)
 	if len(changed) == 0 && bytes.Equal(text, data) {
-		return nil, nil
+		return nil, differ, nil
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	return changed, paths.WriteAtomic(path, text, 0o600)
+	return changed, differ, paths.WriteAtomic(path, text, 0o600)
 }
 
 // sortedKeys is the names of m, sorted.
-func sortedKeys(m map[string]Line) []string {
+func sortedKeys[V any](m map[string]V) []string {
 	out := make([]string, 0, len(m))
 	for k := range m {
 		out = append(out, k)

@@ -18,6 +18,7 @@ import (
 	"github.com/icalvete/augmented-brain/internal/i18n"
 	"github.com/icalvete/augmented-brain/internal/memory"
 	"github.com/icalvete/augmented-brain/internal/paths"
+	"github.com/icalvete/augmented-brain/internal/secretcopy"
 )
 
 // What every space shares (the shared notes, the profile and the names of the secrets)
@@ -35,16 +36,20 @@ import (
 const SharedStatus = "(shared)"
 
 // sharedFiles are the files beside the shared notes that travel with them.
-var sharedFiles = []string{brain.ProfileFile, config.SecretsFile}
+var sharedFiles = []string{brain.ProfileFile, config.SecretsFile, secretcopy.File}
 
 // sumsFile, in the repository's .git folder, remembers what each of sharedFiles held
 // on this computer the last time it was copied to the repository or back.
 const sumsFile = "augmented-brain-sums.json"
 
 // sharedRepoFiles are the lines the shared notes' repository needs besides repoFiles:
-// two computers that each added a secret's name keep both lines.
+// two computers that each added a secret's name, or copied a secret's value, keep both
+// lines (secretcopy reads the newest line of each name).
 var sharedRepoFiles = map[string][]string{
-	".gitattributes": {MetaDir + "/" + config.SecretsFile + " merge=union"},
+	".gitattributes": {
+		MetaDir + "/" + config.SecretsFile + " merge=union",
+		MetaDir + "/" + secretcopy.File + " merge=union",
+	},
 }
 
 // SharedBackup is the address of the shared notes' own repository, or "" when they have
@@ -158,6 +163,9 @@ func syncShared(c *config.Config, host string, fetchLimit, lockWait time.Duratio
 	}
 	if err := ensureLines(dir, sharedRepoFiles); err != nil {
 		return nil, err
+	}
+	if push {
+		refreshCopy(c.Dir)
 	}
 	t := sharedTree(c, url)
 	t.fetchLimit = fetchLimit
@@ -273,6 +281,9 @@ func blank(cfgDir, name string) bool {
 		return brain.ProfileEmpty(cfgDir)
 	case config.SecretsFile:
 		return len(brain.SecretList(cfgDir)) == 0
+	case secretcopy.File:
+		data, _ := os.ReadFile(filepath.Join(cfgDir, name))
+		return len(secretcopy.Parse(data)) == 0
 	}
 	return false
 }

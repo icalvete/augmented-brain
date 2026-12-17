@@ -16,13 +16,25 @@ func TestMain(m *testing.M) {
 
 var t0 = time.Date(2026, 12, 17, 10, 0, 0, 0, time.UTC)
 
+// seenBy is what one computer remembers of each copy, by its path.
+var seenBy = map[string]map[string]int64{}
+
+// update is Update by the one computer of a test.
+func update(path string, k *Keys, values map[string][]byte, now time.Time) ([]string, error) {
+	if seenBy[path] == nil {
+		seenBy[path] = map[string]int64{}
+	}
+	changed, _, err := Update(path, k, values, seenBy[path], false, now)
+	return changed, err
+}
+
 // What is copied comes back with the same passphrase, byte for byte, line ends
 // included; the file never holds a value in clear.
 func TestUpdateAndRead(t *testing.T) {
 	path := filepath.Join(t.TempDir(), File)
 	k := NewKeys([]byte("made-up phrase"))
 	values := map[string][]byte{"telegram/bot": []byte("123:made-up"), "aws/key": []byte("a b\nc\n")}
-	changed, err := Update(path, k, values, t0)
+	changed, err := update(path, k, values, t0)
 	if err != nil || len(changed) != 2 {
 		t.Fatalf("changed %v, %v", changed, err)
 	}
@@ -53,7 +65,7 @@ func TestUpdateAndRead(t *testing.T) {
 // writes.
 func TestWrongPassphrase(t *testing.T) {
 	path := filepath.Join(t.TempDir(), File)
-	if _, err := Update(path, NewKeys([]byte("one")), map[string][]byte{"a/b": []byte("x")}, t0); err != nil {
+	if _, err := update(path, NewKeys([]byte("one")), map[string][]byte{"a/b": []byte("x")}, t0); err != nil {
 		t.Fatal(err)
 	}
 	data, _ := os.ReadFile(path)
@@ -61,7 +73,7 @@ func TestWrongPassphrase(t *testing.T) {
 	if len(got) != 0 || len(closed) != 1 || closed[0] != "a/b" {
 		t.Fatalf("got %v, closed %v", got, closed)
 	}
-	if _, err := Update(path, NewKeys([]byte("two")), map[string][]byte{"c/d": []byte("y")}, t0); err != nil {
+	if _, err := update(path, NewKeys([]byte("two")), map[string][]byte{"c/d": []byte("y")}, t0); err != nil {
 		t.Fatal(err)
 	}
 	data, _ = os.ReadFile(path)
@@ -75,17 +87,17 @@ func TestWrongPassphrase(t *testing.T) {
 func TestUpdateOnlyWhatChanged(t *testing.T) {
 	path := filepath.Join(t.TempDir(), File)
 	k := NewKeys([]byte("p"))
-	if _, err := Update(path, k, map[string][]byte{"a/b": []byte("1")}, t0); err != nil {
+	if _, err := update(path, k, map[string][]byte{"a/b": []byte("1")}, t0); err != nil {
 		t.Fatal(err)
 	}
 	before, _ := os.ReadFile(path)
-	if changed, err := Update(path, k, map[string][]byte{"a/b": []byte("1")}, t0.Add(time.Hour)); err != nil || changed != nil {
+	if changed, err := update(path, k, map[string][]byte{"a/b": []byte("1")}, t0.Add(time.Hour)); err != nil || changed != nil {
 		t.Fatalf("unchanged: %v, %v", changed, err)
 	}
 	if after, _ := os.ReadFile(path); !bytes.Equal(before, after) {
 		t.Error("rewritten with nothing changed")
 	}
-	if changed, _ := Update(path, k, map[string][]byte{"a/b": []byte("2")}, t0.Add(time.Hour)); len(changed) != 1 {
+	if changed, _ := update(path, k, map[string][]byte{"a/b": []byte("2")}, t0.Add(time.Hour)); len(changed) != 1 {
 		t.Fatalf("changed %v", changed)
 	}
 	data, _ := os.ReadFile(path)
@@ -128,5 +140,41 @@ func TestParseSkipsBadLines(t *testing.T) {
 	lines := Parse(data)
 	if len(lines) != 1 || lines[0].Key != "a/b" {
 		t.Fatalf("lines %v", lines)
+	}
+}
+
+// Two computers, one copy: a token changed on the first is not written over by the old
+// value the second still has; the second says it differs, and wins only when asked.
+func TestOtherComputersNewerValue(t *testing.T) {
+	path := filepath.Join(t.TempDir(), File)
+	k := NewKeys([]byte("p"))
+	first, second := map[string]int64{}, map[string]int64{}
+	if _, _, err := Update(path, k, map[string][]byte{"a/b": []byte("old")}, first, false, t0); err != nil {
+		t.Fatal(err)
+	}
+	if ch, diff, _ := Update(path, k, map[string][]byte{"a/b": []byte("old")}, second, false, t0.Add(time.Minute)); ch != nil || diff != nil {
+		t.Fatalf("same value: changed %v, differ %v", ch, diff)
+	}
+	if ch, _, _ := Update(path, k, map[string][]byte{"a/b": []byte("new")}, first, false, t0.Add(time.Hour)); len(ch) != 1 {
+		t.Fatalf("the first computer's change: %v", ch)
+	}
+	ch, diff, err := Update(path, k, map[string][]byte{"a/b": []byte("old")}, second, false, t0.Add(2*time.Hour))
+	if err != nil || ch != nil || len(diff) != 1 {
+		t.Fatalf("changed %v, differ %v, %v", ch, diff, err)
+	}
+	data, _ := os.ReadFile(path)
+	if got, _ := k.Newest(Parse(data)); string(got["a/b"].Value()) != "new" {
+		t.Fatalf("the newer value was written over: %q", got["a/b"].Value())
+	}
+	// A computer that never saw the line does not write over it either.
+	if _, diff, _ := Update(path, k, map[string][]byte{"a/b": []byte("other")}, map[string]int64{}, false, t0.Add(3*time.Hour)); len(diff) != 1 {
+		t.Fatalf("a new computer: differ %v", diff)
+	}
+	if ch, _, _ := Update(path, k, map[string][]byte{"a/b": []byte("old")}, second, true, t0.Add(4*time.Hour)); len(ch) != 1 {
+		t.Fatalf("mine: changed %v", ch)
+	}
+	data, _ = os.ReadFile(path)
+	if got, _ := k.Newest(Parse(data)); string(got["a/b"].Value()) != "old" {
+		t.Errorf("mine did not win: %q", got["a/b"].Value())
 	}
 }
