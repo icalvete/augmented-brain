@@ -248,6 +248,11 @@ func TestDispatchOnAndOff(t *testing.T) {
 	setDispatchTimer = func(_ string, every int) error { set = append(set, every); on = true; return nil }
 	unsetDispatchTimer = func() (bool, error) { was := on; on = false; return was, nil }
 	dispatchTimerOn = func() bool { return on }
+	// The first `on` checks the subscription in the pass's folder, which it makes first.
+	dispatchSubscription = func(_ context.Context, call dispatch.Call) error {
+		_, err := os.Stat(call.Dir)
+		return err
+	}
 
 	code, out, errOut := dispatchRun(t, "on")
 	if code != 0 || !strings.Contains(out, "cada 15 minutos, de 8 a 20 h, lee correo y Jira") {
@@ -269,6 +274,16 @@ func TestDispatchOnAndOff(t *testing.T) {
 		if code, _, errOut := dispatchRun(t, bad...); code != 2 || !strings.Contains(errOut, "uso: augmented-brain dispatch") {
 			t.Errorf("%v: %d %s", bad, code, errOut)
 		}
+	}
+	// A first `on` makes the folder the check runs in, and says when Claude cannot start.
+	dispatchSubscription = func(_ context.Context, call dispatch.Call) error {
+		if _, err := os.Stat(call.Dir); err != nil {
+			t.Errorf("the check's folder is not there: %v", err)
+		}
+		return dispatch.ErrNoRun
+	}
+	if code, _, errOut := dispatchRun(t, "on"); code != 1 || !strings.Contains(errOut, "No se pudo arrancar") {
+		t.Errorf("on with a claude that cannot start: %d %s", code, errOut)
 	}
 	// Not on the subscription: it does not turn on.
 	dispatchSubscription = func(context.Context, dispatch.Call) error { return dispatch.ErrNotSubscription }

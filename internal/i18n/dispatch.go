@@ -33,6 +33,10 @@ var dispatchMessages = map[string]msg{
 		en: "Claude here would run on an API key or a token, paid for each call, not on your claude.ai subscription. The dispatch never runs like that: no model was called. Sign in to Claude Code with your claude.ai account (claude auth login) and take the key out (ANTHROPIC_API_KEY, apiKeyHelper). Claude said: %v",
 		es: "Claude aquí entraría con una clave de API o un token, que se cobran por llamada, no con tu suscripción de claude.ai. El reparto nunca funciona así: no se ha llamado a ningún modelo. Entra en Claude Code con tu cuenta de claude.ai (claude auth login) y quita la clave (ANTHROPIC_API_KEY, apiKeyHelper). Claude dijo: %v",
 	},
+	"dispatch.norun": {
+		en: "Claude Code could not be started, so the dispatch did not run: no model was called. If Claude Code was updating itself, try again in a minute. What failed: %v",
+		es: "No se pudo arrancar Claude Code, así que el reparto no ha funcionado: no se ha llamado a ningún modelo. Si Claude Code se estaba actualizando, vuelve a probar en un minuto. Lo que falló: %v",
+	},
 	"dispatch.off":        {en: "The dispatch is off. What it already brought stays in its tasks.", es: "El reparto está apagado. Lo que ya trajo sigue en sus tareas."},
 	"dispatch.off.wasoff": {en: "The dispatch was already off.", es: "El reparto ya estaba apagado."},
 	"dispatch.status.on": {

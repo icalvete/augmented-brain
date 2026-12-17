@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os/exec"
 	"slices"
 	"strings"
 	"time"
@@ -115,6 +116,10 @@ var authStatus = func(ctx context.Context, c Call) ([]byte, error) {
 	return cmd.Output()
 }
 
+// ErrNoRun means Claude could not be started at all (its folder or program missing),
+// so nothing is known of its login: still no model is called.
+var ErrNoRun = errors.New("claude could not be run")
+
 // Subscription checks, without calling any model, that Claude would run on the user's
 // claude.ai account: `claude auth status` says "claude.ai", from Anthropic itself, and
 // with no API key in the way. Anything else, or an answer it cannot read, is
@@ -123,6 +128,10 @@ func Subscription(ctx context.Context, c Call) error {
 	ctx, cancel := context.WithTimeout(ctx, authLimit)
 	defer cancel()
 	out, err := authStatus(ctx, c)
+	var exit *exec.ExitError
+	if err != nil && len(bytes.TrimSpace(out)) == 0 && !errors.As(err, &exit) {
+		return fmt.Errorf("%w: %v", ErrNoRun, err)
+	}
 	var st struct {
 		LoggedIn     bool   `json:"loggedIn"`
 		AuthMethod   string `json:"authMethod"`
