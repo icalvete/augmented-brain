@@ -72,6 +72,11 @@ augmented-brain dispatch off
    - **En el buzón:** una captura, en el espacio del que es el mensaje. Sale en tu
      [revisión semanal](weekly-review.md).
 
+**Tú también te enteras.** Si tienes Telegram [conectado](telegram.md), cada pasada que
+trae algo te manda un mensaje, desde tu cuenta a tus Mensajes guardados: qué ha llegado,
+de quién y a qué tarea o buzón ha ido. Telegram no suena con lo que te mandas a ti mismo:
+lo ves al abrir Telegram. Sin Telegram, se queda en las notas.
+
 Una sesión que trabaja en esa tarea se entera del cambio antes de su siguiente
 respuesta. Si no hay ninguna abierta, quien abra la tarea lo encuentra ahí.
 
