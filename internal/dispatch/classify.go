@@ -227,6 +227,7 @@ func Prompt(channels []string, from, now time.Time, tasks []Task, spaces []strin
 	b.WriteString("- route: `task` when it is clearly about one of the live tasks below (give its space and task, exactly as listed); ")
 	b.WriteString("`inbox` when it looks like work for this person and no task covers it (give the space it belongs to); ")
 	b.WriteString("`none` for newsletters, automatic notices, advertising and anything that asks nothing of this person.\n")
+	b.WriteString("- In doubt, `inbox`: between two tasks, give no task and name both in the summary (\"maybe task-a or task-b\"); between work and nothing, it is work.\n")
 	fmt.Fprintf(&b, "- summary: one line in %s, at most 200 characters: who says what, and what is new.\n", language(lang))
 	b.WriteString("\nerrors: one line for each channel you could not read (no tool, it asks to sign in, the search failed), starting with the channel's name. A channel with nothing new is not an error, and neither is a notice that came with a read that worked (an old connection, advice to update): leave those out.\n")
 	b.WriteString("\nLive tasks:\n")
