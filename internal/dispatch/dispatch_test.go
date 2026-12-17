@@ -3,6 +3,7 @@ package dispatch
 import (
 	"context"
 	"errors"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -323,5 +324,17 @@ func TestSortAnIssueATaskNamesGoesToThatTask(t *testing.T) {
 	}
 	if out[2].Route != ToInbox || out[2].Ref != "AB-1" {
 		t.Errorf("AB-1: %+v", out[2])
+	}
+}
+
+func TestSubscriptionTellsClaudeThatCouldNotStart(t *testing.T) {
+	old := authStatus
+	t.Cleanup(func() { authStatus = old })
+	authStatus = func(context.Context, Call) ([]byte, error) {
+		return nil, &os.PathError{Op: "fork/exec", Path: "/x/claude", Err: os.ErrNotExist}
+	}
+	err := Subscription(context.Background(), Call{})
+	if !errors.Is(err, ErrNoRun) || errors.Is(err, ErrNotSubscription) {
+		t.Errorf("a claude that cannot start: %v", err)
 	}
 }

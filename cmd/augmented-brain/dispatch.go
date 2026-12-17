@@ -116,8 +116,17 @@ func dispatchOn(c *config.Config, d config.Dispatch, out, errOut io.Writer) int 
 		fmt.Fprintln(errOut, i18n.T(l, "dispatch.noclaude"))
 		return 1
 	}
-	// Never on an API key or a token: each pass would be paid for.
-	if err := dispatchSubscription(context.Background(), dispatchCall(c, d, claude)); err != nil {
+	// Never on an API key or a token: each pass would be paid for. The check runs in
+	// the pass's own folder, which a first `on` has not made yet.
+	call := dispatchCall(c, d, claude)
+	if err := os.MkdirAll(call.Dir, 0o700); err != nil {
+		fmt.Fprintln(errOut, err)
+		return 1
+	}
+	if err := dispatchSubscription(context.Background(), call); errors.Is(err, dispatch.ErrNoRun) {
+		fmt.Fprintln(errOut, i18n.T(l, "dispatch.norun", err))
+		return 1
+	} else if err != nil {
 		fmt.Fprintln(errOut, i18n.T(l, "dispatch.notsubscription", err))
 		return 1
 	}
@@ -231,7 +240,9 @@ func dispatchPass(c *config.Config, d config.Dispatch, out, errOut io.Writer) in
 	st.Last = dispatch.Pass{At: now}
 
 	answer, err := dispatchAsk(c, d, st.From(now), now, tasks, spaces)
-	if errors.Is(err, dispatch.ErrNotSubscription) {
+	if errors.Is(err, dispatch.ErrNoRun) {
+		err = errors.New(i18n.T(l, "dispatch.norun", err))
+	} else if errors.Is(err, dispatch.ErrNotSubscription) {
 		err = errors.New(i18n.T(l, "dispatch.notsubscription", err))
 	}
 	if err != nil {
