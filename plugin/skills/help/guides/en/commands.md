@@ -1405,18 +1405,24 @@ The events:
 - `session-end`: the session ends. It notes that it ended well, and starts the backup in
   the background.
 - `pre-mcp-call`: before a call to a program the session uses (an MCP server). When
-  you accepted on the panel a question asked in this very call (the same tool and the
+  you accepted a question asked in this very call (the same tool and the
   same arguments), it readies that yes for this call. It never stops a call.
+- `pre-ask`: before Claude puts a question to you with buttons. When it is the question
+  of such a program, kept by `elicitation`, it must carry the program's own words and
+  the two buttons augmented brain wrote; otherwise it stops it and tells Claude how it
+  must read. Any other question it leaves alone.
 - `elicitation`: a program the session uses (an MCP server) asks you a question. In a
   task's session that runs in the background it answers no at once and keeps the
-  question, or answers yes when you accepted it in the panel and the session makes the
-  very call it was asked in again. In
+  question, or answers yes when you accepted it (with the buttons in the chat, or in
+  the panel) and the session makes the very call it was asked in again. In
   any other session, or for a question that wants more than a yes, it does nothing, and
   the question stays in the terminal. See
   [When a program asks a question](task-sessions.md#when-a-program-asks-a-question).
 - `post-tool-use` and `post-tool-use-failure`: after a call to such a program. When
   `elicitation` has just kept a question of this session, they tell Claude what was
-  asked and how you answer it. They also run after a shell command that reads a secret
+  asked and how to put it to you. `post-tool-use` also runs after that question with
+  buttons: your click on **Approve** or **Decline** is kept as your answer. They also
+  run after a shell command that reads a secret
   (`secret-tool`, or `security` on macOS): when the keychain is locked, they tell Claude
   that this is why the command found nothing.
 - `update-check`: not a call of Claude Code. Once a day, `session-start` runs it in the

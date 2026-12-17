@@ -208,6 +208,9 @@ func (p Policy) command(line string) (Decision, bool) {
 	if assistantEnv(line) {
 		return p.assistantEnvDeny(), false
 	}
+	if hookByHand(line) {
+		return p.hookByHandDeny(), false
+	}
 	if len(line) > maxCommand {
 		return Decision{Ask, i18n.T(p.Lang, "guard.toolong", len(line)>>10)}, false
 	}

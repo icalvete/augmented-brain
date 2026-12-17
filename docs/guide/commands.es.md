@@ -1433,19 +1433,25 @@ Los eventos:
 - `session-end`: acaba la sesión. Apunta que acabó bien, y arranca la copia de seguridad
   por detrás.
 - `pre-mcp-call`: antes de una llamada a un programa que usa la sesión (un servidor
-  MCP). Si aceptaste en el panel una pregunta hecha en esa misma llamada (la misma
+  MCP). Si aceptaste una pregunta hecha en esa misma llamada (la misma
   herramienta y los mismos argumentos), deja listo ese sí para esta llamada. Nunca para
   una llamada.
+- `pre-ask`: antes de que Claude te haga una pregunta con botones. Si es la pregunta de
+  uno de esos programas, guardada por `elicitation`, tiene que llevar las palabras del
+  programa y los dos botones que escribió augmented brain; si no, la para y le dice a
+  Claude cómo tiene que ir. Cualquier otra pregunta la deja como está.
 - `elicitation`: un programa que usa la sesión (un servidor MCP) te hace una pregunta. En
   la sesión de una tarea que corre en segundo plano contesta que no en el acto y guarda
-  la pregunta, o contesta que sí cuando la aceptaste en el panel y la sesión repite la
-  misma llamada en la que se hizo. En
+  la pregunta, o contesta que sí cuando la aceptaste (con los botones del chat, o en el
+  panel) y la sesión repite la misma llamada en la que se hizo. En
   cualquier otra sesión, o con una pregunta que pide algo más que un sí, no hace nada, y
   la pregunta se queda en la terminal. Mira
   [Cuando un programa hace una pregunta](task-sessions.es.md#cuando-un-programa-hace-una-pregunta).
 - `post-tool-use` y `post-tool-use-failure`: tras una llamada a uno de esos programas.
   Cuando `elicitation` acaba de guardar una pregunta de esta sesión, le cuentan a Claude
-  qué se preguntó y cómo la contestas. También corren tras una orden de shell que lee un
+  qué se preguntó y cómo hacértela. `post-tool-use` corre también tras esa pregunta con
+  botones: tu pulsación en **Aprobar** o **Rechazar** queda como tu respuesta. También
+  corren tras una orden de shell que lee un
   secreto (`secret-tool`, o `security` en macOS): si el llavero está cerrado, le dicen a
   Claude que por eso la orden no ha encontrado nada.
 - `update-check`: no es una llamada de Claude Code. Una vez al día, `session-start` lo

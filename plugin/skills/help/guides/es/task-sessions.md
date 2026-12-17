@@ -197,23 +197,27 @@ sesión se quedaría parada ahí.
 Por eso, en la sesión de una tarea, augmented brain contesta que no en el acto, guarda la
 pregunta y la sesión sigue. Después:
 
-1. La sesión te cuenta en el chat qué pregunta el programa y te manda una
-   notificación. Las dos cosas llegan a Claude Desktop y al móvil.
-2. Contestas en la página **Hoy** del panel: **Aceptar** o **Rechazar**. Funciona también
-   desde el móvil, con el panel en el móvil (mira [El panel](panel.md)).
-3. La sesión se entera en unos segundos. Si aceptaste, vuelve a hacer lo mismo, y esta
-   vez augmented brain le contesta al programa que sí.
+1. La sesión te hace la pregunta en el chat, con las palabras del programa y dos
+   botones, **Aprobar** y **Rechazar**, y te manda una notificación. Claude Desktop y
+   claude.ai enseñan las dos cosas, también en el móvil.
+2. Pulsas uno. Si aprobaste, la sesión vuelve a hacer lo mismo, y esta vez augmented
+   brain le contesta al programa que sí.
 
-Tu respuesta va en el panel, no en el chat: un sí escrito a la sesión no vale. Si la
-sesión lo vuelve a intentar antes de que contestes, augmented brain vuelve a decir que no
-y la sesión te recuerda dónde contestar.
+También puedes contestar en la página **Hoy** del panel, con **Aceptar** o **Rechazar**
+(mira [El panel](panel.md)): la pregunta espera allí también, por si los botones no
+te llegaron o los omitiste. Entonces la sesión se entera en unos segundos.
+
+Solo vale un botón: un sí escrito a la sesión no vale. Los botones valen solo bajo las
+palabras del programa: si la sesión redacta la pregunta a su manera, augmented brain la
+para antes de que la veas. Si la sesión repite la llamada antes de que contestes,
+augmented brain vuelve a decir que no y la sesión te lo vuelve a preguntar.
 
 Tu sí vale una vez, para la misma llamada en la que se hizo la pregunta (la misma
 herramienta, los mismos argumentos) en esa tarea, y solo durante dos horas. El programa
 puede redactar su pregunta algo distinta al repetirla; si la sesión cambia lo que envía,
-tu sí no vale. La sesión no puede contestar por ti: solo espera, con
-`augmented-brain watch question`. El panel queda fuera de su alcance, y el fichero que
-guarda las respuestas es de los que protege el [guardia](guard.md).
+tu sí no vale. La sesión no puede contestar por ti: Claude Code no tiene en cuenta una
+respuesta que la sesión rellene ella misma, el panel queda fuera de su alcance, y el
+fichero que guarda las respuestas es de los que protege el [guardia](guard.md).
 
 Una pregunta que pide algo más que un sí, como un campo que rellenar o una página que
 abrir, se queda en la terminal, como antes. Entonces `session list` dice que la sesión

@@ -192,23 +192,27 @@ would stay stopped there.
 So in a task's session augmented brain answers no at once, keeps the question, and the
 session goes on. Then:
 
-1. The session tells you in the chat what the program asks, and sends you a
-   notification. Both reach Claude Desktop and your phone.
-2. You answer on the panel's **Today** page: **Accept** or **Decline**. It works from
-   your phone too, with the panel on your phone (see [The panel](panel.md)).
-3. The session hears of it within a few seconds. If you accepted, it does the same
-   again, and this time augmented brain answers the program yes.
+1. The session puts the question to you in the chat, with the program's own words and
+   two buttons, **Approve** and **Decline**, and sends you a notification. Claude
+   Desktop and claude.ai show both, on your phone too.
+2. You press one. If you approved, the session does the same again, and this time
+   augmented brain answers the program yes.
 
-Your answer goes on the panel, not in the chat: a yes written to the session does not
-count. If the session tries again before you answer, augmented brain says no again and
-the session tells you once more where to answer.
+You can also answer on the panel's **Today** page, with **Accept** or **Decline** (see
+[The panel](panel.md)): the question waits there too, for when the buttons did not
+reach you or you skipped them. Then the session hears of it within a few seconds.
+
+Only a button counts: a yes written to the session does not. The buttons count only
+under the program's own words: if the session words the question its own way, augmented
+brain stops it before you see it. If the session tries the call again before you
+answer, augmented brain says no again and the session asks you once more.
 
 Your yes counts once, for the very call the question was asked in (the same tool, the
 same arguments) in that task, and only for two hours. The program may word its question
 a little differently when asked again; if the session changes what it sends, your yes
-does not count. The session cannot answer for you: it only waits, with
-`augmented-brain watch question`. The panel is out of its reach, and the file that keeps
-the answers is one of those the [guard](guard.md) protects.
+does not count. The session cannot answer for you: Claude Code ignores an answer the
+session fills in itself, the panel is out of its reach, and the file that keeps the
+answers is one of those the [guard](guard.md) protects.
 
 A question that wants more than a yes, such as a field to fill in or a page to open, is
 left in the terminal, as before. Then `session list` says the session is stopped and

@@ -235,6 +235,10 @@ four things so that the lists stay yours:
   them by the `CLAUDECODE` variable, or by a `claude` process among the programs that
   started them; removing, changing or emptying that variable (`env -u CLAUDECODE`,
   `unset`, `env -i`) is denied.
+- **It denies answering for you.** Your answer to a question a program asks in a task's
+  session comes in through `augmented-brain hook post-tool-use`, which Claude Code runs.
+  A command that runs it by hand is denied: it could record a yes you never gave. See
+  [When a program asks a question](task-sessions.md#when-a-program-asks-a-question).
 - **It notices a change it did not see.** The guard keeps a seal of its lists: taken
   when you start a session and when you save in the panel. A session a program starts
   (`augmented-brain session start`, any `claude --bg`) does not take it. When Claude only adds a

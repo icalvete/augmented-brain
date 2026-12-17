@@ -245,6 +245,10 @@ Hace cuatro cosas para que las listas sigan siendo tuyas:
   Saben que los lanza Claude por la variable `CLAUDECODE`, o por un proceso `claude`
   entre los programas que los arrancaron; quitar, cambiar o vaciar esa variable
   (`env -u CLAUDECODE`, `unset`, `env -i`) se deniega.
+- **Deniega contestar por ti.** Tu respuesta a la pregunta que un programa hace en la
+  sesión de una tarea entra por `augmented-brain hook post-tool-use`, que lanza Claude
+  Code. Un comando que lo lance a mano se deniega: podría apuntar un sí que no has dado.
+  Mira [Cuando un programa hace una pregunta](task-sessions.es.md#cuando-un-programa-hace-una-pregunta).
 - **Se da cuenta de un cambio que no vio.** El guardia guarda un sello de sus listas: se
   toma cuando empiezas una sesión y al guardar en el panel. Una sesión que arranca un
   programa (`augmented-brain session start`, cualquier `claude --bg`) no lo toma. Cuando Claude solo añade un

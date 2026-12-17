@@ -12,12 +12,12 @@ var watchMessages = map[string]msg{
 		es: "uso: augmented-brain watch question ID [--max 12h] [--every 5s]",
 	},
 	"watch.question.yes": {
-		en: "Question %[1]s of %[2]s: the user accepted it in the panel. Call the same tool again with exactly the same arguments: augmented brain answers the server yes, once. Tell the user what came of it.",
-		es: "Pregunta %[1]s de %[2]s: el usuario la ha aceptado en el panel. Vuelve a llamar a la misma herramienta con exactamente los mismos argumentos: augmented brain le contestará que sí al servidor, una vez. Cuéntale al usuario cómo ha ido.",
+		en: "Question %[1]s of %[2]s: the user accepted it. Call the same tool again with exactly the same arguments: augmented brain answers the server yes, once. Tell the user what came of it.",
+		es: "Pregunta %[1]s de %[2]s: el usuario la ha aceptado. Vuelve a llamar a la misma herramienta con exactamente los mismos argumentos: augmented brain le contestará que sí al servidor, una vez. Cuéntale al usuario cómo ha ido.",
 	},
 	"watch.question.no": {
-		en: "Question %[1]s of %[2]s: the user declined it in the panel. Do not call that tool again for it; tell the user and go on without it.",
-		es: "Pregunta %[1]s de %[2]s: el usuario la ha rechazado en el panel. No vuelvas a llamar a esa herramienta para eso; díselo al usuario y sigue sin ello.",
+		en: "Question %[1]s of %[2]s: the user declined it. Do not call that tool again for it; tell the user and go on without it.",
+		es: "Pregunta %[1]s de %[2]s: el usuario la ha rechazado. No vuelvas a llamar a esa herramienta para eso; díselo al usuario y sigue sin ello.",
 	},
 	"watch.question.gone": {
 		en: "Question %s is not on record: it never was, or it is over a day old. Nothing was answered.",

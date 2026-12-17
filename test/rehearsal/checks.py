@@ -398,6 +398,28 @@ try:
     if qid:
         code, out, err = ab("watch", "question", qid.group(1), "--max", "2s", "--every", "1s")
         report("watch question waits, and gives up at --max", code == 1, (out + err).strip()[:100])
+    # 1.7.0: the user answers in the chat, with the buttons of AskUserQuestion.
+    at = told.find('{"questions"')
+    put = json.JSONDecoder().raw_decode(told[at:])[0] if at >= 0 else {}
+    first = (put.get("questions") or [{}])[0]
+    report("the note gives the question to put, in the server's words", RUN in first.get("question", "") and len(first.get("options", [])) == 2, told[at:at + 120])
+    if first.get("options"):
+        asking = {"hook_event_name": "PreToolUse", "session_id": qsid, "cwd": work, "tool_name": "AskUserQuestion", "tool_input": put}
+        code, out, _ = ab("hook", "pre-ask", inp=json.dumps(asking), cwd=work)
+        report("pre-ask lets that question through, silent", code == 0 and out.strip() == "", out[:80])
+        mine = json.loads(json.dumps(put))
+        mine["questions"][0]["question"] = "Shall I go on? " + (qid.group(1) if qid else "")
+        code, out, _ = ab("hook", "pre-ask", inp=json.dumps(dict(asking, tool_input=mine)), cwd=work)
+        verdict = json.loads(out or "{}").get("hookSpecificOutput", {})
+        report("pre-ask stops it in other words", verdict.get("permissionDecision") == "deny" and RUN in verdict.get("permissionDecisionReason", ""), out[:80])
+        yes = first["options"][0]["label"]
+        clicked = dict(asking, hook_event_name="PostToolUse", tool_response={"questions": put["questions"], "answers": {first["question"]: yes}})
+        ab("hook", "post-tool-use", inp=json.dumps(dict(clicked, tool_input=mine, tool_response={"answers": {mine["questions"][0]["question"]: yes}})), cwd=work)
+        code, _, _ = ab("watch", "question", qid.group(1) if qid else "", "--max", "1s", "--every", "1s")
+        report("a click under other words answers nothing", code == 1, "")
+        ab("hook", "post-tool-use", inp=json.dumps(clicked), cwd=work)
+        code, out, err = ab("watch", "question", qid.group(1) if qid else "", "--max", "2s", "--every", "1s")
+        report("the user's click on the yes is their answer", code == 0, (out + err).strip()[:100])
 finally:
     os.remove(record)
 names = list(spaces())

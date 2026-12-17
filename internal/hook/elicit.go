@@ -109,6 +109,9 @@ func ToolDone(in io.Reader, out io.Writer, cfgDir, event string) error {
 		}
 		return nil
 	}
+	if i.ToolName == askTool {
+		return askDone(i, out, cfgDir, event)
+	}
 	if !strings.HasPrefix(i.ToolName, "mcp__") {
 		return nil
 	}
@@ -128,7 +131,7 @@ func ToolDone(in io.Reader, out io.Writer, cfgDir, event string) error {
 		if q.Again > 0 {
 			key = "hook.question.again"
 		}
-		notes = append(notes, i18n.T(lang, key, q.Server, q.Message, session.InTheirLanguage(lang), q.ID))
+		notes = append(notes, i18n.T(lang, key, q.Server, q.Message, session.InTheirLanguage(lang), q.ID, askInput(lang, q)))
 	}
 	return write(out, output{HookSpecificOutput: specific{HookEventName: event, AdditionalContext: strings.Join(notes, "\n\n")}})
 }

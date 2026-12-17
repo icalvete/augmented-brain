@@ -60,6 +60,8 @@ type input struct {
 	Cwd       string         `json:"cwd"`
 	ToolName  string         `json:"tool_name"`
 	ToolInput map[string]any `json:"tool_input"`
+	// PostToolUse: what the tool returned; its shape is the tool's own.
+	ToolResponse json.RawMessage `json:"tool_response"`
 	// PreToolUse: the session's permission mode (default, plan, acceptEdits, auto,
 	// dontAsk, bypassPermissions), when Claude Code sends it.
 	PermissionMode string `json:"permission_mode"`

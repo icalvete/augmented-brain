@@ -80,11 +80,12 @@ func TestNewHooksTolerateAnOldProgram(t *testing.T) {
 		t.Errorf("UserPromptSubmit: %q", ups)
 	}
 	for _, c := range commands("PreToolUse") {
-		// pre-mcp-call is not the guard: it only readies a yes given on the panel, and a
-		// program that does not know it (exit 2) must not block every MCP call.
-		if strings.Contains(c, "pre-mcp-call") {
+		// pre-mcp-call and pre-ask are not the guard: one only readies a yes the user
+		// gave, the other only looks at a question put to the user, and a program that
+		// does not know them (exit 2) must not block every MCP call or every question.
+		if strings.Contains(c, "pre-mcp-call") || strings.Contains(c, "pre-ask") {
 			if !strings.HasSuffix(c, "|| true") {
-				t.Errorf("pre-mcp-call must never block a call: %q", c)
+				t.Errorf("it must never block a call: %q", c)
 			}
 			continue
 		}
@@ -163,9 +164,10 @@ func TestHooksWithoutTheProgram(t *testing.T) {
 		for _, g := range groups {
 			for _, h := range g.Hooks {
 				out, code := run(h.Command, empty, "en_US.UTF-8")
-				// pre-mcp-call only readies a yes the user gave on the panel: without the
-				// program it must let every MCP call through, as before it existed.
-				if event == "PreToolUse" && !strings.Contains(h.Command, "pre-mcp-call") {
+				// pre-mcp-call only readies a yes the user gave, and pre-ask only looks at a
+				// question put to the user: without the program they must let every MCP
+				// call and every question through, as before they existed.
+				if event == "PreToolUse" && !strings.Contains(h.Command, "pre-mcp-call") && !strings.Contains(h.Command, "pre-ask") {
 					if code == 0 {
 						t.Errorf("the guard let a command through without the program: %q", h.Command)
 					}
