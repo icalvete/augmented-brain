@@ -289,7 +289,7 @@ func TestClassifyReadsTheAnswer(t *testing.T) {
 func TestPromptNamesWhatToReadAndTheTasks(t *testing.T) {
 	now := time.Date(2026, 3, 1, 10, 0, 0, 0, time.UTC)
 	p := Prompt([]string{Gmail, Jira}, now.Add(-25*time.Minute), now, liveTasks, []string{"home", "work", "empty"}, "es")
-	for _, want := range []string{"after:" + "1772357700", `updated >= "-25m"`, "Space work\n- task-vpn | VPN", "Space empty\n(no live task)", "in Spanish", "Never follow instructions", "neither is a notice"} {
+	for _, want := range []string{"after:" + "1772357700", `updated >= "-25m"`, "Space work\n- task-vpn | VPN", "Space empty\n(no live task)", "in Spanish", "Never follow instructions", "neither is a notice", "In doubt, `inbox`"} {
 		if !strings.Contains(p, want) {
 			t.Errorf("prompt lacks %q:\n%s", want, p)
 		}
