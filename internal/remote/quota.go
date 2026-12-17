@@ -303,3 +303,34 @@ func (s System) wakeStopped(claude string, r launchRecord, a claudeAgent, messag
 	}
 	return nil
 }
+
+// WakeTask gives the session of a task, one `session start` opened, a turn with message,
+// so it hears of something that came for its task: only when it waits (idle). A busy
+// session is left alone: it hears of the change before its next answer (package fresh).
+// It says whether the session was woken; no session on record, or none Claude lists,
+// is no error.
+func (s System) WakeTask(c *config.Config, task, message string) (bool, error) {
+	if s.GOOS != "linux" {
+		return false, ErrUnsupported
+	}
+	r, ok := readLaunch(c.Dir, task)
+	if !ok || !sessionID.MatchString(r.ID) {
+		return false, nil
+	}
+	claude, err := s.FindClaude()
+	if err != nil {
+		return false, errors.New("claude is not installed or not in the PATH")
+	}
+	list, err := s.agents(claude)
+	if err != nil {
+		return false, err
+	}
+	a, listed := findAgent(list, r.ID)
+	if !listed || a.Status == "busy" {
+		return false, nil
+	}
+	if err := s.wakeStopped(claude, r, a, message); err != nil {
+		return false, err
+	}
+	return true, nil
+}

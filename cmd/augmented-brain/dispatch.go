@@ -276,6 +276,21 @@ func dispatchPass(c *config.Config, d config.Dispatch, out, errOut io.Writer) in
 		brought = append(brought, it)
 		fmt.Fprintln(out, line)
 	}
+	// A session waiting on a task that got something hears of it now, not when the
+	// person next writes to it: one wake for each task, at most a few a pass.
+	woken := 0
+	for _, task := range dispatchTasksBrought(brought) {
+		if woken == dispatchWakeMax {
+			break
+		}
+		ok, err := dispatchWake(c, task, i18n.T(l, "dispatch.wake.message", task))
+		if err != nil && !errors.Is(err, remote.ErrUnsupported) {
+			fmt.Fprintln(errOut, i18n.T(l, "dispatch.wake.failed", task, err))
+		}
+		if ok {
+			woken++
+		}
+	}
 	// A note nobody reads is not news: the person hears of it, on Telegram.
 	if len(brought) > 0 {
 		if err := dispatchTellMe(dispatchNews(l, brought, tasks)); err != nil && !errors.Is(err, errNoTelegram) {
@@ -302,6 +317,30 @@ func dispatchPass(c *config.Config, d config.Dispatch, out, errOut io.Writer) in
 		return 1
 	}
 	return 0
+}
+
+// dispatchWakeMax is how many sessions one pass wakes at most: each one costs a turn.
+const dispatchWakeMax = 3
+
+// dispatchWake wakes the session of a task, when one waits (remote.WakeTask). A
+// variable, for tests.
+var dispatchWake = func(c *config.Config, task, message string) (bool, error) {
+	sys, err := remote.NewSystem()
+	if err != nil {
+		return false, err
+	}
+	return sys.WakeTask(c, task, message)
+}
+
+// dispatchTasksBrought gives each task that got something once, in order.
+func dispatchTasksBrought(items []dispatch.Item) []string {
+	var out []string
+	for _, it := range items {
+		if it.Route == dispatch.ToTask && !slices.Contains(out, it.Task) {
+			out = append(out, it.Task)
+		}
+	}
+	return out
 }
 
 // errNoTelegram: Telegram is not set up here, so the news stays in the notes.

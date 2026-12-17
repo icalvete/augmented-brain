@@ -77,8 +77,12 @@ trae algo te manda un mensaje, desde tu cuenta a tus Mensajes guardados: qué ha
 de quién y a qué tarea o buzón ha ido. Telegram no suena con lo que te mandas a ti mismo:
 lo ves al abrir Telegram. Sin Telegram, se queda en las notas.
 
-Una sesión que trabaja en esa tarea se entera del cambio antes de su siguiente
-respuesta. Si no hay ninguna abierta, quien abra la tarea lo encuentra ahí.
+**La sesión de la tarea también se entera.** Si la tarea tiene sesión propia (abierta con
+`augmented-brain session start`, en Linux) y está esperando, el reparto la despierta con
+un mensaje: lee lo que ha llegado y te lo cuenta en una o dos líneas. Conserva su
+conversación. Una sesión que está trabajando no se toca: se entera antes de su
+siguiente respuesta. Como mucho tres sesiones por pasada, porque cada aviso gasta un
+turno de tu suscripción. Si no hay ninguna abierta, quien abra la tarea lo encuentra ahí.
 
 Unas cuantas cosas lo mantienen en su sitio:
 

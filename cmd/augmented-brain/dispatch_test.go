@@ -17,8 +17,8 @@ import (
 
 // fakeDispatch stands for Claude: it is there, and the model answers with what answer
 // gives. It returns the prompts asked and the calls made.
-// told holds what a test pass sent to the person on Telegram.
-var told []string
+// told holds what a test pass sent to the person on Telegram; woke, the sessions it woke.
+var told, woke []string
 
 func fakeDispatch(t *testing.T, answer func() (dispatch.Answer, error)) (*[]string, *[]dispatch.Call) {
 	t.Helper()
@@ -28,9 +28,15 @@ func fakeDispatch(t *testing.T, answer func() (dispatch.Answer, error)) (*[]stri
 	t.Cleanup(func() {
 		dispatchClaude, dispatchClassify, dispatchNow, dispatchSubscription, dispatchTellMe = oldClaude, oldClassify, oldNow, oldSub, oldTell
 	})
-	// Never the real Telegram account of this computer.
-	told = nil
+	// Never the real Telegram account, nor the real sessions, of this computer.
+	told, woke = nil, nil
 	dispatchTellMe = func(text string) error { told = append(told, text); return nil }
+	oldWake := dispatchWake
+	t.Cleanup(func() { dispatchWake = oldWake })
+	dispatchWake = func(_ *config.Config, task, message string) (bool, error) {
+		woke = append(woke, task+": "+message)
+		return true, nil
+	}
 	dispatchClaude = func() (string, error) { return "/fake/claude", nil }
 	dispatchSubscription = func(context.Context, dispatch.Call) error { return nil }
 	dispatchClassify = func(_ context.Context, c dispatch.Call, prompt string) (dispatch.Answer, error) {
@@ -113,6 +119,10 @@ func TestDispatchBringsEachMessageToItsPlaceOnce(t *testing.T) {
 		!strings.Contains(told[0], "buzón de personal") || strings.Contains(told[0], "Boletín") {
 		t.Errorf("told on Telegram:\n%q", told)
 	}
+	// The task's session is woken once, with where to read it.
+	if len(woke) != 1 || !strings.HasPrefix(woke[0], id+": ") || !strings.Contains(woke[0], "task_get "+id) {
+		t.Errorf("woken: %q", woke)
+	}
 	call := (*calls)[0]
 	if call.Model != "haiku" || call.Claude != "/fake/claude" || !strings.HasPrefix(call.Dir, c.Dir) {
 		t.Errorf("call: %+v", call)
@@ -137,8 +147,8 @@ func TestDispatchBringsEachMessageToItsPlaceOnce(t *testing.T) {
 	if after != before || inbox(t, s)+inbox(t, c.Spaces["personal"]) != beforeInbox {
 		t.Error("a message was handed out twice")
 	}
-	if len(told) != 1 {
-		t.Errorf("a pass with nothing new told something on Telegram: %q", told)
+	if len(told) != 1 || len(woke) != 1 {
+		t.Errorf("a pass with nothing new told something: %q %q", told, woke)
 	}
 	if len(*prompts) != 2 || !strings.Contains((*prompts)[1], "after:") {
 		t.Errorf("second prompt:\n%v", *prompts)
